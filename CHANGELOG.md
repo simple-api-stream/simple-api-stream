@@ -5,6 +5,18 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-30
+
+**Added**:
+
+- `@simple-api-stream/core`: Added `responseToByteStream` and `ResponseToByteStreamOptions` for validating Fetch `Response` objects and returning raw `ReadableStream<Uint8Array<ArrayBuffer>>` streams (`responseToTextStream` now delegates to `responseToByteStream`).
+- `@simple-api-stream/cbor`:
+  - Added new streaming CBOR (SACB = Simple API for CBOR, RFC 8949 / RFC 8742 `application/cbor-seq`) package with `CBORBinaryToSACBTransformStream`, `CBORBinaryToSACBEventWritableStream`, `CBORBinaryToSACBParser`, `SACBToCBORBinaryTransformStream`, `SACBToObjectTransformStream<T>` (with `mapMode`, built-in Tag 0–3 decoders for `Date` & `bigint`, custom tag decoders, and `CBORTaggedValue` / `CBORSimpleValue`), `ObjectToSACBTransformStream<T>` (with optional `encodeTag` hook), `ResolveToSACBReadableStream`, and `parseCBORResponse<T>` (auto-detecting `application/cbor-seq`).
+  - Added `@simple-api-stream/cbor/json` subpath exporting `SACBToSAJTransformStream` (with RFC 8949 Section 6.1 byte/float/bigint/undefined/key conversion options) and `SAJToSACBTransformStream` (O(1) streaming SAJ → SACB; `@simple-api-stream/json` declared as an optional peer dependency).
+- `@simple-api-stream/msgpack`:
+  - Added new streaming MessagePack (SAMP = Simple API for MessagePack) package with `MsgPackBinaryToSAMPTransformStream`, `MsgPackBinaryToSAMPEventWritableStream`, `MsgPackBinaryToSAMPParser`, `SAMPToMsgPackBinaryTransformStream` (streaming when container lengths are declared, automatic buffering when omitted), `SAMPToObjectTransformStream<T>` (with `mapMode`, built-in Timestamp extension `-1` → `Date`, custom extension decoders, and `MsgPackExtValue`), `ObjectToSAMPTransformStream<T>` (with optional `encodeExt` hook), `ResolveToSAMPReadableStream`, and `parseMsgPackResponse<T>`.
+  - Added `@simple-api-stream/msgpack/json` subpath exporting `SAMPToSAJTransformStream` and `SAJToSAMPTransformStream` (`@simple-api-stream/json` declared as an optional peer dependency).
+
 ## [1.2.0] - 2026-11-27
 
 **Added**:
@@ -87,7 +99,8 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 - Documentation:
   - Architecture overview, feature matrix, usage examples, option tables, event format references, error classes, and subpath export guide in `README.md`.
 
-[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.0.1...v1.1.0

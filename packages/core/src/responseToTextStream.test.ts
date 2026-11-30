@@ -3,6 +3,7 @@ import {
   ResponseStreamError,
   extractCharset,
   parseMediaType,
+  responseToByteStream,
   responseToTextStream,
 } from "./index.js";
 
@@ -100,5 +101,23 @@ describe("responseToTextStream", () => {
     // null body (e.g. 204 No Content)
     const noBody = new Response(null, { status: 204 });
     expect(() => responseToTextStream(noBody)).toThrow("Response body is null");
+  });
+
+  it("returns raw byte stream via responseToByteStream", async () => {
+    const payload = new Uint8Array([0xa1, 0x61, 0x61, 0x01]);
+    const res = new Response(payload, {
+      headers: { "content-type": "application/cbor" },
+    });
+    const chunks = await Array.fromAsync(
+      responseToByteStream(res, undefined, mt => mt === "application/cbor"),
+    );
+    const total = chunks.reduce((acc, c) => acc + c.byteLength, 0);
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const c of chunks) {
+      merged.set(c, offset);
+      offset += c.byteLength;
+    }
+    expect(merged).toEqual(payload);
   });
 });

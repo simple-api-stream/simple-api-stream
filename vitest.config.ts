@@ -60,6 +60,22 @@ export default defineConfig({
         find: "@simple-api-stream/sse",
         replacement: resolve(import.meta.dirname, "packages/sse/src/index.ts"),
       },
+      {
+        find: "@simple-api-stream/cbor/json",
+        replacement: resolve(import.meta.dirname, "packages/cbor/src/json/index.ts"),
+      },
+      {
+        find: "@simple-api-stream/cbor",
+        replacement: resolve(import.meta.dirname, "packages/cbor/src/index.ts"),
+      },
+      {
+        find: "@simple-api-stream/msgpack/json",
+        replacement: resolve(import.meta.dirname, "packages/msgpack/src/json/index.ts"),
+      },
+      {
+        find: "@simple-api-stream/msgpack",
+        replacement: resolve(import.meta.dirname, "packages/msgpack/src/index.ts"),
+      },
     ],
   },
   test: {
