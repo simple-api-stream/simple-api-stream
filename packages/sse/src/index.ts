@@ -1,35 +1,22 @@
-export type * as eventInterfaces from "./event-interface/index.js";
-
 export type {
-  CommentSSEEventInterface,
-  EndDocumentSSEEventInterface,
-  MessageSSEEventInterface,
-  SSEEventInterface,
+  CommentSSEEventInterface as CommentEvent,
+  EndDocumentSSEEventInterface as EndDocumentEvent,
+  MessageSSEEventInterface as MessageEvent,
+  SSEEventInterface as StreamEvent,
   SSEMessage,
-  StartDocumentSSEEventInterface,
+  StartDocumentSSEEventInterface as StartDocumentEvent,
 } from "./event-interface/index.js";
 
-import * as SSETextToEventTransformStreamModule from "./SSETextToEventTransformStream.js";
-import * as SSEEventToTextTransformStreamModule from "./SSEEventToTextTransformStream.js";
-
-/**
- * Namespace containing all SSE stream classes.
- */
-export const streams = {
-  ...SSETextToEventTransformStreamModule,
-  ...SSEEventToTextTransformStreamModule,
-};
-
 export {
-  SSETextToEventTransformStream,
-  type SSETextToEventTransformStreamOptions,
-} from "./SSETextToEventTransformStream.js";
+  EventToTextTransformStream,
+  type EventToTextTransformStreamOptions,
+} from "./EventToTextTransformStream.js";
 export {
-  SSEEventToTextTransformStream,
-  type SSEEventToTextTransformStreamOptions,
-} from "./SSEEventToTextTransformStream.js";
+  TextToEventTransformStream,
+  type TextToEventTransformStreamOptions,
+} from "./TextToEventTransformStream.js";
 export {
-  parseSSEResponse,
-  type ParseSSEResponseOptions,
+  parseResponse,
+  type ParseResponseOptions,
   type SSEMessageMapper,
-} from "./parseSSEResponse.js";
+} from "./parseResponse.js";

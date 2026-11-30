@@ -14,23 +14,23 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`TOMLTextToSATTransformStream`](./src/TOMLTextToSATTransformStream.ts) | `TransformStream` | TOML text (`string` chunks) | [`SATEventInterface`](./src/event-interface/SATEventInterface.ts) objects |
-| [`TOMLTextToSATEventWritableStream`](./src/TOMLTextToSATEventWritableStream.ts) | `WritableStream` | TOML text (`string` chunks) | Calls a [`SATHandler`](./src/interface/SATHandler.ts) |
-| [`SATToObjectTransformStream<T>`](./src/SATToObjectTransformStream.ts) | `TransformStream` | SAT events | JavaScript objects of type `T` |
-| [`ObjectToSATTransformStream<T>`](./src/ObjectToSATTransformStream.ts) | `TransformStream` | JavaScript table objects | SAT events |
-| [`SATToTOMLTextTransformStream`](./src/SATToTOMLTextTransformStream.ts) | `TransformStream` | SAT events | TOML text |
-| [`ResolveToSATReadableStream`](./src/ResolveToSATReadableStream.ts) | `ReadableStream` | Method calls ([`SATResolver`](./src/interface/SATResolver.ts)) | SAT events |
-| [`parseTOMLResponse<T>`](./src/parseTOMLResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed TOML table objects) |
-| [`SATToSAJTransformStream`](./src/json/SATToSAJTransformStream.ts) (`@simple-api-stream/toml/json`) | `TransformStream` | SAT events | SAJ events (`@simple-api-stream/json` optional peer) |
-| [`SAJToSATTransformStream`](./src/json/SAJToSATTransformStream.ts) (`@simple-api-stream/toml/json`) | `TransformStream` | SAJ events | SAT events (`@simple-api-stream/json` optional peer) |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | TOML text (`string` chunks) | [`SATEventInterface`](./src/event-interface/SATEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | TOML text (`string` chunks) | Calls a [`SATHandler`](./src/interface/SATHandler.ts) |
+| [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SAT events | JavaScript objects of type `T` |
+| [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript table objects | SAT events |
+| [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | SAT events | TOML text |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SATResolver`](./src/interface/SATResolver.ts)) | SAT events |
+| [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed TOML table objects) |
+| [`TOMLEventToJSONEventTransformStream`](./src/json/TOMLEventToJSONEventTransformStream.ts) (`@simple-api-stream/toml/json`) | `TransformStream` | SAT events | SAJ events (`@simple-api-stream/json` optional peer) |
+| [`JSONEventToTOMLEventTransformStream`](./src/json/JSONEventToTOMLEventTransformStream.ts) (`@simple-api-stream/toml/json`) | `TransformStream` | SAJ events | SAT events (`@simple-api-stream/json` optional peer) |
 
 ## Usage
 
 ```ts
-import { parseTOMLResponse } from "@simple-api-stream/toml";
+import { parseResponse } from "@simple-api-stream/toml";
 
 const response = await fetch("https://example.com/config.toml");
-for await (const config of parseTOMLResponse(response)) {
+for await (const config of parseResponse(response)) {
   console.log("Parsed TOML:", config);
 }
 ```
@@ -39,13 +39,13 @@ Or compose the underlying Web Streams directly:
 
 ```ts
 import {
-  TOMLTextToSATTransformStream,
-  SATToObjectTransformStream,
+  TextToEventTransformStream,
+  EventToObjectTransformStream,
 } from "@simple-api-stream/toml";
 
 const objects = tomlTextStream
-  .pipeThrough(new TOMLTextToSATTransformStream())
-  .pipeThrough(new SATToObjectTransformStream());
+  .pipeThrough(new TextToEventTransformStream())
+  .pipeThrough(new EventToObjectTransformStream());
 
 for await (const obj of objects) {
   console.log("Parsed TOML:", obj);
@@ -55,14 +55,14 @@ for await (const obj of objects) {
 ### Converting TOML to JSON (`@simple-api-stream/toml/json`)
 
 ```ts
-import { TOMLTextToSATTransformStream } from "@simple-api-stream/toml";
-import { SATToSAJTransformStream } from "@simple-api-stream/toml/json";
-import { SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { TextToEventTransformStream } from "@simple-api-stream/toml";
+import { TOMLEventToJSONEventTransformStream } from "@simple-api-stream/toml/json";
+import { EventToTextTransformStream } from "@simple-api-stream/json";
 
 const jsonText = tomlTextStream
-  .pipeThrough(new TOMLTextToSATTransformStream())
-  .pipeThrough(new SATToSAJTransformStream())
-  .pipeThrough(new SAJToJSONTextTransformStream({ indent: 2 }));
+  .pipeThrough(new TextToEventTransformStream())
+  .pipeThrough(new TOMLEventToJSONEventTransformStream())
+  .pipeThrough(new EventToTextTransformStream({ indent: 2 }));
 ```
 
 ## SAT Events

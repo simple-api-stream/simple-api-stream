@@ -1,11 +1,11 @@
 export {
-  SACToSAJTransformStream,
-  SACToSAJTransformStreamError,
-  type SACToSAJRowFormat,
-  type SACToSAJTransformStreamOptions,
-} from "./SACToSAJTransformStream.js";
+  CSVEventToJSONEventTransformStream,
+  CSVEventToJSONEventTransformStreamError,
+  type CSVEventToJSONEventRowFormat,
+  type CSVEventToJSONEventTransformStreamOptions,
+} from "./CSVEventToJSONEventTransformStream.js";
 export {
-  SAJToSACTransformStream,
-  type SAJToSACHeaderOption,
-  type SAJToSACTransformStreamOptions,
-} from "./SAJToSACTransformStream.js";
+  JSONEventToCSVEventTransformStream,
+  type JSONEventToCSVEventHeaderOption,
+  type JSONEventToCSVEventTransformStreamOptions,
+} from "./JSONEventToCSVEventTransformStream.js";

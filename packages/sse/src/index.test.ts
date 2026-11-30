@@ -2,10 +2,10 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import { ResponseStreamError } from "@simple-api-stream/core";
 import * as eventsNamespace from "./event/index.js";
 import {
-  SSEEventToTextTransformStream,
-  SSETextToEventTransformStream,
-  parseSSEResponse,
-  type eventInterfaces,
+  EventToTextTransformStream,
+  TextToEventTransformStream,
+  parseResponse,
+  type StreamEvent,
   type SSEMessage,
 } from "./index.js";
 
@@ -30,7 +30,7 @@ describe("@simple-api-stream/sse", () => {
     ];
 
     const events = await Array.fromAsync(
-      fromIterable(chunks).pipeThrough(new SSETextToEventTransformStream({ comments: true })),
+      fromIterable(chunks).pipeThrough(new TextToEventTransformStream({ comments: true })),
     );
 
     expect(events).toEqual([
@@ -45,13 +45,13 @@ describe("@simple-api-stream/sse", () => {
     expect(events[2]).toBeInstanceOf(eventsNamespace.SSEMessageEvent);
     expect(events[2]).toBeInstanceOf(eventsNamespace.SSEEvent);
     expect(events[4]).toBeInstanceOf(eventsNamespace.EndDocumentEvent);
-    expectTypeOf(events).toEqualTypeOf<eventInterfaces.SSEEventInterface[]>();
+    expectTypeOf(events).toEqualTypeOf<StreamEvent[]>();
   });
 
   it("supports skipDocument, stripBom: false, comments: false, and flushIncomplete: true", async () => {
     const events = await Array.fromAsync(
       fromIterable([": ignored\n\ndata: final"])
-        .pipeThrough(new SSETextToEventTransformStream({
+        .pipeThrough(new TextToEventTransformStream({
           skipDocument: true,
           stripBom: false,
           comments: false,
@@ -63,7 +63,7 @@ describe("@simple-api-stream/sse", () => {
     ]);
 
     // Empty stream emits nothing
-    expect(await Array.fromAsync(fromIterable([]).pipeThrough(new SSETextToEventTransformStream()))).toEqual([]);
+    expect(await Array.fromAsync(fromIterable([]).pipeThrough(new TextToEventTransformStream()))).toEqual([]);
   });
 
   it("serializes SSE events back to text/event-stream and round-trips", async () => {
@@ -71,27 +71,27 @@ describe("@simple-api-stream/sse", () => {
     const expected = ": hello\nevent: ping\nid: 1\nretry: 1000\ndata: a\ndata: b\n\nid: 1\ndata: c\n\n";
     const serialized = (await Array.fromAsync(
       fromIterable([input])
-        .pipeThrough(new SSETextToEventTransformStream({ comments: true }))
-        .pipeThrough(new SSEEventToTextTransformStream({ comments: true })),
+        .pipeThrough(new TextToEventTransformStream({ comments: true }))
+        .pipeThrough(new EventToTextTransformStream({ comments: true })),
     )).join("");
     expect(serialized).toBe(expected);
 
     // Comments omitted by default + custom lineBreak
     const withoutComments = (await Array.fromAsync(
       fromIterable([": skip\ndata: x\n\n"])
-        .pipeThrough(new SSETextToEventTransformStream({ comments: true }))
-        .pipeThrough(new SSEEventToTextTransformStream({ lineBreak: "\r\n" })),
+        .pipeThrough(new TextToEventTransformStream({ comments: true }))
+        .pipeThrough(new EventToTextTransformStream({ lineBreak: "\r\n" })),
     )).join("");
     expect(withoutComments).toBe("data: x\r\n\r\n");
   });
 
-  it("parses Fetch Responses with parseSSEResponse and supports mapMessage + skip", async () => {
+  it("parses Fetch Responses with parseResponse and supports mapMessage + skip", async () => {
     const body = ": ping\ndata: first\n\nevent: delta\nid: 7\nretry: 500\ndata: {\"text\":\"hi\"}\n\ndata: [DONE]\n\n";
     const res = new Response(body, {
       headers: { "content-type": "text/event-stream; charset=utf-8" },
     });
 
-    const messages = parseSSEResponse(res, { parser: { comments: true } });
+    const messages = parseResponse(res, { parser: { comments: true } });
     expectTypeOf(messages).toEqualTypeOf<ReadableStream<SSEMessage>>();
     expect(await Array.fromAsync(messages)).toEqual([
       { data: "first" },
@@ -99,7 +99,7 @@ describe("@simple-api-stream/sse", () => {
       { id: "7", data: "[DONE]" },
     ]);
 
-    const mapped = parseSSEResponse(
+    const mapped = parseResponse(
       new Response(body, { headers: { "content-type": "text/event-stream" } }),
       {
         mapMessage: (msg, { skip }) => {
@@ -112,7 +112,7 @@ describe("@simple-api-stream/sse", () => {
     expect(await Array.fromAsync(mapped)).toEqual([{ text: "hi" }]);
 
     // Rejects wrong Content-Type by default
-    expect(() => parseSSEResponse(
+    expect(() => parseResponse(
       new Response("data: x\n\n", { headers: { "content-type": "text/plain" } }),
     )).toThrow(ResponseStreamError);
   });

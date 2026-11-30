@@ -1,63 +1,61 @@
-export type * as eventInterfaces from "./event-interface/index.js";
-export type * as interfaces from "./interface/index.js";
+export type {
+  EndArraySAMPEventInterface as EndArrayEvent,
+  EndDocumentSAMPEventInterface as EndDocumentEvent,
+  EndMapSAMPEventInterface as EndMapEvent,
+  ErrorSAMPEventInterface as ErrorEvent,
+  FloatPrecision,
+  SAMPEventInterface as StreamEvent,
+  StartArraySAMPEventInterface as StartArrayEvent,
+  StartDocumentSAMPEventInterface as StartDocumentEvent,
+  StartMapSAMPEventInterface as StartMapEvent,
+  ValueBooleanSAMPEventInterface as ValueBooleanEvent,
+  ValueBytesSAMPEventInterface as ValueBytesEvent,
+  ValueExtSAMPEventInterface as ValueExtEvent,
+  ValueFloatSAMPEventInterface as ValueFloatEvent,
+  ValueIntegerSAMPEventInterface as ValueIntegerEvent,
+  ValueNullSAMPEventInterface as ValueNullEvent,
+  ValueSAMPEventInterface as ValueEvent,
+  ValueStringSAMPEventInterface as ValueStringEvent,
+} from "./event-interface/index.js";
 
-import * as MsgPackBinaryToSAMPEventWritableStreamModule from "./MsgPackBinaryToSAMPEventWritableStream.js";
-import * as MsgPackBinaryToSAMPParserModule from "./MsgPackBinaryToSAMPParser.js";
-import * as MsgPackBinaryToSAMPTransformStreamModule from "./MsgPackBinaryToSAMPTransformStream.js";
-import * as ObjectToSAMPTransformStreamModule from "./ObjectToSAMPTransformStream.js";
-import * as ResolveToSAMPReadableStreamModule from "./ResolveToSAMPReadableStream.js";
-import * as SAMPToMsgPackBinaryTransformStreamModule from "./SAMPToMsgPackBinaryTransformStream.js";
-import * as SAMPToObjectTransformStreamModule from "./SAMPToObjectTransformStream.js";
-
-/**
- * Namespace containing all MessagePack stream and parser classes.
- */
-export const streams = {
-  ...MsgPackBinaryToSAMPEventWritableStreamModule,
-  ...MsgPackBinaryToSAMPParserModule,
-  ...MsgPackBinaryToSAMPTransformStreamModule,
-  ...ObjectToSAMPTransformStreamModule,
-  ...ResolveToSAMPReadableStreamModule,
-  ...SAMPToMsgPackBinaryTransformStreamModule,
-  ...SAMPToObjectTransformStreamModule,
-};
+export type {
+  SAMPHandler as EventHandler,
+  SAMPResolver as EventResolver,
+} from "./interface/index.js";
 
 export {
-  MsgPackBinaryToSAMPEventWritableStream,
-  type MsgPackBinaryToSAMPEventWritableStreamOptions,
-} from "./MsgPackBinaryToSAMPEventWritableStream.js";
+  BinaryToEventParser,
+  BinaryToEventParserError,
+  type BinaryToEventParserAdditionalHandler,
+  type BinaryToEventParserOptions,
+  type BinaryToEventParserStatus,
+} from "./BinaryToEventParser.js";
 export {
-  MsgPackBinaryToSAMPParser,
-  MsgPackBinaryToSAMPParserError,
-  type MsgPackBinaryToSAMPParserAdditionalHandler,
-  type MsgPackBinaryToSAMPParserOptions,
-  type MsgPackBinaryToSAMPParserStatus,
-} from "./MsgPackBinaryToSAMPParser.js";
+  BinaryToEventTransformStream,
+  type BinaryToEventTransformStreamOptions,
+} from "./BinaryToEventTransformStream.js";
 export {
-  MsgPackBinaryToSAMPTransformStream,
-  type MsgPackBinaryToSAMPTransformStreamOptions,
-} from "./MsgPackBinaryToSAMPTransformStream.js";
+  BinaryToEventWritableStream,
+  type BinaryToEventWritableStreamOptions,
+} from "./BinaryToEventWritableStream.js";
 export {
-  ObjectToSAMPTransformStream,
-  ObjectToSAMPTransformStreamError,
-  type MsgPackExtEncoder,
-  type ObjectToSAMPTransformStreamOptions,
-  type ObjectToSAMPUnsupportedHandler,
-} from "./ObjectToSAMPTransformStream.js";
-export { ResolveToSAMPReadableStream } from "./ResolveToSAMPReadableStream.js";
+  EventToBinaryTransformStream,
+  EventToBinaryTransformStreamError,
+  type EventToBinaryTransformStreamOptions,
+} from "./EventToBinaryTransformStream.js";
 export {
-  SAMPToMsgPackBinaryTransformStream,
-  SAMPToMsgPackBinaryTransformStreamError,
-  type SAMPToMsgPackBinaryTransformStreamOptions,
-} from "./SAMPToMsgPackBinaryTransformStream.js";
-export {
+  EventToObjectTransformStream,
+  EventToObjectTransformStreamError,
   MsgPackExtValue,
-  SAMPToObjectTransformStream,
-  SAMPToObjectTransformStreamError,
+  type EventToObjectTransformStreamOptions,
   type MsgPackExtDecoder,
-  type SAMPToObjectTransformStreamOptions,
-} from "./SAMPToObjectTransformStream.js";
+} from "./EventToObjectTransformStream.js";
 export {
-  parseMsgPackResponse,
-  type ParseMsgPackResponseOptions,
-} from "./parseMsgPackResponse.js";
+  ObjectToEventTransformStream,
+  ObjectToEventTransformStreamError,
+  type MsgPackExtEncoder,
+  type ObjectToEventTransformStreamOptions,
+  type ObjectToEventUnsupportedHandler,
+} from "./ObjectToEventTransformStream.js";
+export { ResolveToEventReadableStream } from "./ResolveToEventReadableStream.js";
+export { parseResponse, type ParseResponseOptions } from "./parseResponse.js";

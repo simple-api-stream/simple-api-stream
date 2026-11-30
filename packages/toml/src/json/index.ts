@@ -1,2 +1,8 @@
-export { SATToSAJTransformStream, type SATToSAJTransformStreamOptions } from "./SATToSAJTransformStream.js";
-export { SAJToSATTransformStream, type SAJToSATTransformStreamOptions } from "./SAJToSATTransformStream.js";
+export {
+  JSONEventToTOMLEventTransformStream,
+  type JSONEventToTOMLEventTransformStreamOptions,
+} from "./JSONEventToTOMLEventTransformStream.js";
+export {
+  TOMLEventToJSONEventTransformStream,
+  type TOMLEventToJSONEventTransformStreamOptions,
+} from "./TOMLEventToJSONEventTransformStream.js";

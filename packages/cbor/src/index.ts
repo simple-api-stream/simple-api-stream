@@ -1,64 +1,64 @@
-export type * as eventInterfaces from "./event-interface/index.js";
-export type * as interfaces from "./interface/index.js";
+export type {
+  EndArraySACBEventInterface as EndArrayEvent,
+  EndDocumentSACBEventInterface as EndDocumentEvent,
+  EndMapSACBEventInterface as EndMapEvent,
+  ErrorSACBEventInterface as ErrorEvent,
+  FloatPrecision,
+  SACBEventInterface as StreamEvent,
+  StartArraySACBEventInterface as StartArrayEvent,
+  StartDocumentSACBEventInterface as StartDocumentEvent,
+  StartMapSACBEventInterface as StartMapEvent,
+  TagSACBEventInterface as TagEvent,
+  ValueBooleanSACBEventInterface as ValueBooleanEvent,
+  ValueBytesSACBEventInterface as ValueBytesEvent,
+  ValueFloatSACBEventInterface as ValueFloatEvent,
+  ValueIntegerSACBEventInterface as ValueIntegerEvent,
+  ValueNullSACBEventInterface as ValueNullEvent,
+  ValueSACBEventInterface as ValueEvent,
+  ValueSimpleSACBEventInterface as ValueSimpleEvent,
+  ValueStringSACBEventInterface as ValueStringEvent,
+  ValueUndefinedSACBEventInterface as ValueUndefinedEvent,
+} from "./event-interface/index.js";
 
-import * as CBORBinaryToSACBEventWritableStreamModule from "./CBORBinaryToSACBEventWritableStream.js";
-import * as CBORBinaryToSACBParserModule from "./CBORBinaryToSACBParser.js";
-import * as CBORBinaryToSACBTransformStreamModule from "./CBORBinaryToSACBTransformStream.js";
-import * as ObjectToSACBTransformStreamModule from "./ObjectToSACBTransformStream.js";
-import * as ResolveToSACBReadableStreamModule from "./ResolveToSACBReadableStream.js";
-import * as SACBToCBORBinaryTransformStreamModule from "./SACBToCBORBinaryTransformStream.js";
-import * as SACBToObjectTransformStreamModule from "./SACBToObjectTransformStream.js";
-
-/**
- * Namespace containing all CBOR stream and parser classes.
- */
-export const streams = {
-  ...CBORBinaryToSACBEventWritableStreamModule,
-  ...CBORBinaryToSACBParserModule,
-  ...CBORBinaryToSACBTransformStreamModule,
-  ...ObjectToSACBTransformStreamModule,
-  ...ResolveToSACBReadableStreamModule,
-  ...SACBToCBORBinaryTransformStreamModule,
-  ...SACBToObjectTransformStreamModule,
-};
+export type {
+  SACBHandler as EventHandler,
+  SACBResolver as EventResolver,
+} from "./interface/index.js";
 
 export {
-  CBORBinaryToSACBEventWritableStream,
-  type CBORBinaryToSACBEventWritableStreamOptions,
-} from "./CBORBinaryToSACBEventWritableStream.js";
+  BinaryToEventParser,
+  BinaryToEventParserError,
+  type BinaryToEventParserAdditionalHandler,
+  type BinaryToEventParserOptions,
+  type BinaryToEventParserStatus,
+} from "./BinaryToEventParser.js";
 export {
-  CBORBinaryToSACBParser,
-  CBORBinaryToSACBParserError,
-  type CBORBinaryToSACBParserAdditionalHandler,
-  type CBORBinaryToSACBParserOptions,
-  type CBORBinaryToSACBParserStatus,
-} from "./CBORBinaryToSACBParser.js";
+  BinaryToEventTransformStream,
+  type BinaryToEventTransformStreamOptions,
+} from "./BinaryToEventTransformStream.js";
 export {
-  CBORBinaryToSACBTransformStream,
-  type CBORBinaryToSACBTransformStreamOptions,
-} from "./CBORBinaryToSACBTransformStream.js";
+  BinaryToEventWritableStream,
+  type BinaryToEventWritableStreamOptions,
+} from "./BinaryToEventWritableStream.js";
 export {
-  ObjectToSACBTransformStream,
-  ObjectToSACBTransformStreamError,
-  type CBORTagEncoder,
-  type ObjectToSACBTransformStreamOptions,
-  type ObjectToSACBUnsupportedHandler,
-} from "./ObjectToSACBTransformStream.js";
-export { ResolveToSACBReadableStream } from "./ResolveToSACBReadableStream.js";
-export {
-  SACBToCBORBinaryTransformStream,
-  SACBToCBORBinaryTransformStreamError,
-  type SACBToCBORBinaryTransformStreamOptions,
-} from "./SACBToCBORBinaryTransformStream.js";
+  EventToBinaryTransformStream,
+  EventToBinaryTransformStreamError,
+  type EventToBinaryTransformStreamOptions,
+} from "./EventToBinaryTransformStream.js";
 export {
   CBORSimpleValue,
   CBORTaggedValue,
-  SACBToObjectTransformStream,
-  SACBToObjectTransformStreamError,
+  EventToObjectTransformStream,
+  EventToObjectTransformStreamError,
   type CBORTagDecoder,
-  type SACBToObjectTransformStreamOptions,
-} from "./SACBToObjectTransformStream.js";
+  type EventToObjectTransformStreamOptions,
+} from "./EventToObjectTransformStream.js";
 export {
-  parseCBORResponse,
-  type ParseCBORResponseOptions,
-} from "./parseCBORResponse.js";
+  ObjectToEventTransformStream,
+  ObjectToEventTransformStreamError,
+  type CBORTagEncoder,
+  type ObjectToEventTransformStreamOptions,
+  type ObjectToEventUnsupportedHandler,
+} from "./ObjectToEventTransformStream.js";
+export { ResolveToEventReadableStream } from "./ResolveToEventReadableStream.js";
+export { parseResponse, type ParseResponseOptions } from "./parseResponse.js";

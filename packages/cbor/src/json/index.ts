@@ -1,9 +1,9 @@
 export {
-  SACBToSAJTransformStream,
-  SACBToSAJTransformStreamError,
-  type SACBToSAJTransformStreamOptions,
-} from "./SACBToSAJTransformStream.js";
+  CBOREventToJSONEventTransformStream,
+  CBOREventToJSONEventTransformStreamError,
+  type CBOREventToJSONEventTransformStreamOptions,
+} from "./CBOREventToJSONEventTransformStream.js";
 export {
-  SAJToSACBTransformStream,
-  type SAJToSACBTransformStreamOptions,
-} from "./SAJToSACBTransformStream.js";
+  JSONEventToCBOREventTransformStream,
+  type JSONEventToCBOREventTransformStreamOptions,
+} from "./JSONEventToCBOREventTransformStream.js";
