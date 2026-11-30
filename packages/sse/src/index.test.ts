@@ -1,9 +1,9 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { ResponseStreamError } from "@simple-api-stream/core";
+import * as eventsNamespace from "./event/index.js";
 import {
   SSEEventToTextTransformStream,
   SSETextToEventTransformStream,
-  events as eventsNamespace,
   parseSSEResponse,
   type eventInterfaces,
   type SSEMessage,

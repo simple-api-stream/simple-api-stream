@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as events from "./event/index.js";
 import {
   MsgPackBinaryToSAMPTransformStream,
   MsgPackExtValue,
@@ -7,7 +8,6 @@ import {
   SAMPToMsgPackBinaryTransformStream,
   SAMPToObjectTransformStream,
   SAMPToObjectTransformStreamError,
-  events,
 } from "./index.js";
 import { concatBytes, encodeExt, encodeTimestamp } from "./utils/index.js";
 

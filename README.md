@@ -790,7 +790,7 @@ Text and attribute values are escaped automatically.
 
 ## 📜 Event Formats
 
-Events are plain objects with a `name` discriminator, so they can be narrowed with `switch (event.name)` in TypeScript. Type definitions are exported as `eventInterfaces` and the event classes as `events` from `@simple-api-stream/json`, `@simple-api-stream/xml`, `@simple-api-stream/csv`, `@simple-api-stream/toml`, and `@simple-api-stream/sse`.
+Events are plain objects with a `name` discriminator, so they can be narrowed with `switch (event.name)` in TypeScript. Type definitions are exported as `eventInterfaces` from each package.
 
 ### Shared Core Events (`@simple-api-stream/core`)
 

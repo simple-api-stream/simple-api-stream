@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as events from "./event/index.js";
 import {
   CBORBinaryToSACBTransformStream,
   CBORSimpleValue,
@@ -7,7 +8,6 @@ import {
   SACBToCBORBinaryTransformStream,
   SACBToCBORBinaryTransformStreamError,
   SACBToObjectTransformStream,
-  events,
 } from "./index.js";
 import { concatBytes } from "./utils/index.js";
 

@@ -1,4 +1,5 @@
 import { test, vi, describe, expect } from "vitest";
+import { TextEvent } from "./event/index.js";
 import { XMLTextToSAXEventWritableStream } from "./index.js";
 import * as xml from "./index.js";
 import { toErrorMessage } from "./utils/index.js";
@@ -103,7 +104,7 @@ test("handles only text nodes", async ({ expect }) => {
   const writer = stream.getWriter();
   await writer.write("   just text   ");
   await writer.close();
-  expect(handler.onText).toHaveBeenCalledWith(new xml.events.TextEvent("   just text   "));
+  expect(handler.onText).toHaveBeenCalledWith(new TextEvent("   just text   "));
 });
 
 test("handles missing handlers gracefully", async ({ expect }) => {

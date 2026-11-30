@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as events from "./event/index.js";
 import {
   MsgPackBinaryToSAMPTransformStream,
   MsgPackExtValue,
@@ -6,7 +7,6 @@ import {
   SAMPToMsgPackBinaryTransformStream,
   SAMPToMsgPackBinaryTransformStreamError,
   SAMPToObjectTransformStream,
-  events,
 } from "./index.js";
 
 describe("ResolveToSAMPReadableStream & SAMPToMsgPackBinaryTransformStream", () => {

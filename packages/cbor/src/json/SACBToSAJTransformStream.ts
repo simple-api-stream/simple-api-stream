@@ -1,4 +1,4 @@
-import { events as jsonEvents, type eventInterfaces as jsonEventInterfaces } from "@simple-api-stream/json";
+import type { eventInterfaces as jsonEventInterfaces } from "@simple-api-stream/json";
 import type { SACBEventInterface } from "../event-interface/index.js";
 
 type SAJEventInterface = jsonEventInterfaces.SAJEventInterface;
@@ -122,13 +122,13 @@ export class SACBToSAJTransformStream extends TransformStream<SACBEventInterface
       transform: (event, controller) => {
         switch (event.name) {
           case "startDocument":
-            if (makeDocument) controller.enqueue(new jsonEvents.StartDocumentEvent());
+            if (makeDocument) controller.enqueue({ name: "startDocument", kind: "json" });
             return;
           case "endDocument":
-            if (makeDocument) controller.enqueue(new jsonEvents.EndDocumentEvent());
+            if (makeDocument) controller.enqueue({ name: "endDocument" });
             return;
           case "error":
-            controller.enqueue(new jsonEvents.ErrorEvent(event.error));
+            controller.enqueue({ name: "error", error: event.error });
             return;
           case "tag":
             // Tags have no direct JSON representation; ignored in streaming conversion.
@@ -138,11 +138,11 @@ export class SACBToSAJTransformStream extends TransformStream<SACBEventInterface
               throw new SACBToSAJTransformStreamError("CBOR array cannot be used as a JSON object key");
             }
             stack.push({ kind: "array" });
-            controller.enqueue(new jsonEvents.StartArrayEvent());
+            controller.enqueue({ name: "startArray" });
             return;
           case "endArray":
             stack.pop();
-            controller.enqueue(new jsonEvents.EndArrayEvent());
+            controller.enqueue({ name: "endArray" });
             advanceAfterValue();
             return;
           case "startMap":
@@ -150,11 +150,11 @@ export class SACBToSAJTransformStream extends TransformStream<SACBEventInterface
               throw new SACBToSAJTransformStreamError("CBOR map cannot be used as a JSON object key");
             }
             stack.push({ kind: "map", expectValue: false });
-            controller.enqueue(new jsonEvents.StartMapEvent());
+            controller.enqueue({ name: "startMap" });
             return;
           case "endMap":
             stack.pop();
-            controller.enqueue(new jsonEvents.EndMapEvent());
+            controller.enqueue({ name: "endMap" });
             advanceAfterValue();
             return;
           case "value": {
@@ -174,7 +174,7 @@ export class SACBToSAJTransformStream extends TransformStream<SACBEventInterface
               else {
                 keyStr = String(event.value);
               }
-              controller.enqueue(new jsonEvents.KeyEvent(keyStr));
+              controller.enqueue({ name: "key", key: keyStr });
               advanceAfterValue();
               return;
             }
@@ -186,14 +186,14 @@ export class SACBToSAJTransformStream extends TransformStream<SACBEventInterface
                     throw new SACBToSAJTransformStreamError(`BigInt value ${event.value.toString()} cannot be represented in JSON`);
                   }
                   if (bigintMode === "number") {
-                    controller.enqueue(new jsonEvents.ValueNumberEvent("number", Number(event.value)));
+                    controller.enqueue({ name: "value", type: "number", value: Number(event.value) });
                   }
                   else {
-                    controller.enqueue(new jsonEvents.ValueStringEvent("string", event.value.toString()));
+                    controller.enqueue({ name: "value", type: "string", value: event.value.toString() });
                   }
                 }
                 else {
-                  controller.enqueue(new jsonEvents.ValueNumberEvent("number", event.value));
+                  controller.enqueue({ name: "value", type: "number", value: event.value });
                 }
                 break;
               case "float":
@@ -202,48 +202,48 @@ export class SACBToSAJTransformStream extends TransformStream<SACBEventInterface
                     throw new SACBToSAJTransformStreamError(`Non-finite float ${event.value} cannot be represented in JSON`);
                   }
                   if (nonFiniteNumber === "string") {
-                    controller.enqueue(new jsonEvents.ValueStringEvent("string", String(event.value)));
+                    controller.enqueue({ name: "value", type: "string", value: String(event.value) });
                   }
                   else {
-                    controller.enqueue(new jsonEvents.ValueNullEvent("null"));
+                    controller.enqueue({ name: "value", type: "null", value: null });
                   }
                 }
                 else {
-                  controller.enqueue(new jsonEvents.ValueNumberEvent("number", event.value));
+                  controller.enqueue({ name: "value", type: "number", value: event.value });
                 }
                 break;
               case "string":
-                controller.enqueue(new jsonEvents.ValueStringEvent("string", event.value));
+                controller.enqueue({ name: "value", type: "string", value: event.value });
                 break;
               case "bytes":
                 if (bytesEncoding === "array") {
-                  controller.enqueue(new jsonEvents.StartArrayEvent());
+                  controller.enqueue({ name: "startArray" });
                   for (let i = 0; i < event.value.length; i++) {
-                    controller.enqueue(new jsonEvents.ValueNumberEvent("number", event.value[i]));
+                    controller.enqueue({ name: "value", type: "number", value: event.value[i] });
                   }
-                  controller.enqueue(new jsonEvents.EndArrayEvent());
+                  controller.enqueue({ name: "endArray" });
                 }
                 else if (bytesEncoding === "hex") {
-                  controller.enqueue(new jsonEvents.ValueStringEvent("string", bytesToHex(event.value)));
+                  controller.enqueue({ name: "value", type: "string", value: bytesToHex(event.value) });
                 }
                 else {
-                  controller.enqueue(new jsonEvents.ValueStringEvent("string", bytesToBase64(event.value, bytesEncoding === "base64url")));
+                  controller.enqueue({ name: "value", type: "string", value: bytesToBase64(event.value, bytesEncoding === "base64url") });
                 }
                 break;
               case "boolean":
-                controller.enqueue(new jsonEvents.ValueBooleanEvent("boolean", event.value));
+                controller.enqueue({ name: "value", type: "boolean", value: event.value });
                 break;
               case "null":
-                controller.enqueue(new jsonEvents.ValueNullEvent("null"));
+                controller.enqueue({ name: "value", type: "null", value: null });
                 break;
               case "undefined":
                 if (undefinedMode === "throw") {
                   throw new SACBToSAJTransformStreamError("CBOR undefined cannot be represented in JSON");
                 }
-                controller.enqueue(new jsonEvents.ValueNullEvent("null"));
+                controller.enqueue({ name: "value", type: "null", value: null });
                 break;
               case "simple":
-                controller.enqueue(new jsonEvents.ValueNumberEvent("number", event.value));
+                controller.enqueue({ name: "value", type: "number", value: event.value });
                 break;
             }
             advanceAfterValue();

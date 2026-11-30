@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAJToObjectTransformStream } from "@simple-api-stream/json";
-import { ObjectToSACBTransformStream, events as cborEvents } from "../index.js";
+import * as cborEvents from "../event/index.js";
+import { ObjectToSACBTransformStream } from "../index.js";
 import { SACBToSAJTransformStream, SACBToSAJTransformStreamError } from "./index.js";
 
 describe("SACBToSAJTransformStream", () => {

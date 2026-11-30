@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAJToObjectTransformStream } from "@simple-api-stream/json";
-import { ObjectToSAMPTransformStream, events as mpEvents } from "../index.js";
+import * as mpEvents from "../event/index.js";
+import { ObjectToSAMPTransformStream } from "../index.js";
 import { encodeTimestamp } from "../utils/index.js";
 import { SAMPToSAJTransformStream, SAMPToSAJTransformStreamError } from "./index.js";
 

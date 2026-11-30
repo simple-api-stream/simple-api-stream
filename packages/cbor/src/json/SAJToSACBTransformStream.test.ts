@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   JSONTextToSAJTransformStream,
   SAJToJSONTextTransformStream,
-  events as jsonEvents,
+  type eventInterfaces as jsonEventInterfaces,
 } from "@simple-api-stream/json";
 import {
   CBORBinaryToSACBTransformStream,
@@ -44,13 +44,13 @@ describe("SAJToSACBTransformStream", () => {
 
   it("handles JSONC comments, errors, and makeDocument: false", async () => {
     const evs = await Array.fromAsync(
-      new ReadableStream({
+      new ReadableStream<jsonEventInterfaces.SAJEventInterface>({
         start(c) {
-          c.enqueue(new jsonEvents.StartDocumentEvent());
-          c.enqueue(new jsonEvents.CommentEvent("ignored"));
-          c.enqueue(new jsonEvents.ValueNumberEvent("number", 10));
-          c.enqueue(new jsonEvents.ErrorEvent(new Error("err")));
-          c.enqueue(new jsonEvents.EndDocumentEvent());
+          c.enqueue({ name: "startDocument", kind: "json" });
+          c.enqueue({ name: "comment", comment: "ignored" });
+          c.enqueue({ name: "value", type: "number", value: 10 });
+          c.enqueue({ name: "error", error: new Error("err") });
+          c.enqueue({ name: "endDocument" });
           c.close();
         },
       }).pipeThrough(new SAJToSACBTransformStream({ makeDocument: false })),

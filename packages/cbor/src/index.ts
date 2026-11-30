@@ -1,5 +1,3 @@
-export * as events from "./event/index.js";
-
 export type * as eventInterfaces from "./event-interface/index.js";
 export type * as interfaces from "./interface/index.js";
 
