@@ -14,12 +14,12 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`BinaryToEventTransformStream`](./src/BinaryToEventTransformStream.ts) | `TransformStream` | CBOR bytes (`Uint8Array` chunks) | [`SACBEventInterface`](./src/event-interface/SACBEventInterface.ts) objects |
-| [`BinaryToEventWritableStream`](./src/BinaryToEventWritableStream.ts) | `WritableStream` | CBOR bytes (`Uint8Array` chunks) | Calls a [`SACBHandler`](./src/interface/SACBHandler.ts) |
+| [`BinaryToEventTransformStream`](./src/BinaryToEventTransformStream.ts) | `TransformStream` | CBOR bytes (`Uint8Array` chunks) | [`StreamEvent`](./src/event-interface/SACBEventInterface.ts) objects |
+| [`BinaryToEventWritableStream`](./src/BinaryToEventWritableStream.ts) | `WritableStream` | CBOR bytes (`Uint8Array` chunks) | Calls an [`EventHandler`](./src/interface/SACBHandler.ts) |
 | [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SACB events | JavaScript values of type `T` |
 | [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript values | SACB events |
 | [`EventToBinaryTransformStream`](./src/EventToBinaryTransformStream.ts) | `TransformStream` | SACB events | CBOR bytes (`Uint8Array`) |
-| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SACBResolver`](./src/interface/SACBResolver.ts)) | SACB events |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SACBResolver.ts)) | SACB events |
 | [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed CBOR values; auto-detects `application/cbor-seq`) |
 | [`CBOREventToJSONEventTransformStream`](./src/json/CBOREventToJSONEventTransformStream.ts) (`@simple-api-stream/cbor/json`) | `TransformStream` | SACB events | SAJ events (`@simple-api-stream/json` optional peer) |
 | [`JSONEventToCBOREventTransformStream`](./src/json/JSONEventToCBOREventTransformStream.ts) (`@simple-api-stream/cbor/json`) | `TransformStream` | SAJ events | SACB events (`@simple-api-stream/json` optional peer) |

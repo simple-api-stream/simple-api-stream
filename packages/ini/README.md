@@ -14,12 +14,12 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | INI text (`string` chunks) | [`SAIEventInterface`](./src/event-interface/SAIEventInterface.ts) objects |
-| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | INI text (`string` chunks) | Calls a [`SAIHandler`](./src/interface/SAIHandler.ts) |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | INI text (`string` chunks) | [`StreamEvent`](./src/event-interface/SAIEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | INI text (`string` chunks) | Calls an [`EventHandler`](./src/interface/SAIHandler.ts) |
 | [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SAI events | JavaScript objects of type `T` |
 | [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript plain objects | SAI events |
 | [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | SAI events | INI text |
-| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SAIResolver`](./src/interface/SAIResolver.ts)) | SAI events |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SAIResolver.ts)) | SAI events |
 | [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed INI objects) |
 | [`INIEventToTOMLEventTransformStream`](./src/toml/INIEventToTOMLEventTransformStream.ts) (`@simple-api-stream/ini/toml`) | `TransformStream` | SAI events | SAT events (`@simple-api-stream/toml` optional peer) |
 | [`TOMLEventToINIEventTransformStream`](./src/toml/TOMLEventToINIEventTransformStream.ts) (`@simple-api-stream/ini/toml`) | `TransformStream` | SAT events | SAI events (`@simple-api-stream/toml` optional peer) |

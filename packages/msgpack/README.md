@@ -16,12 +16,12 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`BinaryToEventTransformStream`](./src/BinaryToEventTransformStream.ts) | `TransformStream` | MessagePack bytes (`Uint8Array` chunks) | [`SAMPEventInterface`](./src/event-interface/SAMPEventInterface.ts) objects |
-| [`BinaryToEventWritableStream`](./src/BinaryToEventWritableStream.ts) | `WritableStream` | MessagePack bytes (`Uint8Array` chunks) | Calls a [`SAMPHandler`](./src/interface/SAMPHandler.ts) |
+| [`BinaryToEventTransformStream`](./src/BinaryToEventTransformStream.ts) | `TransformStream` | MessagePack bytes (`Uint8Array` chunks) | [`StreamEvent`](./src/event-interface/SAMPEventInterface.ts) objects |
+| [`BinaryToEventWritableStream`](./src/BinaryToEventWritableStream.ts) | `WritableStream` | MessagePack bytes (`Uint8Array` chunks) | Calls an [`EventHandler`](./src/interface/SAMPHandler.ts) |
 | [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SAMP events | JavaScript values of type `T` |
 | [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript values | SAMP events |
 | [`EventToBinaryTransformStream`](./src/EventToBinaryTransformStream.ts) | `TransformStream` | SAMP events | MessagePack bytes (`Uint8Array`) |
-| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SAMPResolver`](./src/interface/SAMPResolver.ts)) | SAMP events |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SAMPResolver.ts)) | SAMP events |
 | [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed MessagePack values) |
 | [`MsgPackEventToJSONEventTransformStream`](./src/json/MsgPackEventToJSONEventTransformStream.ts) (`@simple-api-stream/msgpack/json`) | `TransformStream` | SAMP events | SAJ events (`@simple-api-stream/json` optional peer) |
 | [`JSONEventToMsgPackEventTransformStream`](./src/json/JSONEventToMsgPackEventTransformStream.ts) (`@simple-api-stream/msgpack/json`) | `TransformStream` | SAJ events | SAMP events (`@simple-api-stream/json` optional peer) |

@@ -14,14 +14,14 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | XML text (`string` chunks) | [`SAXEventInterface`](./src/event-interface/SAXEventInterface.ts) objects |
-| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | XML text (`string` chunks) | Calls a [`SAXHandler`](./src/interface/SAXHandler.ts) |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | XML text (`string` chunks) | [`StreamEvent`](./src/event-interface/SAXEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | XML text (`string` chunks) | Calls an [`EventHandler`](./src/interface/SAXHandler.ts) |
 | [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SAX events | Lightweight plain-object XML AST (`XMLDocumentNode`) or mapped `T` |
 | [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | Lightweight XML AST (`XMLNode`) or mapped `T` | SAX events |
 | [`EventToDOMTransformStream<T>`](./src/EventToDOMTransformStream.ts) | `TransformStream` | SAX events | DOM `Document` or `DocumentFragment` |
 | [`DOMToEventTransformStream`](./src/DOMToEventTransformStream.ts) | `TransformStream` | DOM-like nodes (`DOMNodeLike`) | SAX events |
 | [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | SAX events | XML text |
-| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SAXResolver`](./src/interface/SAXResolver.ts)) | SAX events |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SAXResolver.ts)) | SAX events |
 | [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (`XMLDocumentNode` or mapped `T`) |
 | [`XMLEventToJSONEventTransformStream`](./src/json/XMLEventToJSONEventTransformStream.ts) (`@simple-api-stream/xml/json`) | `TransformStream` | SAX events | SAJ events (lossless `XMLDocumentNode` AST JSON, O(depth) streaming) |
 | [`JSONEventToXMLEventTransformStream`](./src/json/JSONEventToXMLEventTransformStream.ts) (`@simple-api-stream/xml/json`) | `TransformStream` | SAJ events (`XMLNode` AST JSON) | SAX events |

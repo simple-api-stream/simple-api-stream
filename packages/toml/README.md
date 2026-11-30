@@ -14,12 +14,12 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | TOML text (`string` chunks) | [`SATEventInterface`](./src/event-interface/SATEventInterface.ts) objects |
-| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | TOML text (`string` chunks) | Calls a [`SATHandler`](./src/interface/SATHandler.ts) |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | TOML text (`string` chunks) | [`StreamEvent`](./src/event-interface/SATEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | TOML text (`string` chunks) | Calls an [`EventHandler`](./src/interface/SATHandler.ts) |
 | [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SAT events | JavaScript objects of type `T` |
 | [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript table objects | SAT events |
 | [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | SAT events | TOML text |
-| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SATResolver`](./src/interface/SATResolver.ts)) | SAT events |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SATResolver.ts)) | SAT events |
 | [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed TOML table objects) |
 | [`TOMLEventToJSONEventTransformStream`](./src/json/TOMLEventToJSONEventTransformStream.ts) (`@simple-api-stream/toml/json`) | `TransformStream` | SAT events | SAJ events (`@simple-api-stream/json` optional peer) |
 | [`JSONEventToTOMLEventTransformStream`](./src/json/JSONEventToTOMLEventTransformStream.ts) (`@simple-api-stream/toml/json`) | `TransformStream` | SAJ events | SAT events (`@simple-api-stream/json` optional peer) |

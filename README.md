@@ -61,14 +61,15 @@ All packages are published under the [@simple-api-stream](https://www.npmjs.com/
 
 ## 🧭 Overview
 
-Every document format (JSON, XML, CSV, TOML, INI, YAML) follows the same streaming mental model (while SSE focuses on line-oriented `message` / `comment` event streaming via `TextToEventTransformStream`, `EventToTextTransformStream`, and `parseResponse`):
+Every document format (JSON, XML, CSV, TOML, INI, YAML, CBOR, MessagePack) shares the same format-agnostic streaming API (while SSE focuses on line-oriented `message` / `comment` event streaming via `TextToEventTransformStream`, `EventToTextTransformStream`, and `parseResponse`):
 
-- **`*TextToSA*TransformStream`** — parses text chunks into a stream of events.
-- **`SA*To*TextTransformStream`** — serializes events back into text.
-- **`SA*ToObjectTransformStream` / `ObjectToSA*TransformStream`** — converts between events and JavaScript values/objects (XML also provides `EventToDOMTransformStream` / `DOMToEventTransformStream` for DOM nodes).
-- **`ResolveToSA*ReadableStream`** — an imperative builder (`ReadableStream`) that *resolves* `*Resolver` method calls (e.g. `stream.startMap()`, `stream.key("a")`) into event chunks.
-- **`*TextToSA*EventWritableStream`** — parses text and invokes callback hooks on a `SA*Handler`.
-- **`parse*Response`** — Fetch `Response` helpers built on `@simple-api-stream/core`'s `responseToTextStream()`.
+- **`TextToEventTransformStream` / `BinaryToEventTransformStream`** — parses text or binary chunks into a stream of `StreamEvent` objects.
+- **`EventToTextTransformStream` / `EventToBinaryTransformStream`** — serializes `StreamEvent` objects back into text or binary.
+- **`EventToObjectTransformStream` / `ObjectToEventTransformStream`** — converts between events and JavaScript values/objects (XML also provides `EventToDOMTransformStream` / `DOMToEventTransformStream` for DOM nodes).
+- **`ResolveToEventReadableStream`** — an imperative builder (`ReadableStream`) that *resolves* `EventResolver` method calls (e.g. `stream.startMap()`, `stream.key("a")`) into event chunks.
+- **`TextToEventWritableStream` / `BinaryToEventWritableStream`** — parses input and invokes callback hooks on an `EventHandler`.
+- **`parseResponse`** — Fetch `Response` helpers built on `@simple-api-stream/core`'s `responseToTextStream()` / `responseToByteStream()`.
+- **Multi-format usage** — when combining multiple format packages in one file, use ESM namespace imports (e.g. `import * as json from "@simple-api-stream/json"; import * as yaml from "@simple-api-stream/yaml";`). Cross-format bridges under `./json` and `./toml` use explicit names like `YAMLEventToJSONEventTransformStream`.
 
 ```mermaid
 flowchart LR
@@ -78,7 +79,7 @@ flowchart LR
     RJ["ResolveToEventReadableStream (imperative)"] --> SAJ
     SAJ -- EventToObjectTransformStream --> OBJ2["JS values"]
     SAJ -- EventToTextTransformStream --> JT2["JSON text"]
-    JT -- TextToEventWritableStream --> HJ["SAJHandler callbacks"]
+    JT -- TextToEventWritableStream --> HJ["EventHandler callbacks"]
   end
   subgraph XML
     XT["XML text"] -- TextToEventTransformStream --> SAX["SAX events"]
@@ -90,7 +91,7 @@ flowchart LR
     SAX -- XMLEventToJSONEventTransformStream --> SAJ
     SAJ -- JSONEventToXMLEventTransformStream --> SAX
     SAX -- EventToTextTransformStream --> XT2["XML text"]
-    XT -- TextToEventWritableStream --> HX["SAXHandler callbacks"]
+    XT -- TextToEventWritableStream --> HX["EventHandler callbacks"]
   end
   subgraph CSV
     CT["CSV text"] -- TextToEventTransformStream --> SAC["SAC events"]
@@ -100,7 +101,7 @@ flowchart LR
     SAC -- CSVEventToJSONEventTransformStream --> SAJ
     SAJ -- JSONEventToCSVEventTransformStream --> SAC
     SAC -- EventToTextTransformStream --> CT2["CSV text"]
-    CT -- TextToEventWritableStream --> HC["SACHandler callbacks"]
+    CT -- TextToEventWritableStream --> HC["EventHandler callbacks"]
   end
   subgraph TOML
     TT["TOML text"] -- TextToEventTransformStream --> SAT["SAT events"]
@@ -110,7 +111,7 @@ flowchart LR
     SAT -- EventToTextTransformStream --> TT2["TOML text"]
     SAT -- TOMLEventToJSONEventTransformStream --> SAJ
     SAJ -- JSONEventToTOMLEventTransformStream --> SAT
-    TT -- TextToEventWritableStream --> HT["SATHandler callbacks"]
+    TT -- TextToEventWritableStream --> HT["EventHandler callbacks"]
   end
   subgraph INI
     IT["INI text"] -- TextToEventTransformStream --> SAI["SAI events"]
@@ -122,7 +123,7 @@ flowchart LR
     SAT -- TOMLEventToINIEventTransformStream --> SAI
     SAI -- INIEventToJSONEventTransformStream --> SAJ
     SAJ -- JSONEventToINIEventTransformStream --> SAI
-    IT -- TextToEventWritableStream --> HI["SAIHandler callbacks"]
+    IT -- TextToEventWritableStream --> HI["EventHandler callbacks"]
   end
   subgraph YAML
     YT["YAML text"] -- TextToEventTransformStream --> SAY["SAY events"]
@@ -132,7 +133,7 @@ flowchart LR
     SAY -- EventToTextTransformStream --> YT2["YAML text"]
     SAY -- YAMLEventToJSONEventTransformStream --> SAJ
     SAJ -- JSONEventToYAMLEventTransformStream --> SAY
-    YT -- TextToEventWritableStream --> HY["SAYHandler callbacks"]
+    YT -- TextToEventWritableStream --> HY["EventHandler callbacks"]
   end
   subgraph SSE
     ST["SSE text"] -- TextToEventTransformStream --> SSEEV["SSE events"]
@@ -146,7 +147,7 @@ flowchart LR
     SACB -- EventToBinaryTransformStream --> CB2["CBOR binary"]
     SACB -- CBOREventToJSONEventTransformStream --> SAJ
     SAJ -- JSONEventToCBOREventTransformStream --> SACB
-    CB -- BinaryToEventWritableStream --> HCB["SACBHandler callbacks"]
+    CB -- BinaryToEventWritableStream --> HCB["EventHandler callbacks"]
   end
   subgraph MessagePack
     MP["MessagePack binary"] -- BinaryToEventTransformStream --> SAMP["SAMP events"]
@@ -156,7 +157,7 @@ flowchart LR
     SAMP -- EventToBinaryTransformStream --> MP2["MessagePack binary"]
     SAMP -- MsgPackEventToJSONEventTransformStream --> SAJ
     SAJ -- JSONEventToMsgPackEventTransformStream --> SAMP
-    MP -- BinaryToEventWritableStream --> HMP["SAMPHandler callbacks"]
+    MP -- BinaryToEventWritableStream --> HMP["EventHandler callbacks"]
   end
 ```
 
@@ -164,80 +165,80 @@ flowchart LR
 
 | Package | Export | Type | Input | Output |
 |---------|--------|------|-------|--------|
-| **`@simple-api-stream/json`** | [`TextToEventTransformStream`](./packages/json/src/TextToEventTransformStream.ts) | `TransformStream` | JSON text (`string` chunks) | [`SAJEventInterface`](./packages/json/src/event-interface/SAJEventInterface.ts) objects |
-| | [`TextToEventWritableStream`](./packages/json/src/TextToEventWritableStream.ts) | `WritableStream` | JSON text (`string` chunks) | Calls a [`SAJHandler`](./packages/json/src/interface/SAJHandler.ts) |
+| **`@simple-api-stream/json`** | [`TextToEventTransformStream`](./packages/json/src/TextToEventTransformStream.ts) | `TransformStream` | JSON text (`string` chunks) | [`StreamEvent`](./packages/json/src/event-interface/SAJEventInterface.ts) objects |
+| | [`TextToEventWritableStream`](./packages/json/src/TextToEventWritableStream.ts) | `WritableStream` | JSON text (`string` chunks) | Calls an [`EventHandler`](./packages/json/src/interface/SAJHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/json/src/EventToObjectTransformStream.ts) | `TransformStream` | SAJ events | JavaScript values of type `T` |
 | | [`ObjectToEventTransformStream<T>`](./packages/json/src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript values (incl. iterables / async iterables) | SAJ events |
 | | [`EventToTextTransformStream`](./packages/json/src/EventToTextTransformStream.ts) | `TransformStream` | SAJ events | JSON text |
-| | [`ResolveToEventReadableStream`](./packages/json/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SAJResolver`](./packages/json/src/interface/SAJResolver.ts)) | SAJ events |
+| | [`ResolveToEventReadableStream`](./packages/json/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/json/src/interface/SAJResolver.ts)) | SAJ events |
 | | [`parseResponse<T>`](./packages/json/src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (auto-detects NDJSON / JSONL / `json-seq`) |
-| **`@simple-api-stream/xml`** | [`TextToEventTransformStream`](./packages/xml/src/TextToEventTransformStream.ts) | `TransformStream` | XML text (`string` chunks) | [`SAXEventInterface`](./packages/xml/src/event-interface/SAXEventInterface.ts) objects |
-| | [`TextToEventWritableStream`](./packages/xml/src/TextToEventWritableStream.ts) | `WritableStream` | XML text (`string` chunks) | Calls a [`SAXHandler`](./packages/xml/src/interface/SAXHandler.ts) |
+| **`@simple-api-stream/xml`** | [`TextToEventTransformStream`](./packages/xml/src/TextToEventTransformStream.ts) | `TransformStream` | XML text (`string` chunks) | [`StreamEvent`](./packages/xml/src/event-interface/SAXEventInterface.ts) objects |
+| | [`TextToEventWritableStream`](./packages/xml/src/TextToEventWritableStream.ts) | `WritableStream` | XML text (`string` chunks) | Calls an [`EventHandler`](./packages/xml/src/interface/SAXHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/xml/src/EventToObjectTransformStream.ts) | `TransformStream` | SAX events | Lightweight XML AST (`XMLDocumentNode`) or mapped `T` |
 | | [`ObjectToEventTransformStream<T>`](./packages/xml/src/ObjectToEventTransformStream.ts) | `TransformStream` | Lightweight XML AST (`XMLNode`) or mapped `T` | SAX events |
 | | [`EventToDOMTransformStream<T>`](./packages/xml/src/EventToDOMTransformStream.ts) | `TransformStream` | SAX events | DOM `Document` or `DocumentFragment` |
 | | [`DOMToEventTransformStream`](./packages/xml/src/DOMToEventTransformStream.ts) | `TransformStream` | DOM-like nodes (`DOMNodeLike`) | SAX events |
 | | [`EventToTextTransformStream`](./packages/xml/src/EventToTextTransformStream.ts) | `TransformStream` | SAX events | XML text |
-| | [`ResolveToEventReadableStream`](./packages/xml/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SAXResolver`](./packages/xml/src/interface/SAXResolver.ts)) | SAX events |
+| | [`ResolveToEventReadableStream`](./packages/xml/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/xml/src/interface/SAXResolver.ts)) | SAX events |
 | | [`parseResponse<T>`](./packages/xml/src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (`XMLDocumentNode` or mapped `T`) |
 | | [`XMLEventToJSONEventTransformStream`](./packages/xml/src/json/XMLEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SAX events | SAJ events (`XMLDocumentNode` AST JSON) |
 | | [`JSONEventToXMLEventTransformStream`](./packages/xml/src/json/JSONEventToXMLEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events (`XMLNode` AST JSON) | SAX events |
-| **`@simple-api-stream/csv`** | [`TextToEventTransformStream`](./packages/csv/src/TextToEventTransformStream.ts) | `TransformStream` | CSV text (`string` chunks) | [`SACEventInterface`](./packages/csv/src/event-interface/SACEventInterface.ts) objects |
-| | [`TextToEventWritableStream`](./packages/csv/src/TextToEventWritableStream.ts) | `WritableStream` | CSV text (`string` chunks) | Calls a [`SACHandler`](./packages/csv/src/interface/SACHandler.ts) |
+| **`@simple-api-stream/csv`** | [`TextToEventTransformStream`](./packages/csv/src/TextToEventTransformStream.ts) | `TransformStream` | CSV text (`string` chunks) | [`StreamEvent`](./packages/csv/src/event-interface/SACEventInterface.ts) objects |
+| | [`TextToEventWritableStream`](./packages/csv/src/TextToEventWritableStream.ts) | `WritableStream` | CSV text (`string` chunks) | Calls an [`EventHandler`](./packages/csv/src/interface/SACHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/csv/src/EventToObjectTransformStream.ts) | `TransformStream` | SAC events | JavaScript row objects / values of type `T` |
 | | [`ObjectToEventTransformStream<T>`](./packages/csv/src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript row objects / iterables | SAC events |
 | | [`EventToTextTransformStream`](./packages/csv/src/EventToTextTransformStream.ts) | `TransformStream` | SAC events | CSV text |
-| | [`ResolveToEventReadableStream`](./packages/csv/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SACResolver`](./packages/csv/src/interface/SACResolver.ts)) | SAC events |
+| | [`ResolveToEventReadableStream`](./packages/csv/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/csv/src/interface/SACResolver.ts)) | SAC events |
 | | [`parseResponse<T>`](./packages/csv/src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (auto-sets `delimiter: "\t"` for TSV) |
 | | [`CSVEventToJSONEventTransformStream`](./packages/csv/src/json/CSVEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SAC events | SAJ events (JSON array / NDJSON) |
 | | [`JSONEventToCSVEventTransformStream`](./packages/csv/src/json/JSONEventToCSVEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAC events |
-| **`@simple-api-stream/toml`** | [`TextToEventTransformStream`](./packages/toml/src/TextToEventTransformStream.ts) | `TransformStream` | TOML text (`string` chunks) | [`SATEventInterface`](./packages/toml/src/event-interface/SATEventInterface.ts) objects |
-| | [`TextToEventWritableStream`](./packages/toml/src/TextToEventWritableStream.ts) | `WritableStream` | TOML text (`string` chunks) | Calls a [`SATHandler`](./packages/toml/src/interface/SATHandler.ts) |
+| **`@simple-api-stream/toml`** | [`TextToEventTransformStream`](./packages/toml/src/TextToEventTransformStream.ts) | `TransformStream` | TOML text (`string` chunks) | [`StreamEvent`](./packages/toml/src/event-interface/SATEventInterface.ts) objects |
+| | [`TextToEventWritableStream`](./packages/toml/src/TextToEventWritableStream.ts) | `WritableStream` | TOML text (`string` chunks) | Calls an [`EventHandler`](./packages/toml/src/interface/SATHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/toml/src/EventToObjectTransformStream.ts) | `TransformStream` | SAT events | JavaScript objects of type `T` |
 | | [`ObjectToEventTransformStream<T>`](./packages/toml/src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript table objects | SAT events |
 | | [`EventToTextTransformStream`](./packages/toml/src/EventToTextTransformStream.ts) | `TransformStream` | SAT events | TOML text |
-| | [`ResolveToEventReadableStream`](./packages/toml/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SATResolver`](./packages/toml/src/interface/SATResolver.ts)) | SAT events |
+| | [`ResolveToEventReadableStream`](./packages/toml/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/toml/src/interface/SATResolver.ts)) | SAT events |
 | | [`parseResponse<T>`](./packages/toml/src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (TOML table objects) |
 | | [`TOMLEventToJSONEventTransformStream`](./packages/toml/src/json/TOMLEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SAT events | SAJ events |
 | | [`JSONEventToTOMLEventTransformStream`](./packages/toml/src/json/JSONEventToTOMLEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAT events |
-| **`@simple-api-stream/ini`** | [`TextToEventTransformStream`](./packages/ini/src/TextToEventTransformStream.ts) | `TransformStream` | INI text (`string` chunks) | [`SAIEventInterface`](./packages/ini/src/event-interface/SAIEventInterface.ts) objects |
-| | [`TextToEventWritableStream`](./packages/ini/src/TextToEventWritableStream.ts) | `WritableStream` | INI text (`string` chunks) | Calls a [`SAIHandler`](./packages/ini/src/interface/SAIHandler.ts) |
+| **`@simple-api-stream/ini`** | [`TextToEventTransformStream`](./packages/ini/src/TextToEventTransformStream.ts) | `TransformStream` | INI text (`string` chunks) | [`StreamEvent`](./packages/ini/src/event-interface/SAIEventInterface.ts) objects |
+| | [`TextToEventWritableStream`](./packages/ini/src/TextToEventWritableStream.ts) | `WritableStream` | INI text (`string` chunks) | Calls an [`EventHandler`](./packages/ini/src/interface/SAIHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/ini/src/EventToObjectTransformStream.ts) | `TransformStream` | SAI events | JavaScript objects of type `T` |
 | | [`ObjectToEventTransformStream<T>`](./packages/ini/src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript plain objects | SAI events |
 | | [`EventToTextTransformStream`](./packages/ini/src/EventToTextTransformStream.ts) | `TransformStream` | SAI events | INI text |
-| | [`ResolveToEventReadableStream`](./packages/ini/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SAIResolver`](./packages/ini/src/interface/SAIResolver.ts)) | SAI events |
+| | [`ResolveToEventReadableStream`](./packages/ini/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/ini/src/interface/SAIResolver.ts)) | SAI events |
 | | [`parseResponse<T>`](./packages/ini/src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (INI objects) |
 | | [`INIEventToTOMLEventTransformStream`](./packages/ini/src/toml/INIEventToTOMLEventTransformStream.ts) (`./toml`) | `TransformStream` | SAI events | SAT events (O(1) streaming) |
 | | [`TOMLEventToINIEventTransformStream`](./packages/ini/src/toml/TOMLEventToINIEventTransformStream.ts) (`./toml`) | `TransformStream` | SAT events | SAI events |
 | | [`INIEventToJSONEventTransformStream`](./packages/ini/src/json/INIEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SAI events | SAJ events |
 | | [`JSONEventToINIEventTransformStream`](./packages/ini/src/json/JSONEventToINIEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAI events |
-| **`@simple-api-stream/yaml`** | [`TextToEventTransformStream`](./packages/yaml/src/TextToEventTransformStream.ts) | `TransformStream` | YAML text (`string` chunks) | [`SAYEventInterface`](./packages/yaml/src/event-interface/SAYEventInterface.ts) objects |
-| | [`TextToEventWritableStream`](./packages/yaml/src/TextToEventWritableStream.ts) | `WritableStream` | YAML text (`string` chunks) | Calls a [`SAYHandler`](./packages/yaml/src/interface/SAYHandler.ts) |
+| **`@simple-api-stream/yaml`** | [`TextToEventTransformStream`](./packages/yaml/src/TextToEventTransformStream.ts) | `TransformStream` | YAML text (`string` chunks) | [`StreamEvent`](./packages/yaml/src/event-interface/SAYEventInterface.ts) objects |
+| | [`TextToEventWritableStream`](./packages/yaml/src/TextToEventWritableStream.ts) | `WritableStream` | YAML text (`string` chunks) | Calls an [`EventHandler`](./packages/yaml/src/interface/SAYHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/yaml/src/EventToObjectTransformStream.ts) | `TransformStream` | SAY events | JavaScript values of type `T` (resolves anchors/aliases & merge keys) |
 | | [`ObjectToEventTransformStream<T>`](./packages/yaml/src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript values | SAY events (optional auto-anchors) |
 | | [`EventToTextTransformStream`](./packages/yaml/src/EventToTextTransformStream.ts) | `TransformStream` | SAY events | YAML text |
-| | [`ResolveToEventReadableStream`](./packages/yaml/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SAYResolver`](./packages/yaml/src/interface/SAYResolver.ts)) | SAY events |
+| | [`ResolveToEventReadableStream`](./packages/yaml/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/yaml/src/interface/SAYResolver.ts)) | SAY events |
 | | [`parseResponse<T>`](./packages/yaml/src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (YAML values) |
 | | [`YAMLEventToJSONEventTransformStream`](./packages/yaml/src/json/YAMLEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SAY events | SAJ events |
 | | [`JSONEventToYAMLEventTransformStream`](./packages/yaml/src/json/JSONEventToYAMLEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAY events (O(1) streaming) |
-| **`@simple-api-stream/sse`** | [`TextToEventTransformStream`](./packages/sse/src/TextToEventTransformStream.ts) | `TransformStream` | SSE text (`string` chunks) | [`SSEEventInterface`](./packages/sse/src/event-interface/SSEEventInterface.ts) objects |
-| | [`EventToTextTransformStream`](./packages/sse/src/EventToTextTransformStream.ts) | `TransformStream` | [`SSEEventInterface`](./packages/sse/src/event-interface/SSEEventInterface.ts) objects | SSE text (`text/event-stream`) |
+| **`@simple-api-stream/sse`** | [`TextToEventTransformStream`](./packages/sse/src/TextToEventTransformStream.ts) | `TransformStream` | SSE text (`string` chunks) | [`StreamEvent`](./packages/sse/src/event-interface/SSEEventInterface.ts) objects |
+| | [`EventToTextTransformStream`](./packages/sse/src/EventToTextTransformStream.ts) | `TransformStream` | [`StreamEvent`](./packages/sse/src/event-interface/SSEEventInterface.ts) objects | SSE text (`text/event-stream`) |
 | | [`parseResponse<T>`](./packages/sse/src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (`SSEMessage` or mapped `T`) |
-| **`@simple-api-stream/cbor`** | [`BinaryToEventTransformStream`](./packages/cbor/src/BinaryToEventTransformStream.ts) | `TransformStream` | CBOR binary (`Uint8Array` chunks) | [`SACBEventInterface`](./packages/cbor/src/event-interface/SACBEventInterface.ts) objects |
-| | [`BinaryToEventWritableStream`](./packages/cbor/src/BinaryToEventWritableStream.ts) | `WritableStream` | CBOR binary (`Uint8Array` chunks) | Calls a [`SACBHandler`](./packages/cbor/src/interface/SACBHandler.ts) |
+| **`@simple-api-stream/cbor`** | [`BinaryToEventTransformStream`](./packages/cbor/src/BinaryToEventTransformStream.ts) | `TransformStream` | CBOR binary (`Uint8Array` chunks) | [`StreamEvent`](./packages/cbor/src/event-interface/SACBEventInterface.ts) objects |
+| | [`BinaryToEventWritableStream`](./packages/cbor/src/BinaryToEventWritableStream.ts) | `WritableStream` | CBOR binary (`Uint8Array` chunks) | Calls an [`EventHandler`](./packages/cbor/src/interface/SACBHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/cbor/src/EventToObjectTransformStream.ts) | `TransformStream` | SACB events | JavaScript values of type `T` (Tags 0–3, `Map` / plain object) |
 | | [`ObjectToEventTransformStream<T>`](./packages/cbor/src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript values | SACB events |
 | | [`EventToBinaryTransformStream`](./packages/cbor/src/EventToBinaryTransformStream.ts) | `TransformStream` | SACB events | CBOR binary (`Uint8Array`) |
-| | [`ResolveToEventReadableStream`](./packages/cbor/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SACBResolver`](./packages/cbor/src/interface/SACBResolver.ts)) | SACB events |
+| | [`ResolveToEventReadableStream`](./packages/cbor/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/cbor/src/interface/SACBResolver.ts)) | SACB events |
 | | [`parseResponse<T>`](./packages/cbor/src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (auto-detects `application/cbor-seq`) |
 | | [`CBOREventToJSONEventTransformStream`](./packages/cbor/src/json/CBOREventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SACB events | SAJ events (O(depth) streaming) |
 | | [`JSONEventToCBOREventTransformStream`](./packages/cbor/src/json/JSONEventToCBOREventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SACB events (O(1) streaming) |
-| **`@simple-api-stream/msgpack`** | [`BinaryToEventTransformStream`](./packages/msgpack/src/BinaryToEventTransformStream.ts) | `TransformStream` | MessagePack binary (`Uint8Array` chunks) | [`SAMPEventInterface`](./packages/msgpack/src/event-interface/SAMPEventInterface.ts) objects |
-| | [`BinaryToEventWritableStream`](./packages/msgpack/src/BinaryToEventWritableStream.ts) | `WritableStream` | MessagePack binary (`Uint8Array` chunks) | Calls a [`SAMPHandler`](./packages/msgpack/src/interface/SAMPHandler.ts) |
+| **`@simple-api-stream/msgpack`** | [`BinaryToEventTransformStream`](./packages/msgpack/src/BinaryToEventTransformStream.ts) | `TransformStream` | MessagePack binary (`Uint8Array` chunks) | [`StreamEvent`](./packages/msgpack/src/event-interface/SAMPEventInterface.ts) objects |
+| | [`BinaryToEventWritableStream`](./packages/msgpack/src/BinaryToEventWritableStream.ts) | `WritableStream` | MessagePack binary (`Uint8Array` chunks) | Calls an [`EventHandler`](./packages/msgpack/src/interface/SAMPHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/msgpack/src/EventToObjectTransformStream.ts) | `TransformStream` | SAMP events | JavaScript values of type `T` (Timestamp ext, `Map` / plain object) |
 | | [`ObjectToEventTransformStream<T>`](./packages/msgpack/src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript values | SAMP events |
 | | [`EventToBinaryTransformStream`](./packages/msgpack/src/EventToBinaryTransformStream.ts) | `TransformStream` | SAMP events | MessagePack binary (`Uint8Array`) |
-| | [`ResolveToEventReadableStream`](./packages/msgpack/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SAMPResolver`](./packages/msgpack/src/interface/SAMPResolver.ts)) | SAMP events |
+| | [`ResolveToEventReadableStream`](./packages/msgpack/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/msgpack/src/interface/SAMPResolver.ts)) | SAMP events |
 | | [`parseResponse<T>`](./packages/msgpack/src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (MessagePack values) |
 | | [`MsgPackEventToJSONEventTransformStream`](./packages/msgpack/src/json/MsgPackEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SAMP events | SAJ events (O(depth) streaming) |
 | | [`JSONEventToMsgPackEventTransformStream`](./packages/msgpack/src/json/JSONEventToMsgPackEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAMP events (O(1) streaming) |
@@ -502,38 +503,42 @@ const csvOut = rows
 
 ### Fetch `Response` helpers
 
-Each format package provides a `parse*Response(response, options?)` helper built on `@simple-api-stream/core`'s `responseToTextStream()`. They validate the `Content-Type` header by default (`checkContentType: false` to disable, or pass a `RegExp` / predicate), detect `charset` automatically, and return a `ReadableStream<T>` (which can be consumed with `for await` or piped further):
+Each format package provides a `parseResponse(response, options?)` helper built on `@simple-api-stream/core`'s `responseToTextStream()` / `responseToByteStream()`. They validate the `Content-Type` header by default (`checkContentType: false` to disable, or pass a `RegExp` / predicate), detect `charset` automatically for text formats, and return a `ReadableStream<T>` (which can be consumed with `for await` or piped further):
 
 ```ts
-import { parseResponse } from "@simple-api-stream/json";
-import { parseResponse } from "@simple-api-stream/xml";
-import { parseResponse } from "@simple-api-stream/csv";
-import { parseResponse } from "@simple-api-stream/toml";
-import { parseResponse } from "@simple-api-stream/ini";
-import { parseResponse } from "@simple-api-stream/yaml";
-import { parseResponse } from "@simple-api-stream/sse";
+import * as json from "@simple-api-stream/json";
+import * as xml from "@simple-api-stream/xml";
+import * as csv from "@simple-api-stream/csv";
+import * as toml from "@simple-api-stream/toml";
+import * as ini from "@simple-api-stream/ini";
+import * as yaml from "@simple-api-stream/yaml";
+import * as sse from "@simple-api-stream/sse";
+import * as cbor from "@simple-api-stream/cbor";
+import * as msgpack from "@simple-api-stream/msgpack";
 
 // JSON (auto-enables multiple for NDJSON / JSONL / application/json-seq)
-for await (const item of parseResponse<MyType>(await fetch("/api/data.ndjson"))) {
+for await (const item of json.parseResponse<MyType>(await fetch("/api/data.ndjson"))) {
   console.log(item);
 }
 
 // CSV (auto-sets delimiter: "\t" for text/tab-separated-values; infers T from mapRow)
-for await (const row of parseResponse(await fetch("/data.csv"), {
+for await (const row of csv.parseResponse(await fetch("/data.csv"), {
   parser: { header: true },
   object: { mapRow: ({ columns }) => ({ id: Number(columns[0]?.value), name: columns[1]?.value ?? "" }) },
 })) {
   console.log(row.id, row.name);
 }
 
-// XML, TOML, INI & YAML
-const xmlDocs = parseResponse(await fetch("/feed.xml"));
-const tomlConfigs = parseResponse(await fetch("/config.toml"), { checkOk: true });
-const iniConfigs = parseResponse(await fetch("/config.ini"));
-const yamlDocs = parseResponse(await fetch("/config.yaml"));
+// XML, TOML, INI, YAML, CBOR & MessagePack
+const xmlDocs = xml.parseResponse(await fetch("/feed.xml"));
+const tomlConfigs = toml.parseResponse(await fetch("/config.toml"), { checkOk: true });
+const iniConfigs = ini.parseResponse(await fetch("/config.ini"));
+const yamlDocs = yaml.parseResponse(await fetch("/config.yaml"));
+const cborValues = cbor.parseResponse(await fetch("/data.cbor"));
+const msgpackValues = msgpack.parseResponse(await fetch("/data.msgpack"));
 
 // SSE (validates text/event-stream; supports mapMessage + skip)
-for await (const msg of parseResponse(await fetch("/events"), {
+for await (const msg of sse.parseResponse(await fetch("/events"), {
   mapMessage: (m, { skip }) => (m.data === "[DONE]" ? skip : JSON.parse(m.data)),
 })) {
   console.log(msg);
@@ -943,41 +948,23 @@ Example for `event: update\nid: 42\ndata: hello\n\n`:
 | Error class | Import from |
 |-------------|-------------|
 | `ResponseStreamError` | `@simple-api-stream/core` |
-| `TextToEventParserError` | `@simple-api-stream/json` (`streams.TextToEventParserError`) |
-| `EventToObjectTransformStreamError` | `@simple-api-stream/json` (`streams.EventToObjectTransformStreamError`) |
-| `ObjectToEventTransformStreamError` | `@simple-api-stream/json` (`streams.ObjectToEventTransformStreamError`) |
-| `EventToTextTransformStreamError` | `@simple-api-stream/json` (`streams.EventToTextTransformStreamError`) |
-| `TextToEventParserError` | `@simple-api-stream/xml` (`streams.TextToEventParserError`) |
-| `EventToObjectTransformStreamError` | `@simple-api-stream/xml` (`streams.EventToObjectTransformStreamError`) |
-| `ObjectToEventTransformStreamError` | `@simple-api-stream/xml` (`streams.ObjectToEventTransformStreamError`) |
-| `EventToDOMTransformStreamError` | `@simple-api-stream/xml` (`streams.EventToDOMTransformStreamError`) |
-| `DOMToEventTransformStreamError` | `@simple-api-stream/xml` (`streams.DOMToEventTransformStreamError`) |
-| `EventToTextTransformStreamError` | `@simple-api-stream/xml` (`streams.EventToTextTransformStreamError`) |
-| `ResolveToEventReadableStreamError` | `@simple-api-stream/xml` (`streams.ResolveToEventReadableStreamError`) |
+| `TextToEventParserError` | `@simple-api-stream/{json,xml,csv,toml,ini,yaml}` |
+| `BinaryToEventParserError` | `@simple-api-stream/{cbor,msgpack}` |
+| `EventToObjectTransformStreamError` | `@simple-api-stream/{json,xml,csv,toml,ini,yaml,cbor,msgpack}` |
+| `ObjectToEventTransformStreamError` | `@simple-api-stream/{json,xml,csv,toml,ini,yaml,cbor,msgpack}` |
+| `EventToTextTransformStreamError` | `@simple-api-stream/{json,xml,csv,toml,ini,yaml}` |
+| `EventToBinaryTransformStreamError` | `@simple-api-stream/{cbor,msgpack}` |
+| `EventToDOMTransformStreamError` / `DOMToEventTransformStreamError` | `@simple-api-stream/xml` |
+| `ResolveToEventReadableStreamError` | `@simple-api-stream/{xml,csv}` |
 | `XMLEventToJSONEventTransformStreamError` | `@simple-api-stream/xml/json` |
-| `TextToEventParserError` | `@simple-api-stream/csv` (`streams.TextToEventParserError`) |
-| `EventToObjectTransformStreamError` | `@simple-api-stream/csv` (`streams.EventToObjectTransformStreamError`) |
-| `ObjectToEventTransformStreamError` | `@simple-api-stream/csv` (`streams.ObjectToEventTransformStreamError`) |
-| `EventToTextTransformStreamError` | `@simple-api-stream/csv` (`streams.EventToTextTransformStreamError`) |
-| `ResolveToEventReadableStreamError` | `@simple-api-stream/csv` (`streams.ResolveToEventReadableStreamError`) |
 | `CSVEventToJSONEventTransformStreamError` | `@simple-api-stream/csv/json` |
-| `TextToEventParserError` | `@simple-api-stream/toml` (`streams.TextToEventParserError`) |
-| `EventToTextTransformStreamError` | `@simple-api-stream/toml` (`streams.EventToTextTransformStreamError`) |
-| `EventToObjectTransformStreamError` | `@simple-api-stream/toml` (`streams.EventToObjectTransformStreamError`) |
-| `ObjectToEventTransformStreamError` | `@simple-api-stream/toml` (`streams.ObjectToEventTransformStreamError`) |
-| `TextToEventParserError` | `@simple-api-stream/ini` (`streams.TextToEventParserError`) |
-| `EventToTextTransformStreamError` | `@simple-api-stream/ini` (`streams.EventToTextTransformStreamError`) |
-| `EventToObjectTransformStreamError` | `@simple-api-stream/ini` (`streams.EventToObjectTransformStreamError`) |
-| `ObjectToEventTransformStreamError` | `@simple-api-stream/ini` (`streams.ObjectToEventTransformStreamError`) |
 | `TOMLEventToINIEventTransformStreamError` | `@simple-api-stream/ini/toml` |
-| `TextToEventParserError` | `@simple-api-stream/yaml` (`streams.TextToEventParserError`) |
-| `EventToTextTransformStreamError` | `@simple-api-stream/yaml` (`streams.EventToTextTransformStreamError`) |
-| `EventToObjectTransformStreamError` | `@simple-api-stream/yaml` (`streams.EventToObjectTransformStreamError`) |
-| `ObjectToEventTransformStreamError` | `@simple-api-stream/yaml` (`streams.ObjectToEventTransformStreamError`) |
 | `YAMLEventToJSONEventTransformStreamError` | `@simple-api-stream/yaml/json` |
+| `CBOREventToJSONEventTransformStreamError` | `@simple-api-stream/cbor/json` |
+| `MsgPackEventToJSONEventTransformStreamError` | `@simple-api-stream/msgpack/json` |
 
 ```ts
-import { TextToEventTransformStream, streams } from "@simple-api-stream/json";
+import { TextToEventTransformStream, TextToEventParserError } from "@simple-api-stream/json";
 
 try {
   for await (const event of textStream.pipeThrough(new TextToEventTransformStream())) {
@@ -985,7 +972,7 @@ try {
   }
 }
 catch (e) {
-  if (e instanceof streams.TextToEventParserError)
+  if (e instanceof TextToEventParserError)
     console.error(e.message, e.state, e.pos);
 }
 ```
@@ -1015,115 +1002,63 @@ import {
   type CommentSAEventInterface,
 } from "@simple-api-stream/core";
 
-// JSON streaming utilities
+// Text format packages (@simple-api-stream/{json,xml,csv,toml,ini,yaml})
+// all export the same flat top-level API:
 import {
   TextToEventTransformStream,
   TextToEventWritableStream,
+  TextToEventParser,
+  TextToEventParserError,
   EventToObjectTransformStream,
   ObjectToEventTransformStream,
   EventToTextTransformStream,
   ResolveToEventReadableStream,
   parseResponse,
-  streams,
-  events,
-  type eventInterfaces,
-  type interfaces,
+  type StreamEvent,
+  type EventHandler,
+  type EventResolver,
 } from "@simple-api-stream/json";
 
-// XML streaming utilities
+// XML also exports DOM streams and XMLNode AST types:
 import {
-  TextToEventTransformStream,
-  TextToEventWritableStream,
-  EventToObjectTransformStream,
-  ObjectToEventTransformStream,
   EventToDOMTransformStream,
   DOMToEventTransformStream,
-  EventToTextTransformStream,
-  ResolveToEventReadableStream,
-  parseResponse,
-  streams,
-  events,
-  type eventInterfaces,
-  type interfaces,
   type XMLNode,
   type XMLDocumentNode,
   type DOMNodeLike,
 } from "@simple-api-stream/xml";
 
-// CSV streaming utilities
+// Binary format packages (@simple-api-stream/{cbor,msgpack}):
 import {
-  TextToEventTransformStream,
-  TextToEventWritableStream,
-  EventToObjectTransformStream,
-  ObjectToEventTransformStream,
-  EventToTextTransformStream,
-  ResolveToEventReadableStream,
-  parseResponse,
-  streams,
-  events,
-  type eventInterfaces,
-  type interfaces,
-} from "@simple-api-stream/csv";
+  BinaryToEventTransformStream,
+  BinaryToEventWritableStream,
+  BinaryToEventParser,
+  EventToObjectTransformStream as CBOREventToObjectTransformStream,
+  ObjectToEventTransformStream as CBORObjectToEventTransformStream,
+  EventToBinaryTransformStream,
+  ResolveToEventReadableStream as CBORResolveToEventReadableStream,
+  parseResponse as parseCBORResponse,
+  CBORTaggedValue,
+  CBORSimpleValue,
+} from "@simple-api-stream/cbor";
 
-// TOML streaming utilities
+// SSE streaming utilities:
 import {
-  TextToEventTransformStream,
-  TextToEventWritableStream,
-  EventToObjectTransformStream,
-  ObjectToEventTransformStream,
-  EventToTextTransformStream,
-  ResolveToEventReadableStream,
-  parseResponse,
-  streams,
-  events,
-  type eventInterfaces,
-  type interfaces,
-} from "@simple-api-stream/toml";
-
-// SSE streaming utilities
-import {
-  TextToEventTransformStream,
-  EventToTextTransformStream,
-  parseResponse,
-  streams,
-  events,
-  type eventInterfaces,
+  TextToEventTransformStream as SSETextToEventTransformStream,
+  EventToTextTransformStream as SSEEventToTextTransformStream,
+  parseResponse as parseSSEResponse,
   type SSEMessage,
 } from "@simple-api-stream/sse";
 
-// Optional XML ⇔ JSON (SAX ⇔ SAJ, lossless XMLNode AST structure) bridge
+// Optional cross-format event bridges:
 import { XMLEventToJSONEventTransformStream, JSONEventToXMLEventTransformStream } from "@simple-api-stream/xml/json";
-
-// Optional CSV ⇔ JSON (SAC ⇔ SAJ) bridge
 import { CSVEventToJSONEventTransformStream, JSONEventToCSVEventTransformStream } from "@simple-api-stream/csv/json";
-
-// Optional TOML ⇔ JSON (SAT ⇔ SAJ) bridge
 import { TOMLEventToJSONEventTransformStream, JSONEventToTOMLEventTransformStream } from "@simple-api-stream/toml/json";
-
-// INI streaming utilities & optional TOML / JSON bridges
-import {
-  TextToEventTransformStream,
-  TextToEventWritableStream,
-  EventToObjectTransformStream,
-  ObjectToEventTransformStream,
-  EventToTextTransformStream,
-  ResolveToEventReadableStream,
-  parseResponse,
-} from "@simple-api-stream/ini";
 import { INIEventToTOMLEventTransformStream, TOMLEventToINIEventTransformStream } from "@simple-api-stream/ini/toml";
 import { INIEventToJSONEventTransformStream, JSONEventToINIEventTransformStream } from "@simple-api-stream/ini/json";
-
-// YAML streaming utilities & optional JSON bridge
-import {
-  TextToEventTransformStream,
-  TextToEventWritableStream,
-  EventToObjectTransformStream,
-  ObjectToEventTransformStream,
-  EventToTextTransformStream,
-  ResolveToEventReadableStream,
-  parseResponse,
-} from "@simple-api-stream/yaml";
 import { YAMLEventToJSONEventTransformStream, JSONEventToYAMLEventTransformStream } from "@simple-api-stream/yaml/json";
+import { CBOREventToJSONEventTransformStream, JSONEventToCBOREventTransformStream } from "@simple-api-stream/cbor/json";
+import { MsgPackEventToJSONEventTransformStream, JSONEventToMsgPackEventTransformStream } from "@simple-api-stream/msgpack/json";
 ```
 
 ---
@@ -1135,7 +1070,7 @@ npm install
 npm run lint       # ESLint (type-aware)
 npm run typecheck  # TypeScript check across root and all workspaces
 npm test           # Vitest with coverage across all packages
-npm run build      # Build @simple-api-stream/{core,json,xml,csv,toml,ini,yaml,sse} (ESM + .d.ts)
+npm run build      # Build all @simple-api-stream/* packages (ESM + .d.ts)
 ```
 
 - Packages live under `packages/core`, `packages/json`, `packages/xml`, `packages/csv`, `packages/toml`, `packages/ini`, `packages/yaml`, and `packages/sse`; tests are colocated as `*.test.ts`.

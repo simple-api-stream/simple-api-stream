@@ -14,12 +14,12 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | YAML text (`string` chunks) | [`SAYEventInterface`](./src/event-interface/SAYEventInterface.ts) objects |
-| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | YAML text (`string` chunks) | Calls a [`SAYHandler`](./src/interface/SAYHandler.ts) |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | YAML text (`string` chunks) | [`StreamEvent`](./src/event-interface/SAYEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | YAML text (`string` chunks) | Calls an [`EventHandler`](./src/interface/SAYHandler.ts) |
 | [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SAY events | JavaScript values of type `T` |
 | [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript values | SAY events |
 | [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | SAY events | YAML text |
-| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`SAYResolver`](./src/interface/SAYResolver.ts)) | SAY events |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SAYResolver.ts)) | SAY events |
 | [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed YAML values) |
 | [`YAMLEventToJSONEventTransformStream`](./src/json/YAMLEventToJSONEventTransformStream.ts) (`@simple-api-stream/yaml/json`) | `TransformStream` | SAY events | SAJ events (`@simple-api-stream/json` optional peer) |
 | [`JSONEventToYAMLEventTransformStream`](./src/json/JSONEventToYAMLEventTransformStream.ts) (`@simple-api-stream/yaml/json`) | `TransformStream` | SAJ events | SAY events (`@simple-api-stream/json` optional peer) |
