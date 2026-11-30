@@ -47,7 +47,7 @@ import {
 
 const messages = byteStream
   .pipeThrough(new BinaryToEventTransformStream({ multiple: true }))
-  .pipeThrough(new EventToObjectTransformStream());
+  .pipeThrough(new EventToObjectTransformStream({ multiple: true }));
 
 for await (const msg of messages) {
   console.log("Message:", msg);

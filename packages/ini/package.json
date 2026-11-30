@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/ini",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "description": "Streaming INI (SAI) parser and serializer built on the Web Streams API",
   "publishConfig": {
     "access": "public"
@@ -30,11 +30,11 @@
     }
   },
   "dependencies": {
-    "@simple-api-stream/core": "^1.3.0"
+    "@simple-api-stream/core": "^2.0.0"
   },
   "peerDependencies": {
-    "@simple-api-stream/toml": "^1.3.0",
-    "@simple-api-stream/json": "^1.3.0"
+    "@simple-api-stream/toml": "^2.0.0",
+    "@simple-api-stream/json": "^2.0.0"
   },
   "peerDependenciesMeta": {
     "@simple-api-stream/toml": {

@@ -428,17 +428,17 @@ test("rejects mismatched, stray, and unclosed tags", async ({ expect }) => {
 });
 
 test("supports multiple option for root elements", async ({ expect }) => {
-  // Default (multiple: true) allows multiple root elements
-  const defaultStream = new TextToEventTransformStream();
-  expect(await collectEvents(defaultStream, "<a/><b/>")).toEqual([
+  // multiple: true allows multiple root elements
+  const multiStream = new TextToEventTransformStream({ multiple: true });
+  expect(await collectEvents(multiStream, "<a/><b/>")).toEqual([
     "start:a:{}:true",
     "end:a",
     "start:b:{}:true",
     "end:b",
   ]);
 
-  // multiple: false allows a single root element with nested children and trailing comment
-  const singleStream = new TextToEventTransformStream({ multiple: false });
+  // Default (multiple: false) allows a single root element with nested children and trailing comment
+  const singleStream = new TextToEventTransformStream();
   expect(await collectEvents(singleStream, "<a><b/></a><!-- trailing -->")).toEqual([
     "start:a:{}:false",
     "start:b:{}:true",
@@ -447,9 +447,9 @@ test("supports multiple option for root elements", async ({ expect }) => {
     "comment: trailing ",
   ]);
 
-  // multiple: false rejects multiple root elements
+  // Default (multiple: false) rejects multiple root elements
   for (const multiXml of ["<a/><b/>", "<a><b></b></a><c/>"]) {
-    const stream = new TextToEventTransformStream({ multiple: false });
+    const stream = new TextToEventTransformStream();
     const writer = stream.writable.getWriter();
     const readed = Array.fromAsync(stream.readable);
     const writed = (async () => {

@@ -48,7 +48,7 @@ export type EventToObjectTransformStreamOptions = {
    */
   extensions?: boolean | Record<number, MsgPackExtDecoder>
   /**
-   * When `true`, allows multiple top-level documents to be emitted (default: `true`).
+   * When `true`, allows multiple top-level documents to be emitted (default: `false`).
    * When `false`, throws if more than one top-level value is received.
    */
   multiple?: boolean
@@ -74,7 +74,7 @@ type BuildFrame =
 export class EventToObjectTransformStream<T = unknown> extends TransformStream<SAMPEventInterface, T> {
   constructor(options: EventToObjectTransformStreamOptions = {}) {
     const mapMode = options.mapMode ?? "auto";
-    const multiple = options.multiple ?? true;
+    const multiple = options.multiple ?? false;
 
     const extDecoders: Record<number, MsgPackExtDecoder> = options.extensions === false
       ? {}

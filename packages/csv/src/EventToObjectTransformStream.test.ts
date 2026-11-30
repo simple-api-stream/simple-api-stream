@@ -91,7 +91,7 @@ describe("EventToObjectTransformStream", () => {
     ]);
   });
 
-  it("supports explicit generic type parameter like SAJToObjectTransformStream<T>", async () => {
+  it("supports explicit generic type parameter like JSON EventToObjectTransformStream<T>", async () => {
     type Row = { id: string, name: string };
     const csv = "id,name\n1,Alice\n";
     const out = fromIterable([csv])

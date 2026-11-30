@@ -650,7 +650,7 @@ const sseOut = events.pipeThrough(new EventToTextTransformStream({ comments: tru
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `skipDocument` | `boolean` | `false` | Do not emit `startDocument` / `endDocument` events. |
-| `multiple` | `boolean` | `true` | Allow multiple root elements in one stream. When `false`, a second root element is an error. *(The default is planned to change to `false` in a future version.)* |
+| `multiple` | `boolean` | `false` | Allow multiple root elements in one stream. When `false`, a second root element is an error. |
 
 ### `EventToTextTransformStream(options?)`
 

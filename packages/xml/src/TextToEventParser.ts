@@ -114,13 +114,13 @@ export class TextToEventParser implements SimpleApiParser<string> {
   }
 
   /**
-   * @param options.multiple Whether to allow multiple root elements (defaults to `true`; will change to `false` in a future version).
+   * @param options.multiple Whether to allow multiple root elements (defaults to `false`).
    */
   constructor({ handler, skipDocument, multiple }: { handler: Partial<SAXHandler>, skipDocument?: boolean, multiple?: boolean }) {
     this.#handler = handler;
     this.#setFactor(this.#text, "text");
     this.#skipDocument = skipDocument ?? false;
-    this.#multiple = multiple ?? true;
+    this.#multiple = multiple ?? false;
   }
 
   /**

@@ -1,7 +1,7 @@
 import type { FloatPrecision } from "../event-interface/index.js";
 
 /**
- * Imperative builder interface implemented by `ResolveToSAMPReadableStream`.
+ * Imperative builder interface implemented by `ResolveToEventReadableStream`.
  */
 export interface SAMPResolver {
   /** Emits a `startDocument` event. */

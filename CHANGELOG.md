@@ -5,6 +5,48 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-30
+
+**Breaking Changes**:
+
+- **Unified format-agnostic public API across all format packages** (`@simple-api-stream/{json,xml,csv,toml,ini,yaml,sse,cbor,msgpack}`):
+  - Removed the `events`, `streams`, `eventInterfaces`, and `interfaces` namespace exports. All streams, parsers, error classes, option types, event types (`StreamEvent`, `*Event`), `EventHandler`, and `EventResolver` are now exported flat at the package top level.
+  - When combining multiple format packages in one file, use ESM namespace imports (e.g. `import * as json from "@simple-api-stream/json"`).
+- **Event name alignment**:
+  - `@simple-api-stream/json`: Renamed `startObject` / `endObject` events (and `onStartObject` / `onEndObject`, `startObject()` / `endObject()`, parser state/stack names) to `startMap` / `endMap` for consistency with CBOR and MessagePack.
+  - `@simple-api-stream/yaml`: Renamed `startMapping` / `endMapping` to `startMap` / `endMap` and `startSequence` / `endSequence` to `startArray` / `endArray`.
+- **Consistent `multiple` defaults**:
+  - `@simple-api-stream/xml`: Changed `TextToEventParser` / `TextToEventTransformStream` `multiple` default from `true` to `false`.
+  - `@simple-api-stream/cbor` & `@simple-api-stream/msgpack`: Changed `EventToObjectTransformStream` `multiple` default from `true` to `false` to match their parsers and `@simple-api-stream/json`.
+
+### Migration Table (v1.x → v2.0.0)
+
+| v1.x Export | v2.0.0 Export |
+|---|---|
+| `JSONTextToSAJTransformStream`, `XMLTextToSAXTransformStream`, `CSVTextToSACTransformStream`, `TOMLTextToSATTransformStream`, `INITextToSAITransformStream`, `YAMLTextToSAYTransformStream`, `SSETextToEventTransformStream` | `TextToEventTransformStream` |
+| `CBORBinaryToSACBTransformStream`, `MsgPackBinaryToSAMPTransformStream` | `BinaryToEventTransformStream` |
+| `SAJToJSONTextTransformStream`, `SAXToXMLTextTransformStream`, `SACToCSVTextTransformStream`, `SATToTOMLTextTransformStream`, `SAIToINITextTransformStream`, `SAYToYAMLTextTransformStream`, `SSEEventToTextTransformStream` | `EventToTextTransformStream` |
+| `SACBToCBORBinaryTransformStream`, `SAMPToMsgPackBinaryTransformStream` | `EventToBinaryTransformStream` |
+| `*TextToSA*EventWritableStream` | `TextToEventWritableStream` |
+| `*BinaryToSA*EventWritableStream` | `BinaryToEventWritableStream` |
+| `SA*ToObjectTransformStream` | `EventToObjectTransformStream` |
+| `ObjectToSA*TransformStream` | `ObjectToEventTransformStream` |
+| `ResolveToSA*ReadableStream` | `ResolveToEventReadableStream` |
+| `*TextToSA*Parser` / `*BinaryToSA*Parser` | `TextToEventParser` / `BinaryToEventParser` |
+| `parseJSONResponse`, `parseXMLResponse`, `parseCSVResponse`, `parseTOMLResponse`, `parseINIResponse`, `parseYAMLResponse`, `parseSSEResponse`, `parseCBORResponse`, `parseMsgPackResponse` | `parseResponse` |
+| `SAXToDOMTransformStream` / `DOMToSAXTransformStream` (`@simple-api-stream/xml`) | `EventToDOMTransformStream` / `DOMToEventTransformStream` |
+| `SA*ToSAJTransformStream` / `SAJToSA*TransformStream` (subpath `./json`) | `<Format>EventToJSONEventTransformStream` / `JSONEventTo<Format>EventTransformStream` |
+| `SAIToSATTransformStream` / `SATToSAITransformStream` (`@simple-api-stream/ini/toml`) | `INIEventToTOMLEventTransformStream` / `TOMLEventToINIEventTransformStream` |
+| `eventInterfaces.SA*EventInterface`, `eventInterfaces.SSEEventInterface` | `StreamEvent` (and flat `*Event` types) |
+| `interfaces.SA*Handler` / `interfaces.SA*Resolver` | `EventHandler` / `EventResolver` |
+| `streams.*Error` | Top-level `*Error` (e.g. `TextToEventParserError`) |
+| `events.*` | Removed (use plain `StreamEvent` objects or `ResolveToEventReadableStream`) |
+
+**Added**:
+
+- Added packed-tarball consumer smoke test (`npm run test:smoke` / `utils/smoke-test.ts`) verifying ESM imports, CJS `require()` compatibility, subpath exports, and TypeScript `.d.ts` resolution in an isolated consumer install, and wired it into CI.
+- Enabled CI checks on `release*` pull requests in `.github/workflows/test.yml`.
+
 ## [1.3.0] - 2026-11-30
 
 **Added**:
@@ -99,7 +141,8 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 - Documentation:
   - Architecture overview, feature matrix, usage examples, option tables, event format references, error classes, and subpath export guide in `README.md`.
 
-[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.3.0...v2.0.0
 [1.3.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.1.0...v1.1.1

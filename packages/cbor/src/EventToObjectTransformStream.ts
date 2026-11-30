@@ -63,7 +63,7 @@ export type EventToObjectTransformStreamOptions = {
    */
   preserveUnknownTags?: boolean
   /**
-   * When `true`, allows multiple top-level documents (CBOR sequences) to be emitted (default: `true`).
+   * When `true`, allows multiple top-level documents (CBOR sequences) to be emitted (default: `false`).
    * When `false`, throws if more than one top-level value is received.
    */
   multiple?: boolean
@@ -108,7 +108,7 @@ export class EventToObjectTransformStream<T = unknown> extends TransformStream<S
   constructor(options: EventToObjectTransformStreamOptions = {}) {
     const mapMode = options.mapMode ?? "auto";
     const preserveUnknownTags = options.preserveUnknownTags ?? false;
-    const multiple = options.multiple ?? true;
+    const multiple = options.multiple ?? false;
 
     const tagDecoders = new Map<number | bigint | string, CBORTagDecoder>();
     if (options.tags !== false) {

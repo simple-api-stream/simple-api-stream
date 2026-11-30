@@ -60,7 +60,7 @@ describe("JSONEventToTOMLEventTransformStream (@simple-api-stream/toml/json)", (
     });
   });
 
-  test("supports multiple documents and ObjectToSAT options", async () => {
+  test("supports multiple documents and ObjectToEventTransformStream options", async () => {
     const ndjson = "{\"a\":1}\n{\"b\":2}\n";
     const readable = new ReadableStream<string>({
       start(controller) {

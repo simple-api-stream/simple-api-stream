@@ -40,7 +40,11 @@ export function parseResponse<T = unknown>(
   response: Response,
   options?: ParseResponseOptions,
 ): ReadableStream<T> {
+  const objectOptions: EventToObjectTransformStreamOptions = {
+    multiple: options?.parser?.multiple,
+    ...options?.object,
+  };
   return responseToByteStream(response, options, isMsgPackMediaType)
     .pipeThrough(new BinaryToEventTransformStream(options?.parser))
-    .pipeThrough(new EventToObjectTransformStream<T>(options?.object));
+    .pipeThrough(new EventToObjectTransformStream<T>(objectOptions));
 }

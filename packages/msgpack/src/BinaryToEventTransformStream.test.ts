@@ -139,7 +139,7 @@ describe("BinaryToEventParser & BinaryToEventTransformStream", () => {
         },
       })
         .pipeThrough(new BinaryToEventTransformStream({ multiple: true }))
-        .pipeThrough(new EventToObjectTransformStream()),
+        .pipeThrough(new EventToObjectTransformStream({ multiple: true })),
     );
     expect(partial).toEqual([1, 255]);
 

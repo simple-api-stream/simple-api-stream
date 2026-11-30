@@ -10,8 +10,8 @@ import type {
 } from "../event-interface/index.js";
 
 /**
- * Callback handler interface for receiving SAMP events from `MsgPackBinaryToSAMPParser`
- * or `MsgPackBinaryToSAMPEventWritableStream`.
+ * Callback handler interface for receiving SAMP events from `BinaryToEventParser`
+ * or `BinaryToEventWritableStream`.
  */
 export interface SAMPHandler {
   /** Called at the start of a MessagePack document. */
