@@ -1,11 +1,9 @@
-import { SAJToObjectTransformStream, type eventInterfaces } from "@simple-api-stream/json";
+import { EventToObjectTransformStream as JSONEventToObjectTransformStream, type StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import type { SACEventInterface } from "../event-interface/index.js";
 import {
   ObjectToSACTransformStream,
   type ObjectToSACValueFormatter,
 } from "../ObjectToSACTransformStream.js";
-
-type SAJEventInterface = eventInterfaces.SAJEventInterface;
 
 /**
  * Header mode for `SAJToSACTransformStream`.
@@ -43,7 +41,7 @@ export class SAJToSACTransformStream extends TransformStream<SAJEventInterface, 
     const emitHeader = options?.emitHeader;
     const formatValue = options?.formatValue;
 
-    const sajToObj = new SAJToObjectTransformStream<unknown>({ multiple: true });
+    const sajToObj = new JSONEventToObjectTransformStream<unknown>({ multiple: true });
     const rowWriter = sajToObj.writable.getWriter();
     const rowReader = sajToObj.readable.getReader();
 

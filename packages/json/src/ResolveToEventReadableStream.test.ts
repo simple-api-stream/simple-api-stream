@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type * as json from "./index.js";
-import { ResolveToSAJReadableStream } from "./index.js";
+import { ResolveToEventReadableStream } from "./index.js";
 
-type SAJEventInterface = json.eventInterfaces.SAJEventInterface;
+type SAJEventInterface = json.StreamEvent;
 describe("pattern", (it) => {
   const entries: {
     name: string
-    input: ((stream: InstanceType<typeof ResolveToSAJReadableStream>) => void)[]
+    input: ((stream: InstanceType<typeof ResolveToEventReadableStream>) => void)[]
     output: SAJEventInterface[]
   }[] = [
     {
@@ -56,7 +56,7 @@ describe("pattern", (it) => {
   it.each(entries)("$name", async ({ input, output }) => {
     const result = await (async () => {
       const stream = (() => {
-        using stream = new ResolveToSAJReadableStream();
+        using stream = new ResolveToEventReadableStream();
         for (const action of input)
           action(stream);
         return stream;
@@ -69,13 +69,13 @@ describe("pattern", (it) => {
 
 test("dispose is safe after explicit close or consumer cancel", async ({ expect }) => {
   {
-    using stream = new ResolveToSAJReadableStream();
+    using stream = new ResolveToEventReadableStream();
     stream.value("number", 1);
     stream.close();
     await expect(Array.fromAsync(stream)).resolves.toEqual([{ name: "value", type: "number", value: 1 }]);
   }
   {
-    using stream = new ResolveToSAJReadableStream();
+    using stream = new ResolveToEventReadableStream();
     stream.value("number", 1);
     await stream.cancel();
   }

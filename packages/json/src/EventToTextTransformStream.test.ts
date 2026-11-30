@@ -1,16 +1,16 @@
-// SAJToJSONTextTransformStream.test.ts
+// EventToTextTransformStream.test.ts
 import { describe, it, expect } from "vitest";
 import type {
   SAJEventInterface,
 } from "./event-interface/index.js";
 import {
-  SAJToJSONTextTransformStream,
-  SAJToJSONTextTransformStreamError,
-} from "./SAJToJSONTextTransformStream.js";
+  EventToTextTransformStream,
+  EventToTextTransformStreamError,
+} from "./EventToTextTransformStream.js";
 
 // ヘルパー：SAJ イベント列を流し込んで出力チャンクを集める（正常系用）
 async function collectChunks(events: SAJEventInterface[]): Promise<string[]> {
-  const stream = new SAJToJSONTextTransformStream();
+  const stream = new EventToTextTransformStream();
   const writer = stream.writable.getWriter();
   const reader = stream.readable;
 
@@ -33,7 +33,7 @@ async function parseFromEvents(events: SAJEventInterface[]): Promise<unknown> {
   return JSON.parse(chunks.join(""));
 }
 
-describe("SAJToJSONTextTransformStream - valid inputs", () => {
+describe("EventToTextTransformStream - valid inputs", () => {
   it("serializes an object with all primitive types", async () => {
     const events: SAJEventInterface[] = [
       { name: "startDocument", kind: "json" },
@@ -132,9 +132,9 @@ describe("SAJToJSONTextTransformStream - valid inputs", () => {
   });
 });
 
-describe("SAJToJSONTextTransformStream - error handling", () => {
-  it("throws SAJToJSONTextTransformStreamError on mismatched end (extra endMap)", async () => {
-    const stream = new SAJToJSONTextTransformStream();
+describe("EventToTextTransformStream - error handling", () => {
+  it("throws EventToTextTransformStreamError on mismatched end (extra endMap)", async () => {
+    const stream = new EventToTextTransformStream();
     const writer = stream.writable.getWriter();
     const reader = stream.readable.getReader();
     expect(stream.status).toEqual({
@@ -160,8 +160,8 @@ describe("SAJToJSONTextTransformStream - error handling", () => {
       await writer.write({ name: "endMap" });
       await writer.close();
     })();
-    await expect(readPromise).rejects.toThrow(expect.any(SAJToJSONTextTransformStreamError));
-    await expect(writePromise).rejects.toThrow(expect.any(SAJToJSONTextTransformStreamError));
+    await expect(readPromise).rejects.toThrow(expect.any(EventToTextTransformStreamError));
+    await expect(writePromise).rejects.toThrow(expect.any(EventToTextTransformStreamError));
 
     expect(stream.status).toEqual({
       containerStack: [],
@@ -175,7 +175,7 @@ describe("SAJToJSONTextTransformStream - error handling", () => {
   });
 
   it("throws if key appears outside object", async () => {
-    const stream = new SAJToJSONTextTransformStream();
+    const stream = new EventToTextTransformStream();
     const writer = stream.writable.getWriter();
     const reader = stream.readable.getReader();
 
@@ -191,14 +191,14 @@ describe("SAJToJSONTextTransformStream - error handling", () => {
       await writer.close();
     })();
 
-    await expect(readPromise).rejects.toThrow(expect.any(SAJToJSONTextTransformStreamError));
-    await expect(writePromise).rejects.toThrow(expect.any(SAJToJSONTextTransformStreamError));
+    await expect(readPromise).rejects.toThrow(expect.any(EventToTextTransformStreamError));
+    await expect(writePromise).rejects.toThrow(expect.any(EventToTextTransformStreamError));
   });
 });
 describe.concurrent("pattern", (test) => {
   const entries: {
     name: string
-    options?: ConstructorParameters<typeof SAJToJSONTextTransformStream>[0]
+    options?: ConstructorParameters<typeof EventToTextTransformStream>[0]
     input: SAJEventInterface[]
     output: string[]
   }[] = [
@@ -346,7 +346,7 @@ describe.concurrent("pattern", (test) => {
     },
   ];
   test.each(entries)("$name", async ({ options, input, output }) => {
-    const { readable, writable } = new SAJToJSONTextTransformStream(options);
+    const { readable, writable } = new EventToTextTransformStream(options);
     const readed = Array.fromAsync(readable);
     const writed = (async () => {
       const writer = writable.getWriter();
@@ -362,11 +362,11 @@ describe.concurrent("pattern", (test) => {
 describe.concurrent("error pattern", (test) => {
   const entries: {
     name: string
-    options?: ConstructorParameters<typeof SAJToJSONTextTransformStream>[0]
+    options?: ConstructorParameters<typeof EventToTextTransformStream>[0]
     input: SAJEventInterface[]
     output:
       Record<"read" | "write", {
-        error: (string | RegExp | (new (...args: (ConstructorParameters<typeof SAJToJSONTextTransformStreamError>)) => unknown) | Error | undefined)[]
+        error: (string | RegExp | (new (...args: (ConstructorParameters<typeof EventToTextTransformStreamError>)) => unknown) | Error | undefined)[]
       } | {
         result: unknown[] | undefined
       }>
@@ -380,13 +380,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Mismatched enddocument, expected to close undefined",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Mismatched enddocument, expected to close undefined",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -402,13 +402,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Mismatched enddocument, expected to close map",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Mismatched enddocument, expected to close map",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -423,13 +423,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "invalid startDocument",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "invalid startDocument",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -443,13 +443,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Unknown value type: unknown",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unknown value type: unknown",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -463,13 +463,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Incomplete JSON structure",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Incomplete JSON structure",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -483,13 +483,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Invalid non-finite number: NaN",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Invalid non-finite number: NaN",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -503,13 +503,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Invalid non-finite number: Infinity",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Invalid non-finite number: Infinity",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -525,13 +525,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Unexpected value in object without key",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected value in object without key",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -548,13 +548,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Unexpected startarray in object without key",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected startarray in object without key",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -572,13 +572,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Unexpected key while expecting value",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected key while expecting value",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -594,13 +594,13 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Unexpected endmap while expecting value for key",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected endmap while expecting value for key",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
@@ -616,20 +616,20 @@ describe.concurrent("error pattern", (test) => {
         read: {
           error: [
             "Incomplete JSON structure",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
         write: {
           error: [
             "Incomplete JSON structure",
-            SAJToJSONTextTransformStreamError,
+            EventToTextTransformStreamError,
           ],
         },
       },
     },
   ];
   test.each(entries)("$name", async ({ options, input, output: { read, write } }) => {
-    const { readable, writable } = new SAJToJSONTextTransformStream(options);
+    const { readable, writable } = new EventToTextTransformStream(options);
     const readed = Array.fromAsync(readable);
     const writed = (async () => {
       const writer = writable.getWriter();
@@ -654,8 +654,8 @@ describe.concurrent("error pattern", (test) => {
   });
 });
 
-it("resets state on error event in SAJToJSONTextTransformStream", async () => {
-  const stream1 = new SAJToJSONTextTransformStream({ summarize: "document" });
+it("resets state on error event in EventToTextTransformStream", async () => {
+  const stream1 = new EventToTextTransformStream({ summarize: "document" });
   const writer1 = stream1.writable.getWriter();
   const readed1 = Array.fromAsync(stream1.readable);
   await writer1.write({ name: "startDocument", kind: "json" });
@@ -672,7 +672,7 @@ it("resets state on error event in SAJToJSONTextTransformStream", async () => {
   await writer1.close();
   await expect(readed1).resolves.toEqual([`{"b":2}`]);
 
-  const stream2 = new SAJToJSONTextTransformStream({ summarize: "normal" });
+  const stream2 = new EventToTextTransformStream({ summarize: "normal" });
   const writer2 = stream2.writable.getWriter();
   const readed2 = Array.fromAsync(stream2.readable);
   await writer2.write({ name: "startMap" });

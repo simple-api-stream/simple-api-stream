@@ -1,8 +1,6 @@
-import type { eventInterfaces } from "@simple-api-stream/json";
+import type { StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import type { SAYEventInterface } from "../event-interface/index.js";
 import { SAYToObjectTransformStream } from "../SAYToObjectTransformStream.js";
-
-type SAJEventInterface = eventInterfaces.SAJEventInterface;
 
 /**
  * Error thrown by `SAYToSAJTransformStream` when a YAML value (such as a circular anchor reference) cannot be represented in JSON.

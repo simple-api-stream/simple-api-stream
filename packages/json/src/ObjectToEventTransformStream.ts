@@ -8,7 +8,7 @@ const unSupporteds = Object.freeze({
   null: "null",
 } as const);
 type UnSupporteds = typeof unSupporteds[keyof typeof unSupporteds];
-const skip = Symbol.for("ObjectToSAJTransformStream.skip");
+const skip = Symbol.for("ObjectToEventTransformStream.skip");
 
 type UnSupportedFunction = (arg: { value: unknown, skip: typeof skip }) => unknown;
 
@@ -18,20 +18,20 @@ type Status = {
 };
 
 /**
- * Configuration options for `ObjectToSAJTransformStream`.
+ * Configuration options for `ObjectToEventTransformStream`.
  */
-export type ObjectToSAJTransformStreamOptions = {
+export type ObjectToEventTransformStreamOptions = {
   makeDocument?: boolean
   unSupported?: UnSupporteds | UnSupportedFunction
 };
 
 /**
- * Error thrown by `ObjectToSAJTransformStream` when an unsupported value or serialization error is encountered.
+ * Error thrown by `ObjectToEventTransformStream` when an unsupported value or serialization error is encountered.
  */
-export class ObjectToSAJTransformStreamError extends Error implements Status {
+export class ObjectToEventTransformStreamError extends Error implements Status {
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
-    this.name = "ObjectToSAJTransformStreamError";
+    this.name = "ObjectToEventTransformStreamError";
     this.makeDocument = status.makeDocument;
     this.unSupported = status.unSupported;
   }
@@ -61,11 +61,11 @@ function unSupportedToError({ value }: Parameters<UnSupportedFunction>[0]) {
 /**
  * TransformStream that converts JavaScript values/objects into a stream of SAJ events.
  */
-export class ObjectToSAJTransformStream<T = unknown> extends TransformStream<T, SAJEventInterface> {
+export class ObjectToEventTransformStream<T = unknown> extends TransformStream<T, SAJEventInterface> {
   #controller: TransformStreamDefaultController<SAJEventInterface>;
   #makeDocument: boolean;
   #unSupported: UnSupportedFunction | typeof skip;
-  constructor({ makeDocument, unSupported }: ObjectToSAJTransformStreamOptions = {}) {
+  constructor({ makeDocument, unSupported }: ObjectToEventTransformStreamOptions = {}) {
     let controller_!: TransformStreamDefaultController<SAJEventInterface>;
     super({
       start(controller) {
@@ -109,7 +109,7 @@ export class ObjectToSAJTransformStream<T = unknown> extends TransformStream<T, 
   static readonly unSupportedToError = unSupportedToError;
   #makeError(message: string | Error, options?: ErrorOptions) {
     ({ message, options } = toErrorMessage(message, options));
-    return new ObjectToSAJTransformStreamError(message, this.#status(), options);
+    return new ObjectToEventTransformStreamError(message, this.#status(), options);
   }
 
   async #addChunk(chunk: unknown) {

@@ -1,8 +1,8 @@
 import { describe, expect, vi } from "vitest";
 import type * as json from "./index.js";
-import { JSONTextToSAJEventWritableStream } from "./index.js";
+import { TextToEventWritableStream } from "./index.js";
 
-type SAJEventInterface = json.eventInterfaces.SAJEventInterface;
+type SAJEventInterface = json.StreamEvent;
 describe("pattern", (it) => {
   const entries: {
     name: string
@@ -137,7 +137,7 @@ describe("pattern", (it) => {
       const { resolve, reject, promise } = Promise.withResolvers<SAJEventInterface[]>();
 
       const result: SAJEventInterface[] = [];
-      const stream = new JSONTextToSAJEventWritableStream({
+      const stream = new TextToEventWritableStream({
         onEndArray(arg) { result.push(arg); },
         onEndMap(arg) { result.push(arg); },
         onKey(arg) { result.push(arg); },
@@ -162,10 +162,10 @@ describe("pattern", (it) => {
 });
 describe("error onError", (it) => {
   it.concurrent("", async ({ expect }) => {
-    const handler: Partial<json.interfaces.SAJHandler> = {
+    const handler: Partial<json.EventHandler> = {
       onError: vi.fn(),
     };
-    const stream = new JSONTextToSAJEventWritableStream(handler);
+    const stream = new TextToEventWritableStream(handler);
     void stream.abort(new Error("error"));
     // onError 実行タイミングは queueMicrotask 後
     await (null as unknown as Promise<void>);
@@ -184,7 +184,7 @@ describe("error onError", (it) => {
 describe("options", (it) => {
   it("supports skipDocument and multiple", async ({ expect }) => {
     const events: SAJEventInterface[] = [];
-    const stream = new JSONTextToSAJEventWritableStream(
+    const stream = new TextToEventWritableStream(
       {
         onStartDocument: e => events.push(e),
         onEndDocument: e => events.push(e),
@@ -203,7 +203,7 @@ describe("options", (it) => {
 
   it("supports multiple: json-seq", async ({ expect }) => {
     const events: SAJEventInterface[] = [];
-    const stream = new JSONTextToSAJEventWritableStream(
+    const stream = new TextToEventWritableStream(
       {
         onStartDocument: e => events.push(e),
         onEndDocument: e => events.push(e),
@@ -222,7 +222,7 @@ describe("options", (it) => {
 
   it("supports errorToEvent with multiple: json-seq", async ({ expect }) => {
     const events: SAJEventInterface[] = [];
-    const stream = new JSONTextToSAJEventWritableStream(
+    const stream = new TextToEventWritableStream(
       {
         onStartDocument: e => events.push(e),
         onEndDocument: e => events.push(e),

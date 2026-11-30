@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JSONTextToSAJTransformStream, SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { TextToEventTransformStream, EventToTextTransformStream } from "@simple-api-stream/json";
 import { CSVTextToSACTransformStream, SACToCSVTextTransformStream } from "../index.js";
 import { SACToSAJTransformStream, SAJToSACTransformStream } from "./index.js";
 
@@ -20,12 +20,12 @@ describe("SAJToSACTransformStream (@simple-api-stream/csv/json)", () => {
       fromIterable([csv])
         .pipeThrough(new CSVTextToSACTransformStream({ header: true }))
         .pipeThrough(new SACToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     )).join("");
 
     const outCsv = (await Array.fromAsync(
       fromIterable([jsonText])
-        .pipeThrough(new JSONTextToSAJTransformStream())
+        .pipeThrough(new TextToEventTransformStream())
         .pipeThrough(new SAJToSACTransformStream())
         .pipeThrough(new SACToCSVTextTransformStream({ summarize: "document" })),
     )).join("");
@@ -40,12 +40,12 @@ describe("SAJToSACTransformStream (@simple-api-stream/csv/json)", () => {
       fromIterable([csv])
         .pipeThrough(new CSVTextToSACTransformStream())
         .pipeThrough(new SACToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     )).join("");
 
     const outCsv = (await Array.fromAsync(
       fromIterable([jsonText])
-        .pipeThrough(new JSONTextToSAJTransformStream())
+        .pipeThrough(new TextToEventTransformStream())
         .pipeThrough(new SAJToSACTransformStream())
         .pipeThrough(new SACToCSVTextTransformStream({ summarize: "document" })),
     )).join("");
@@ -57,7 +57,7 @@ describe("SAJToSACTransformStream (@simple-api-stream/csv/json)", () => {
     const ndjson = "// comment\n{\"b\":2,\"a\":1}\n{\"a\":3,\"b\":4}\n";
     const csv = (await Array.fromAsync(
       fromIterable([ndjson])
-        .pipeThrough(new JSONTextToSAJTransformStream({ multiple: true, allowComments: true }))
+        .pipeThrough(new TextToEventTransformStream({ multiple: true, allowComments: true }))
         .pipeThrough(new SAJToSACTransformStream({ header: ["a", "b"] }))
         .pipeThrough(new SACToCSVTextTransformStream({ lineBreak: "\n", summarize: "document" })),
     )).join("");
@@ -67,7 +67,7 @@ describe("SAJToSACTransformStream (@simple-api-stream/csv/json)", () => {
     // Empty JSON array with auto header emits nothing
     const emptyEvents = await Array.fromAsync(
       fromIterable(["[]"])
-        .pipeThrough(new JSONTextToSAJTransformStream())
+        .pipeThrough(new TextToEventTransformStream())
         .pipeThrough(new SAJToSACTransformStream()),
     );
     expect(emptyEvents).toEqual([]);
@@ -76,7 +76,7 @@ describe("SAJToSACTransformStream (@simple-api-stream/csv/json)", () => {
     await expect(
       Array.fromAsync(
         fromIterable(["[123]"])
-          .pipeThrough(new JSONTextToSAJTransformStream())
+          .pipeThrough(new TextToEventTransformStream())
           .pipeThrough(new SAJToSACTransformStream()),
       ),
     ).rejects.toThrow();

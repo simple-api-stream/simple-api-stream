@@ -1,8 +1,6 @@
-import type { eventInterfaces } from "@simple-api-stream/json";
+import type { StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import type { SACEventInterface } from "../event-interface/index.js";
 import { toErrorMessage } from "../utils/index.js";
-
-type SAJEventInterface = eventInterfaces.SAJEventInterface;
 
 /**
  * Row representation mode for `SACToSAJTransformStream`.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SAJToObjectTransformStream } from "@simple-api-stream/json";
+import { EventToObjectTransformStream } from "@simple-api-stream/json";
 import * as cborEvents from "../event/index.js";
 import { ObjectToSACBTransformStream } from "../index.js";
 import { SACBToSAJTransformStream, SACBToSAJTransformStreamError } from "./index.js";
@@ -19,7 +19,7 @@ describe("SACBToSAJTransformStream", () => {
       return Array.fromAsync(
         src
           .pipeThrough(new SACBToSAJTransformStream(opts))
-          .pipeThrough(new SAJToObjectTransformStream()),
+          .pipeThrough(new EventToObjectTransformStream()),
       );
     };
 
@@ -95,7 +95,7 @@ describe("SACBToSAJTransformStream", () => {
       })
         .pipeThrough(new ObjectToSACBTransformStream())
         .pipeThrough(new SACBToSAJTransformStream())
-        .pipeThrough(new SAJToObjectTransformStream()),
+        .pipeThrough(new EventToObjectTransformStream()),
     );
     expect(objRes).toEqual([{ hello: "world", n: [1, 2] }]);
   });

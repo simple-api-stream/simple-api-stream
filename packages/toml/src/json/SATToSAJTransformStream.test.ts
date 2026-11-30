@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { EventToTextTransformStream } from "@simple-api-stream/json";
 import { ResolveToSATReadableStream, TOMLTextToSATTransformStream } from "../index.js";
 import { SATToSAJTransformStream } from "./index.js";
 
@@ -28,7 +28,7 @@ name = "beta"
     await readable
       .pipeThrough(new TOMLTextToSATTransformStream())
       .pipeThrough(new SATToSAJTransformStream())
-      .pipeThrough(new SAJToJSONTextTransformStream({ summarize: true }))
+      .pipeThrough(new EventToTextTransformStream({ summarize: true }))
       .pipeTo(new WritableStream({
         write(chunk) {
           jsonChunks.push(chunk);

@@ -1,12 +1,12 @@
 import { describe, expect, test, vi } from "vitest";
 import * as json from "./index.js";
-import { JSONTextToSAJTransformStream } from "./index.js";
-const JSONTextToSAJParserError = json.streams.JSONTextToSAJParserError;
-type SAJEventInterface = json.eventInterfaces.SAJEventInterface;
+import { TextToEventTransformStream } from "./index.js";
+const TextToEventParserError = json.TextToEventParserError;
+type SAJEventInterface = json.StreamEvent;
 describe("pattern", (it) => {
   const entries: {
     name: string
-    options?: ConstructorParameters<typeof JSONTextToSAJTransformStream>[0]
+    options?: ConstructorParameters<typeof TextToEventTransformStream>[0]
     input: string[]
     output: SAJEventInterface[]
   }[] = [
@@ -508,7 +508,7 @@ describe("pattern", (it) => {
     },
   ];
   it.each(entries)("$name", async ({ input, output, options }) => {
-    const { writable, readable } = new JSONTextToSAJTransformStream(options);
+    const { writable, readable } = new TextToEventTransformStream(options);
     const writed = (async () => {
       const writer = writable.getWriter();
       for (const i of input) {
@@ -524,7 +524,7 @@ describe("pattern", (it) => {
     }
     catch (e) {
       const e2 = readed.catch((v: unknown) => v);
-      if (e2 instanceof json.streams.JSONTextToSAJParserError) {
+      if (e2 instanceof json.TextToEventParserError) {
         console.dir(e2.cause);
       }
       throw e;
@@ -535,11 +535,11 @@ describe("pattern", (it) => {
 describe("error", (it) => {
   const entries: {
     name: string
-    options?: ConstructorParameters<typeof JSONTextToSAJTransformStream>[0]
+    options?: ConstructorParameters<typeof TextToEventTransformStream>[0]
     input: string[]
     output:
       Record<"read" | "write", {
-        error: (string | RegExp | (new (...args: (ConstructorParameters<typeof JSONTextToSAJParserError>)) => unknown) | Error | undefined)[]
+        error: (string | RegExp | (new (...args: (ConstructorParameters<typeof TextToEventParserError>)) => unknown) | Error | undefined)[]
       } | {
         result: unknown[] | undefined
       }>
@@ -557,12 +557,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Expected colon after key but got: }`,
           ],
         },
@@ -580,12 +580,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `is closed document`,
           ],
         },
@@ -600,12 +600,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             "Unexpected token: \x1E",
           ],
         },
@@ -620,13 +620,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -641,13 +641,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -662,13 +662,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -683,13 +683,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -703,12 +703,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             "Unexpected token: }",
           ],
         },
@@ -722,12 +722,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             "Unexpected token in object: {",
           ],
         },
@@ -741,13 +741,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -761,13 +761,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -781,12 +781,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Unexpected value: \``,
           ],
         },
@@ -800,12 +800,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Expected , or } but got: {`,
           ],
         },
@@ -819,13 +819,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -839,12 +839,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Expected , or ] but got: {`,
           ],
         },
@@ -858,13 +858,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -878,13 +878,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -898,12 +898,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid escape: \\z: z`,
           ],
         },
@@ -917,12 +917,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid unicode escape: メ`,
           ],
         },
@@ -936,12 +936,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid literal: tre`,
           ],
         },
@@ -955,13 +955,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -975,13 +975,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid number: -123e-10e`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid number: -123e-10e`,
           ],
         },
@@ -995,12 +995,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Unexpected token in object: }`,
           ],
         },
@@ -1014,13 +1014,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `not complete syntax error. buffer:`,
           ],
         },
@@ -1034,13 +1034,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid number: 01`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid number: 01`,
           ],
         },
@@ -1054,13 +1054,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid number: 1.`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid number: 1.`,
           ],
         },
@@ -1074,13 +1074,13 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid number: -.5`,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Invalid number: -.5`,
           ],
         },
@@ -1094,12 +1094,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Unescaped control character in string`,
           ],
         },
@@ -1113,12 +1113,12 @@ describe("error", (it) => {
       output: {
         write: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
           ],
         },
         read: {
           error: [
-            json.streams.JSONTextToSAJParserError,
+            json.TextToEventParserError,
             `Unexpected token: \u3000`,
           ],
         },
@@ -1126,7 +1126,7 @@ describe("error", (it) => {
     },
   ];
   it.each(entries)("$name", async ({ input, output: { read, write }, options }) => {
-    const { readable, writable } = new JSONTextToSAJTransformStream(options);
+    const { readable, writable } = new TextToEventTransformStream(options);
     const writed = (async () => {
       const writer = writable.getWriter();
       for (const text of input)
@@ -1160,14 +1160,14 @@ describe("error", (it) => {
   });
 });
 test("debug", async ({ expect }) => {
-  type Handler = Required<Pick<NonNullable<ConstructorParameters<typeof JSONTextToSAJTransformStream>[0]>, "onParseAfter" | "onParseBefore" | "onParseLoopAfter" | "onParseLoopBefore">>;
+  type Handler = Required<Pick<NonNullable<ConstructorParameters<typeof TextToEventTransformStream>[0]>, "onParseAfter" | "onParseBefore" | "onParseLoopAfter" | "onParseLoopBefore">>;
   const handler: Handler = {
     onParseAfter: vi.fn(),
     onParseBefore: vi.fn(),
     onParseLoopAfter: vi.fn(),
     onParseLoopBefore: vi.fn(),
   };
-  const { readable, writable, status } = new JSONTextToSAJTransformStream(handler);
+  const { readable, writable, status } = new TextToEventTransformStream(handler);
   const readed = Array.fromAsync(readable);
   const writed = (async () => {
     const writer = writable.getWriter();
@@ -1204,7 +1204,7 @@ test("debug", async ({ expect }) => {
 });
 
 test("clears consumed buffer after each chunk to avoid unbounded growth", async ({ expect }) => {
-  const stream = new JSONTextToSAJTransformStream({ multiple: true });
+  const stream = new TextToEventTransformStream({ multiple: true });
   const writer = stream.writable.getWriter();
   const readed = Array.fromAsync(stream.readable);
 
@@ -1222,7 +1222,7 @@ test("clears consumed buffer after each chunk to avoid unbounded growth", async 
 
 test("reports explicit state names during parsing and on error", async ({ expect }) => {
   const states: string[] = [];
-  const stream = new JSONTextToSAJTransformStream({
+  const stream = new TextToEventTransformStream({
     onParseLoopAfter: (status) => {
       states.push(status.state);
     },
@@ -1242,15 +1242,15 @@ test("reports explicit state names during parsing and on error", async ({ expect
   expect(stream.status.state).toBe("#startDocument");
 });
 
-test("re-exports stream classes as both values and types and includes JSONTextToSAJTransformStream in streams", ({ expect }) => {
-  expect(json.streams.JSONTextToSAJTransformStream).toBe(JSONTextToSAJTransformStream);
-  const stream: JSONTextToSAJTransformStream = new JSONTextToSAJTransformStream();
-  expect(stream).toBeInstanceOf(JSONTextToSAJTransformStream);
+test("re-exports stream classes as both values and types and includes TextToEventTransformStream in streams", ({ expect }) => {
+  expect(json.TextToEventTransformStream).toBe(TextToEventTransformStream);
+  const stream: TextToEventTransformStream = new TextToEventTransformStream();
+  expect(stream).toBeInstanceOf(TextToEventTransformStream);
 });
 
 test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) => {
   // Error mid-record with trailing chars before next RS, and valid next record
-  const stream1 = new JSONTextToSAJTransformStream({ multiple: "json-seq", errorToEvent: true });
+  const stream1 = new TextToEventTransformStream({ multiple: "json-seq", errorToEvent: true });
   const writer1 = stream1.writable.getWriter();
   const readed1 = Array.fromAsync(stream1.readable);
   await writer1.write("\x1E{\"a\":bad}\n\x1E{\"b\":2}\n");
@@ -1270,10 +1270,10 @@ test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) =
     "endDocument",
   ]);
   const errorEvent1 = events1.find(e => e.name === "error");
-  expect(errorEvent1?.error).toBeInstanceOf(json.streams.JSONTextToSAJParserError);
+  expect(errorEvent1?.error).toBeInstanceOf(json.TextToEventParserError);
 
   // Incomplete record on flush (EOF) and skipDocument: true
-  const stream2 = new JSONTextToSAJTransformStream({ multiple: "json-seq", errorToEvent: true, skipDocument: true });
+  const stream2 = new TextToEventTransformStream({ multiple: "json-seq", errorToEvent: true, skipDocument: true });
   const writer2 = stream2.writable.getWriter();
   const readed2 = Array.fromAsync(stream2.readable);
   await writer2.write("\x1E{\"a\":bad}\n\x1E{\"b\":1");
@@ -1290,7 +1290,7 @@ test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) =
   ]);
 
   // Incomplete record on flush when error already transitioned to #skipToNextRecord (EOL)
-  const stream3 = new JSONTextToSAJTransformStream({ multiple: "json-seq", errorToEvent: true });
+  const stream3 = new TextToEventTransformStream({ multiple: "json-seq", errorToEvent: true });
   const writer3 = stream3.writable.getWriter();
   const readed3 = Array.fromAsync(stream3.readable);
   await writer3.write("\x1E{\"a\":bad");
@@ -1305,7 +1305,7 @@ test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) =
   ]);
 
   // Incomplete record on flush with skipDocument: true (already in #skipToNextRecord)
-  const stream4 = new JSONTextToSAJTransformStream({ multiple: "json-seq", errorToEvent: true, skipDocument: true });
+  const stream4 = new TextToEventTransformStream({ multiple: "json-seq", errorToEvent: true, skipDocument: true });
   const writer4 = stream4.writable.getWriter();
   const readed4 = Array.fromAsync(stream4.readable);
   await writer4.write("\x1E{\"a\":bad");
@@ -1318,7 +1318,7 @@ test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) =
   ]);
 
   // Incomplete record on flush with document started (normal error on EOL)
-  const stream5 = new JSONTextToSAJTransformStream({ multiple: "json-seq", errorToEvent: true });
+  const stream5 = new TextToEventTransformStream({ multiple: "json-seq", errorToEvent: true });
   const writer5 = stream5.writable.getWriter();
   const readed5 = Array.fromAsync(stream5.readable);
   await writer5.write("\x1E{\"a\":1");

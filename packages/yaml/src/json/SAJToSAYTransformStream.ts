@@ -1,4 +1,4 @@
-import type { eventInterfaces } from "@simple-api-stream/json";
+import type { StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import {
   CommentEvent,
   EndDocumentEvent,
@@ -11,8 +11,6 @@ import {
   StartArrayEvent,
 } from "../event/index.js";
 import type { SAYEventInterface } from "../event-interface/index.js";
-
-type SAJEventInterface = eventInterfaces.SAJEventInterface;
 
 /**
  * Configuration options for `SAJToSAYTransformStream`.

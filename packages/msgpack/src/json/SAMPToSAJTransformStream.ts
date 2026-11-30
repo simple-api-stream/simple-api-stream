@@ -1,8 +1,6 @@
-import type { eventInterfaces as jsonEventInterfaces } from "@simple-api-stream/json";
+import type { StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import type { SAMPEventInterface } from "../event-interface/index.js";
 import { decodeTimestamp } from "../utils/index.js";
-
-type SAJEventInterface = jsonEventInterfaces.SAJEventInterface;
 
 /**
  * Error thrown by `SAMPToSAJTransformStream` when encountering MessagePack constructs that cannot be converted under the active options.

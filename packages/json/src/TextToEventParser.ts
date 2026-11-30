@@ -4,9 +4,9 @@ import { CommentEvent, EndArrayEvent, EndDocumentEvent, EndMapEvent, ErrorEvent,
 import type { SAJHandler } from "./interface/index.js";
 
 /**
- * Error thrown by `JSONTextToSAJParser` when malformed JSON syntax or an unexpected state is encountered.
+ * Error thrown by `TextToEventParser` when malformed JSON syntax or an unexpected state is encountered.
  */
-export class JSONTextToSAJParserError extends Error implements Status {
+export class TextToEventParserError extends Error implements Status {
   buffer: string;
   pos: number;
   state: string;
@@ -15,7 +15,7 @@ export class JSONTextToSAJParserError extends Error implements Status {
   typeStack: ("map" | "array")[];
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
-    this.name = "JSONTextToSAJParserError";
+    this.name = "TextToEventParserError";
     ({
       buffer: this.buffer,
       pos: this.pos,
@@ -38,15 +38,15 @@ type Status = {
 };
 
 /**
- * Optional lifecycle hook callbacks invoked during `JSONTextToSAJParser` parsing.
+ * Optional lifecycle hook callbacks invoked during `TextToEventParser` parsing.
  */
-export type JSONTextToSAJParserAdditionalHandler = {
+export type TextToEventParserAdditionalHandler = {
   onParseBefore(arg: Status): void
   onParseLoopBefore(arg: Status): void
   onParseLoopAfter(arg: Status): void
   onParseAfter(arg: Status): void
 };
-const EOL = Symbol.for("JSONTextToSAJParser.EOL");
+const EOL = Symbol.for("TextToEventParser.EOL");
 const JSON_NUMBER_REGEX = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
 
 function isJsonWhitespace(ch: string): boolean {
@@ -56,16 +56,16 @@ function isJsonWhitespace(ch: string): boolean {
 type Ch = string | typeof EOL;
 
 /**
- * Options controlling multi-document and JSON Text Sequence (`json-seq`) parsing in `JSONTextToSAJParser`.
+ * Options controlling multi-document and JSON Text Sequence (`json-seq`) parsing in `TextToEventParser`.
  */
-export type JSONTextToSAJParserMultipleOptions =
+export type TextToEventParserMultipleOptions =
   | { multiple?: boolean, errorToEvent?: never }
   | { multiple: "json-seq", errorToEvent?: boolean };
 
 /**
  * Streaming JSON parser that emits SAJ events to a handler as text chunks are enqueued.
  */
-export class JSONTextToSAJParser implements SimpleApiParser<string> {
+export class TextToEventParser implements SimpleApiParser<string> {
   /** text buffer */
   #buffer = "";
   /** read position */
@@ -83,7 +83,7 @@ export class JSONTextToSAJParser implements SimpleApiParser<string> {
   #commentAcc = "";
   #key: string | null = null;
   #stack: ("map" | "array")[] = [];
-  #handler: Partial<SAJHandler & JSONTextToSAJParserAdditionalHandler>;
+  #handler: Partial<SAJHandler & TextToEventParserAdditionalHandler>;
   #skipDocument: boolean;
   #startDocumented: boolean = false;
   #multiple: boolean | "json-seq" = false;
@@ -117,10 +117,10 @@ export class JSONTextToSAJParser implements SimpleApiParser<string> {
    */
   #makeError(message: string | Error, options?: ErrorOptions) {
     ({ message, options } = toErrorMessage(message, options));
-    return new JSONTextToSAJParserError(message, this.#status(), options);
+    return new TextToEventParserError(message, this.#status(), options);
   }
 
-  constructor({ handler, skipDocument, multiple, errorToEvent, allowComments, allowTrailingCommas }: { handler: Partial<SAJHandler & JSONTextToSAJParserAdditionalHandler>, skipDocument?: boolean, allowComments?: boolean, allowTrailingCommas?: boolean } & JSONTextToSAJParserMultipleOptions) {
+  constructor({ handler, skipDocument, multiple, errorToEvent, allowComments, allowTrailingCommas }: { handler: Partial<SAJHandler & TextToEventParserAdditionalHandler>, skipDocument?: boolean, allowComments?: boolean, allowTrailingCommas?: boolean } & TextToEventParserMultipleOptions) {
     this.#handler = handler;
     this.#skipDocument = skipDocument ?? false;
     this.#multiple = multiple ?? false;

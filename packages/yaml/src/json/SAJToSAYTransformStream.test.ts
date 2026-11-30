@@ -1,4 +1,4 @@
-import { JSONTextToSAJTransformStream } from "@simple-api-stream/json";
+import { TextToEventTransformStream } from "@simple-api-stream/json";
 import { describe, expect, it } from "vitest";
 import { SAYToYAMLTextTransformStream } from "../index.js";
 import { SAJToSAYTransformStream } from "./index.js";
@@ -17,7 +17,7 @@ describe("SAJToSAYTransformStream", () => {
     const jsonc = "// top comment\n{\"name\": \"demo\", \"items\": [1, true, null]}\n";
     const yaml = (await Array.fromAsync(
       from([jsonc])
-        .pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))
+        .pipeThrough(new TextToEventTransformStream({ allowComments: true }))
         .pipeThrough(new SAJToSAYTransformStream())
         .pipeThrough(new SAYToYAMLTextTransformStream({ comments: true, summarize: true })),
     )).join("");
@@ -36,7 +36,7 @@ describe("SAJToSAYTransformStream", () => {
   it("supports makeDocument: false, comments: false, and error events", async () => {
     const events = await Array.fromAsync(
       from(["// c\n{\"a\": 1}"])
-        .pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))
+        .pipeThrough(new TextToEventTransformStream({ allowComments: true }))
         .pipeThrough(new SAJToSAYTransformStream({ makeDocument: false, comments: false })),
     );
     expect(events).toEqual([

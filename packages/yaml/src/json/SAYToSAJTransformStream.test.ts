@@ -1,4 +1,4 @@
-import { SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { EventToTextTransformStream } from "@simple-api-stream/json";
 import { describe, expect, it } from "vitest";
 import { YAMLTextToSAYTransformStream } from "../index.js";
 import { SAYToSAJTransformStream, SAYToSAJTransformStreamError } from "./index.js";
@@ -26,7 +26,7 @@ describe("SAYToSAJTransformStream", () => {
       from([yaml])
         .pipeThrough(new YAMLTextToSAYTransformStream())
         .pipeThrough(new SAYToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: true })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: true })),
     )).join("");
 
     expect(JSON.parse(jsonText)).toEqual({

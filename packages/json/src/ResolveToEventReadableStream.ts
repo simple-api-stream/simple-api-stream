@@ -5,7 +5,7 @@ import type { SAJResolver } from "./interface/SAJResolver.js";
 /**
  * ReadableStream that emits SAJ events driven imperatively via the `SAJResolver` interface.
  */
-export class ResolveToSAJReadableStream extends ReadableStream<SAJEventInterface> implements SAJResolver {
+export class ResolveToEventReadableStream extends ReadableStream<SAJEventInterface> implements SAJResolver {
   #controller!: ReadableStreamDefaultController<SAJEventInterface>;
   #closed = false;
 

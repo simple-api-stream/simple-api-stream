@@ -1,4 +1,4 @@
-import { SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { EventToTextTransformStream } from "@simple-api-stream/json";
 import { describe, expect, it } from "vitest";
 import { INITextToSAITransformStream } from "../index.js";
 import { SAIToSAJTransformStream } from "./index.js";
@@ -19,7 +19,7 @@ describe("SAIToSAJTransformStream", () => {
       from([ini])
         .pipeThrough(new INITextToSAITransformStream())
         .pipeThrough(new SAIToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: true })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: true })),
     )).join("");
 
     expect(JSON.parse(jsonText)).toEqual({

@@ -1,16 +1,16 @@
 import type { SAJEventInterface } from "./event-interface/index.js";
-import type { JSONTextToSAJParserMultipleOptions } from "./JSONTextToSAJParser.js";
-import { JSONTextToSAJParser } from "./JSONTextToSAJParser.js";
+import type { TextToEventParserMultipleOptions } from "./TextToEventParser.js";
+import { TextToEventParser } from "./TextToEventParser.js";
 
-type SAJHandler = Required<ConstructorParameters<typeof JSONTextToSAJParser>[0]["handler"]>;
+type SAJHandler = Required<ConstructorParameters<typeof TextToEventParser>[0]["handler"]>;
 
 /**
  * TransformStream that parses incoming JSON text chunks into SAJ event objects.
  */
-export class JSONTextToSAJTransformStream extends TransformStream<string, SAJEventInterface> {
-  #parser: JSONTextToSAJParser;
-  constructor({ skipDocument, multiple, errorToEvent, allowComments, allowTrailingCommas, ...handler_ }: { skipDocument?: boolean, allowComments?: boolean, allowTrailingCommas?: boolean } & JSONTextToSAJParserMultipleOptions & Partial<Pick<SAJHandler, "onParseBefore" | "onParseAfter" | "onParseLoopAfter" | "onParseLoopBefore">> = {}) {
-    let buffer!: JSONTextToSAJParser;
+export class TextToEventTransformStream extends TransformStream<string, SAJEventInterface> {
+  #parser: TextToEventParser;
+  constructor({ skipDocument, multiple, errorToEvent, allowComments, allowTrailingCommas, ...handler_ }: { skipDocument?: boolean, allowComments?: boolean, allowTrailingCommas?: boolean } & TextToEventParserMultipleOptions & Partial<Pick<SAJHandler, "onParseBefore" | "onParseAfter" | "onParseLoopAfter" | "onParseLoopBefore">> = {}) {
+    let buffer!: TextToEventParser;
     super({
 
       /**
@@ -19,7 +19,7 @@ export class JSONTextToSAJTransformStream extends TransformStream<string, SAJEve
        */
       start(controller) {
         const handler = toHandler(controller, handler_);
-        buffer = new JSONTextToSAJParser({ handler, skipDocument, multiple, errorToEvent, allowComments, allowTrailingCommas } as ConstructorParameters<typeof JSONTextToSAJParser>[0]);
+        buffer = new TextToEventParser({ handler, skipDocument, multiple, errorToEvent, allowComments, allowTrailingCommas } as ConstructorParameters<typeof TextToEventParser>[0]);
       },
 
       /**

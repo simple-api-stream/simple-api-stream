@@ -1,14 +1,14 @@
 import type { SAJHandler } from "./interface/index.js";
-import type { JSONTextToSAJParserAdditionalHandler, JSONTextToSAJParserMultipleOptions } from "./JSONTextToSAJParser.js";
-import { JSONTextToSAJParser } from "./JSONTextToSAJParser.js";
+import type { TextToEventParserAdditionalHandler, TextToEventParserMultipleOptions } from "./TextToEventParser.js";
+import { TextToEventParser } from "./TextToEventParser.js";
 
 /**
  * WritableStream that parses incoming JSON text chunks and invokes SAJ handler callbacks.
  */
-export class JSONTextToSAJEventWritableStream extends WritableStream<string> {
-  #parser: JSONTextToSAJParser;
-  constructor(handler: Partial<SAJHandler & JSONTextToSAJParserAdditionalHandler>, options?: { skipDocument?: boolean, allowComments?: boolean, allowTrailingCommas?: boolean } & JSONTextToSAJParserMultipleOptions) {
-    const buffer = new JSONTextToSAJParser({ handler, ...(options ?? {}) });
+export class TextToEventWritableStream extends WritableStream<string> {
+  #parser: TextToEventParser;
+  constructor(handler: Partial<SAJHandler & TextToEventParserAdditionalHandler>, options?: { skipDocument?: boolean, allowComments?: boolean, allowTrailingCommas?: boolean } & TextToEventParserMultipleOptions) {
+    const buffer = new TextToEventParser({ handler, ...(options ?? {}) });
     super({
 
       /**

@@ -14,21 +14,21 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`JSONTextToSAJTransformStream`](./src/JSONTextToSAJTransformStream.ts) | `TransformStream` | JSON text (`string` chunks) | [`SAJEventInterface`](./src/event-interface/SAJEventInterface.ts) objects |
-| [`JSONTextToSAJEventWritableStream`](./src/JSONTextToSAJEventWritableStream.ts) | `WritableStream` | JSON text (`string` chunks) | Calls a [`SAJHandler`](./src/interface/SAJHandler.ts) |
-| [`SAJToObjectTransformStream<T>`](./src/SAJToObjectTransformStream.ts) | `TransformStream` | SAJ events | JavaScript values of type `T` |
-| [`ObjectToSAJTransformStream<T>`](./src/ObjectToSAJTransformStream.ts) | `TransformStream` | JavaScript values (incl. `toJSON()`, iterables, async iterables) | SAJ events |
-| [`SAJToJSONTextTransformStream`](./src/SAJToJSONTextTransformStream.ts) | `TransformStream` | SAJ events | JSON text |
-| [`ResolveToSAJReadableStream`](./src/ResolveToSAJReadableStream.ts) | `ReadableStream` | Method calls ([`SAJResolver`](./src/interface/SAJResolver.ts)) | SAJ events |
-| [`parseJSONResponse<T>`](./src/parseJSONResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (auto-detects NDJSON / JSONL / `json-seq`) |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | JSON text (`string` chunks) | [`StreamEvent`](./src/event-interface/SAJEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | JSON text (`string` chunks) | Calls an [`EventHandler`](./src/interface/SAJHandler.ts) |
+| [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | JSON stream events | JavaScript values of type `T` |
+| [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript values (incl. `toJSON()`, iterables, async iterables) | JSON stream events |
+| [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | JSON stream events | JSON text |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SAJResolver.ts)) | JSON stream events |
+| [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (auto-detects NDJSON / JSONL / `json-seq`) |
 
 ## Usage
 
 ```ts
-import { parseJSONResponse } from "@simple-api-stream/json";
+import { parseResponse } from "@simple-api-stream/json";
 
 const response = await fetch("https://example.com/data.json");
-for await (const obj of parseJSONResponse<MyType>(response)) {
+for await (const obj of parseResponse<MyType>(response)) {
   console.log("Parsed object:", obj);
 }
 ```
@@ -37,16 +37,16 @@ Or compose the underlying Web Streams directly:
 
 ```ts
 import {
-  JSONTextToSAJTransformStream,
-  SAJToObjectTransformStream,
+  TextToEventTransformStream,
+  EventToObjectTransformStream,
 } from "@simple-api-stream/json";
 
 const response = await fetch("https://example.com/data.json");
 
 const objects = response.body!
   .pipeThrough(new TextDecoderStream())
-  .pipeThrough(new JSONTextToSAJTransformStream())
-  .pipeThrough(new SAJToObjectTransformStream<MyType>());
+  .pipeThrough(new TextToEventTransformStream())
+  .pipeThrough(new EventToObjectTransformStream<MyType>());
 
 for await (const obj of objects) {
   console.log("Parsed object:", obj);

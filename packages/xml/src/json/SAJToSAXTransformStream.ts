@@ -1,9 +1,7 @@
-import { SAJToObjectTransformStream, type eventInterfaces } from "@simple-api-stream/json";
+import { EventToObjectTransformStream as JSONEventToObjectTransformStream, type StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import type { SAXEventInterface } from "../event-interface/index.js";
 import type { XMLNode } from "../node.js";
 import { ObjectToSAXTransformStream } from "../ObjectToSAXTransformStream.js";
-
-type SAJEventInterface = eventInterfaces.SAJEventInterface;
 
 /**
  * Configuration options for `SAJToSAXTransformStream`.
@@ -22,7 +20,7 @@ export type SAJToSAXTransformStreamOptions = {
 export class SAJToSAXTransformStream extends TransformStream<SAJEventInterface, SAXEventInterface> {
   constructor(options?: SAJToSAXTransformStreamOptions) {
     const { multiple = false, makeDocument = true } = options ?? {};
-    const sajToObj = new SAJToObjectTransformStream<XMLNode>({ multiple });
+    const sajToObj = new JSONEventToObjectTransformStream<XMLNode>({ multiple });
     const objToSax = new ObjectToSAXTransformStream<XMLNode>({ makeDocument });
     const piped = sajToObj.readable.pipeThrough(objToSax);
     const writer = sajToObj.writable.getWriter();

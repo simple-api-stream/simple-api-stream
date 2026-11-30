@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { EventToTextTransformStream } from "@simple-api-stream/json";
 import { CSVTextToSACTransformStream } from "../index.js";
 import { SACToSAJTransformStream, SACToSAJTransformStreamError } from "./index.js";
 
@@ -19,7 +19,7 @@ describe("SACToSAJTransformStream (@simple-api-stream/csv/json)", () => {
       fromIterable([csv])
         .pipeThrough(new CSVTextToSACTransformStream({ header: true }))
         .pipeThrough(new SACToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     )).join("");
 
     expect(JSON.parse(jsonText)).toEqual([
@@ -34,7 +34,7 @@ describe("SACToSAJTransformStream (@simple-api-stream/csv/json)", () => {
       fromIterable([csv])
         .pipeThrough(new CSVTextToSACTransformStream())
         .pipeThrough(new SACToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     )).join("");
 
     expect(JSON.parse(jsonText)).toEqual([
@@ -51,7 +51,7 @@ describe("SACToSAJTransformStream (@simple-api-stream/csv/json)", () => {
       fromIterable([csv])
         .pipeThrough(new CSVTextToSACTransformStream({ header: true }))
         .pipeThrough(new SACToSAJTransformStream({ multiple: true }))
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     );
     expect(ndjsonChunks.map(c => JSON.parse(c) as unknown)).toEqual([
       { id: "1", name: "Alice" },
@@ -63,7 +63,7 @@ describe("SACToSAJTransformStream (@simple-api-stream/csv/json)", () => {
       fromIterable([csv])
         .pipeThrough(new CSVTextToSACTransformStream({ header: true, skipDocument: true }))
         .pipeThrough(new SACToSAJTransformStream({ rowFormat: "array", includeHeaderRow: true, makeDocument: false }))
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "normal" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "normal" })),
     )).join("");
     expect(JSON.parse(arrJson)).toEqual([
       ["id", "name"],
@@ -82,7 +82,7 @@ describe("SACToSAJTransformStream (@simple-api-stream/csv/json)", () => {
         { name: "endRecordRow" as const },
       ])
         .pipeThrough(transformer)
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "normal" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "normal" })),
     );
     expect(objEvents.map(c => JSON.parse(c) as unknown)).toEqual([{ 0: "x" }, {}]);
     expect(transformer.status).toEqual({ inDocument: false, inRow: null, headers: undefined });
@@ -102,7 +102,7 @@ describe("SACToSAJTransformStream (@simple-api-stream/csv/json)", () => {
         { name: "endRecordRow" as const },
       ])
         .pipeThrough(withHeaders)
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     )).join("");
     expect(JSON.parse(res)).toEqual([{ h1: "v1", 1: "v2" }, {}]);
     expect(withHeaders.status.headers).toEqual(["h1"]);
@@ -117,7 +117,7 @@ describe("SACToSAJTransformStream (@simple-api-stream/csv/json)", () => {
         { name: "endRecordRow" as const },
       ])
         .pipeThrough(new SACToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     )).join("");
     expect(JSON.parse(colHeaderOnly)).toEqual([{ k: "v" }, []]);
   });

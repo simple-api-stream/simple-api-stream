@@ -1,4 +1,4 @@
-import { JSONTextToSAJTransformStream } from "@simple-api-stream/json";
+import { TextToEventTransformStream } from "@simple-api-stream/json";
 import { describe, expect, it } from "vitest";
 import { SAIToINITextTransformStream } from "../index.js";
 import { SAJToSAITransformStream } from "./index.js";
@@ -24,7 +24,7 @@ describe("SAJToSAITransformStream", () => {
 
     const ini = (await Array.fromAsync(
       from([json])
-        .pipeThrough(new JSONTextToSAJTransformStream())
+        .pipeThrough(new TextToEventTransformStream())
         .pipeThrough(new SAJToSAITransformStream())
         .pipeThrough(new SAIToINITextTransformStream({ summarize: true })),
     )).join("");
@@ -36,7 +36,7 @@ describe("SAJToSAITransformStream", () => {
     await expect(
       Array.fromAsync(
         from(["[1, 2, 3]"])
-          .pipeThrough(new JSONTextToSAJTransformStream())
+          .pipeThrough(new TextToEventTransformStream())
           .pipeThrough(new SAJToSAITransformStream()),
       ),
     ).rejects.toThrow();

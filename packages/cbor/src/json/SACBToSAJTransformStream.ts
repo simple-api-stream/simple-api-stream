@@ -1,7 +1,5 @@
-import type { eventInterfaces as jsonEventInterfaces } from "@simple-api-stream/json";
+import type { StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import type { SACBEventInterface } from "../event-interface/index.js";
-
-type SAJEventInterface = jsonEventInterfaces.SAJEventInterface;
 
 /**
  * Error thrown by `SACBToSAJTransformStream` when encountering CBOR constructs that cannot be converted under the active options.

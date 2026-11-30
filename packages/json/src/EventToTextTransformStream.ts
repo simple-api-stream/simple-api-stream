@@ -26,12 +26,12 @@ type Status = {
 };
 
 /**
- * Error thrown by `SAJToJSONTextTransformStream` when an invalid SAJ event sequence is encountered during serialization.
+ * Error thrown by `EventToTextTransformStream` when an invalid SAJ event sequence is encountered during serialization.
  */
-export class SAJToJSONTextTransformStreamError extends Error implements Status {
+export class EventToTextTransformStreamError extends Error implements Status {
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
-    this.name = "SAJToJSONTextTransformStreamError";
+    this.name = "EventToTextTransformStreamError";
     this.containerStack = status.containerStack;
     this.firstItemStack = status.firstItemStack;
     this.pendingValueForKey = status.pendingValueForKey;
@@ -51,9 +51,9 @@ export class SAJToJSONTextTransformStreamError extends Error implements Status {
 }
 
 /**
- * Configuration options for `SAJToJSONTextTransformStream`.
+ * Configuration options for `EventToTextTransformStream`.
  */
-export type SAJToJSONTextTransformStreamOptions = {
+export type EventToTextTransformStreamOptions = {
   /** json text is document summarize */
   summarize: boolean | Summarize
   /** indent size or indent character */
@@ -83,7 +83,7 @@ type Summarize = typeof summarize[keyof typeof summarize];
 /**
  * TransformStream that serializes a stream of SAJ events into JSON text chunks.
  */
-export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterface, string> {
+export class EventToTextTransformStream extends TransformStream<SAJEventInterface, string> {
   #controller!: TransformStreamDefaultController<string>;
 
   /** The type of container currently nested（"map" | "array" | "document"） */
@@ -120,7 +120,7 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
     return this.#status();
   }
 
-  constructor({ summarize, indent, lineBreak, comments }: Partial<SAJToJSONTextTransformStreamOptions> = {}) {
+  constructor({ summarize, indent, lineBreak, comments }: Partial<EventToTextTransformStreamOptions> = {}) {
     let controller_!: TransformStreamDefaultController<string>;
     super({
       start: (controller) => {
@@ -142,7 +142,7 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
     this.#comments = comments ?? false;
   }
 
-  #toSummarize(value?: SAJToJSONTextTransformStreamOptions["summarize"]): Summarize {
+  #toSummarize(value?: EventToTextTransformStreamOptions["summarize"]): Summarize {
     if (typeof value === "boolean")
       return value ? summarize.normal : summarize.default;
     if (!value) return summarize.default;
@@ -238,7 +238,7 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
 
   #makeError(message: string | Error, options?: ErrorOptions) {
     ({ message, options } = toErrorMessage(message, options));
-    return new SAJToJSONTextTransformStreamError(message, this.#status(), options);
+    return new EventToTextTransformStreamError(message, this.#status(), options);
   }
 
   #startDocument(): undefined {

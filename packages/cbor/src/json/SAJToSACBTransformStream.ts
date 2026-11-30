@@ -1,4 +1,4 @@
-import type { eventInterfaces as jsonEventInterfaces } from "@simple-api-stream/json";
+import type { StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import {
   EndArrayEvent,
   EndDocumentEvent,
@@ -14,8 +14,6 @@ import {
   ValueStringEvent,
 } from "../event/index.js";
 import type { SACBEventInterface } from "../event-interface/index.js";
-
-type SAJEventInterface = jsonEventInterfaces.SAJEventInterface;
 
 /**
  * Configuration options for `SAJToSACBTransformStream`.

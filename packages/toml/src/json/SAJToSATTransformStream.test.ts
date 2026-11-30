@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { JSONTextToSAJTransformStream } from "@simple-api-stream/json";
+import { TextToEventTransformStream } from "@simple-api-stream/json";
 import { SATToObjectTransformStream, SATToTOMLTextTransformStream, TOMLTextToSATTransformStream } from "../index.js";
 import { SAJToSATTransformStream } from "./index.js";
 
@@ -29,7 +29,7 @@ describe("SAJToSATTransformStream (@simple-api-stream/toml/json)", () => {
 
     const tomlChunks = await Array.fromAsync(
       readable
-        .pipeThrough(new JSONTextToSAJTransformStream())
+        .pipeThrough(new TextToEventTransformStream())
         .pipeThrough(new SAJToSATTransformStream())
         .pipeThrough(new SATToTOMLTextTransformStream({ summarize: "document" })),
     );
@@ -71,7 +71,7 @@ describe("SAJToSATTransformStream (@simple-api-stream/toml/json)", () => {
 
     const docs = await Array.fromAsync(
       readable
-        .pipeThrough(new JSONTextToSAJTransformStream({ multiple: true }))
+        .pipeThrough(new TextToEventTransformStream({ multiple: true }))
         .pipeThrough(new SAJToSATTransformStream({ multiple: true }))
         .pipeThrough(new SATToObjectTransformStream()),
     );
@@ -87,7 +87,7 @@ describe("SAJToSATTransformStream (@simple-api-stream/toml/json)", () => {
             controller.close();
           },
         })
-          .pipeThrough(new JSONTextToSAJTransformStream())
+          .pipeThrough(new TextToEventTransformStream())
           .pipeThrough(new SAJToSATTransformStream({ unSupported: "error" })),
       ),
     ).rejects.toThrow();

@@ -13,12 +13,12 @@ type Status = {
 };
 
 /**
- * Error thrown by `SAJToObjectTransformStream` when an invalid or incomplete SAJ event sequence is encountered.
+ * Error thrown by `EventToObjectTransformStream` when an invalid or incomplete SAJ event sequence is encountered.
  */
-export class SAJToObjectTransformStreamError extends Error implements Status {
+export class EventToObjectTransformStreamError extends Error implements Status {
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
-    this.name = "SAJToObjectTransformStreamError";
+    this.name = "EventToObjectTransformStreamError";
     this.state = status.state;
     this.stackedList = status.stackedList;
     this.current = status.current;
@@ -30,21 +30,21 @@ export class SAJToObjectTransformStreamError extends Error implements Status {
 }
 
 /**
- * Configuration options for `SAJToObjectTransformStream`.
+ * Configuration options for `EventToObjectTransformStream`.
  */
-export type SAJToObjectTransformStreamOptions = {
+export type EventToObjectTransformStreamOptions = {
   multiple: boolean
 };
 
 /**
  * TransformStream that reconstructs JavaScript values/objects from a stream of SAJ events.
  */
-export class SAJToObjectTransformStream<T> extends TransformStream<SAJEventInterface, T> {
+export class EventToObjectTransformStream<T> extends TransformStream<SAJEventInterface, T> {
   #controller!: TransformStreamDefaultController<T>;
   #multiple: boolean;
   #inDocument: boolean = false;
 
-  constructor(options?: Partial<SAJToObjectTransformStreamOptions>) {
+  constructor(options?: Partial<EventToObjectTransformStreamOptions>) {
     let controller_!: TransformStreamDefaultController<T>;
     super({
       start: (controller) => {
@@ -65,7 +65,7 @@ export class SAJToObjectTransformStream<T> extends TransformStream<SAJEventInter
   #makeError(message: string | Error, options?: ErrorOptions) {
     ({ message, options } = toErrorMessage(message, options));
     const status = this.#status();
-    return new SAJToObjectTransformStreamError(message, status, options);
+    return new EventToObjectTransformStreamError(message, status, options);
   }
 
   get #current(): unknown {

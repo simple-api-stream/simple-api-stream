@@ -1,8 +1,6 @@
-import type { eventInterfaces } from "@simple-api-stream/json";
+import type { StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import type { SATEventInterface } from "../event-interface/index.js";
 import { SATToObjectTransformStream } from "../SATToObjectTransformStream.js";
-
-type SAJEventInterface = eventInterfaces.SAJEventInterface;
 
 function* emitValueAsSAJ(value: unknown): Generator<SAJEventInterface> {
   if (value === null) {

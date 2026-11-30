@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vitest";
 import type * as json from "./index.js";
-import { JSONTextToSAJTransformStream, SAJToObjectTransformStream } from "./index.js";
-import { SAJToObjectTransformStreamError } from "./SAJToObjectTransformStream.js";
-import type { SAJToObjectTransformStreamOptions } from "./SAJToObjectTransformStream.js";
+import { TextToEventTransformStream, EventToObjectTransformStream } from "./index.js";
+import { EventToObjectTransformStreamError } from "./EventToObjectTransformStream.js";
+import type { EventToObjectTransformStreamOptions } from "./EventToObjectTransformStream.js";
 
-type SAJEventInterface = json.eventInterfaces.SAJEventInterface;
+type SAJEventInterface = json.StreamEvent;
 
 test("single error", async ({ expect }) => {
-  const { readable, writable, status } = new SAJToObjectTransformStream();
+  const { readable, writable, status } = new EventToObjectTransformStream();
   const wait2 = (async () => {
     const writer = writable.getWriter();
     await writer.write({ name: "value", type: "null", value: null });
@@ -20,14 +20,14 @@ test("single error", async ({ expect }) => {
     stackedList: [],
     state: "startEntry",
   });
-  await expect(wait).rejects.toThrow(expect.any(SAJToObjectTransformStreamError));
-  await expect(wait2).rejects.toThrow(expect.any(SAJToObjectTransformStreamError));
+  await expect(wait).rejects.toThrow(expect.any(EventToObjectTransformStreamError));
+  await expect(wait2).rejects.toThrow(expect.any(EventToObjectTransformStreamError));
 });
 
 describe("pattern", (it) => {
   const entries: {
     name: string
-    options?: Partial<SAJToObjectTransformStreamOptions>
+    options?: Partial<EventToObjectTransformStreamOptions>
     input: SAJEventInterface[]
     output: unknown[]
   }[] = [
@@ -216,7 +216,7 @@ describe("pattern", (it) => {
   ];
   it.each(entries)("$name", async ({ input, output, options }) => {
     const result = await (() => {
-      const { readable, writable } = new SAJToObjectTransformStream(options);
+      const { readable, writable } = new EventToObjectTransformStream(options);
       void (async () => {
         const writer = writable.getWriter();
         for (const entry of input) {
@@ -233,11 +233,11 @@ describe("pattern", (it) => {
 describe("error pattern", (it) => {
   const entries: {
     name: string
-    options?: Partial<SAJToObjectTransformStreamOptions>
+    options?: Partial<EventToObjectTransformStreamOptions>
     input: SAJEventInterface[]
     output:
       Record<"read" | "write", {
-        error: (string | RegExp | (new (...args: (ConstructorParameters<typeof SAJToObjectTransformStreamError>)) => unknown) | Error | undefined)[]
+        error: (string | RegExp | (new (...args: (ConstructorParameters<typeof EventToObjectTransformStreamError>)) => unknown) | Error | undefined)[]
       } | {
         result: unknown[] | undefined
       }>
@@ -251,13 +251,13 @@ describe("error pattern", (it) => {
         read: {
           error: [
             "Incomplete JSON structure",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
             "Incomplete JSON structure",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
       },
@@ -272,13 +272,13 @@ describe("error pattern", (it) => {
         read: {
           error: [
             "Unexpected endMap in array",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected endMap in array",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
       },
@@ -294,13 +294,13 @@ describe("error pattern", (it) => {
         read: {
           error: [
             "Unexpected endMap after key",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected endMap after key",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
       },
@@ -314,13 +314,13 @@ describe("error pattern", (it) => {
         read: {
           error: [
             "Unexpected endArray at root",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected endArray at root",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
       },
@@ -335,13 +335,13 @@ describe("error pattern", (it) => {
         read: {
           error: [
             "Unexpected startArray in object",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected startArray in object",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
       },
@@ -356,13 +356,13 @@ describe("error pattern", (it) => {
         read: {
           error: [
             "Unexpected startDocument at root",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected startDocument at root",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
       },
@@ -376,13 +376,13 @@ describe("error pattern", (it) => {
         read: {
           error: [
             "Unexpected endDocument at root",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
             "Unexpected endDocument at root",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
       },
@@ -397,13 +397,13 @@ describe("error pattern", (it) => {
         read: {
           error: [
             "Incomplete JSON structure",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
             "Incomplete JSON structure",
-            SAJToObjectTransformStreamError,
+            EventToObjectTransformStreamError,
           ],
         },
       },
@@ -411,7 +411,7 @@ describe("error pattern", (it) => {
   ];
   it.each(entries)("$name", async ({ input, output: { read, write }, options }) => {
     const [readed, writed] = (() => {
-      const { readable, writable } = new SAJToObjectTransformStream(options);
+      const { readable, writable } = new EventToObjectTransformStream(options);
       const write = (async () => {
         const writer = writable.getWriter();
         for (const entry of input) {
@@ -439,7 +439,7 @@ describe("error pattern", (it) => {
   });
 });
 
-test("pipeThrough JSONTextToSAJTransformStream -> SAJToObjectTransformStream with default options", async ({ expect }) => {
+test("pipeThrough TextToEventTransformStream -> EventToObjectTransformStream with default options", async ({ expect }) => {
   const source = new ReadableStream<string>({
     start(controller) {
       controller.enqueue(`{"hello":`);
@@ -448,12 +448,12 @@ test("pipeThrough JSONTextToSAJTransformStream -> SAJToObjectTransformStream wit
     },
   });
   const objects = source
-    .pipeThrough(new JSONTextToSAJTransformStream())
-    .pipeThrough(new SAJToObjectTransformStream());
+    .pipeThrough(new TextToEventTransformStream())
+    .pipeThrough(new EventToObjectTransformStream());
   await expect(Array.fromAsync(objects)).resolves.toEqual([{ hello: "world", n: 42 }]);
 });
 
-test("pipeThrough JSONTextToSAJTransformStream -> SAJToObjectTransformStream with multiple: true", async ({ expect }) => {
+test("pipeThrough TextToEventTransformStream -> EventToObjectTransformStream with multiple: true", async ({ expect }) => {
   const source = new ReadableStream<string>({
     start(controller) {
       controller.enqueue(`{"a":1}\n{"b":2}`);
@@ -461,13 +461,13 @@ test("pipeThrough JSONTextToSAJTransformStream -> SAJToObjectTransformStream wit
     },
   });
   const objects = source
-    .pipeThrough(new JSONTextToSAJTransformStream({ multiple: true }))
-    .pipeThrough(new SAJToObjectTransformStream({ multiple: true }));
+    .pipeThrough(new TextToEventTransformStream({ multiple: true }))
+    .pipeThrough(new EventToObjectTransformStream({ multiple: true }));
   await expect(Array.fromAsync(objects)).resolves.toEqual([{ a: 1 }, { b: 2 }]);
 });
 
 test("reports explicit state names across transitions", async ({ expect }) => {
-  const stream = new SAJToObjectTransformStream();
+  const stream = new EventToObjectTransformStream();
   const writer = stream.writable.getWriter();
   const readed = Array.fromAsync(stream.readable);
 
@@ -486,7 +486,7 @@ test("reports explicit state names across transitions", async ({ expect }) => {
   await expect(readed).resolves.toEqual([{ arr: [] }]);
 });
 
-test("pipeThrough JSONTextToSAJTransformStream with multiple: json-seq and errorToEvent: true skips broken records", async ({ expect }) => {
+test("pipeThrough TextToEventTransformStream with multiple: json-seq and errorToEvent: true skips broken records", async ({ expect }) => {
   const source = new ReadableStream<string>({
     start(controller) {
       controller.enqueue("\x1E{\"a\":1}\n\x1E{\"b\":bad}\n\x1E{\"c\":3}\n");
@@ -494,7 +494,7 @@ test("pipeThrough JSONTextToSAJTransformStream with multiple: json-seq and error
     },
   });
   const objects = source
-    .pipeThrough(new JSONTextToSAJTransformStream({ multiple: "json-seq", errorToEvent: true }))
-    .pipeThrough(new SAJToObjectTransformStream({ multiple: true }));
+    .pipeThrough(new TextToEventTransformStream({ multiple: "json-seq", errorToEvent: true }))
+    .pipeThrough(new EventToObjectTransformStream({ multiple: true }));
   await expect(Array.fromAsync(objects)).resolves.toEqual([{ a: 1 }, { c: 3 }]);
 });

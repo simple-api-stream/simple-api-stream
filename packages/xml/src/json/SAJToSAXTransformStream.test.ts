@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JSONTextToSAJTransformStream, SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { TextToEventTransformStream, EventToTextTransformStream } from "@simple-api-stream/json";
 import { SAXToXMLTextTransformStream, XMLTextToSAXTransformStream } from "../index.js";
 import { SAJToSAXTransformStream, SAXToSAJTransformStream } from "./index.js";
 
@@ -36,12 +36,12 @@ describe("SAJToSAXTransformStream (@simple-api-stream/xml/json)", () => {
       fromIterable([xml])
         .pipeThrough(new XMLTextToSAXTransformStream())
         .pipeThrough(new SAXToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     )).join("");
 
     const roundTrippedXml = (await Array.fromAsync(
       fromIterable([jsonText])
-        .pipeThrough(new JSONTextToSAJTransformStream())
+        .pipeThrough(new TextToEventTransformStream())
         .pipeThrough(new SAJToSAXTransformStream())
         .pipeThrough(new SAXToXMLTextTransformStream({ summarize: "document" })),
     )).join("");
@@ -57,7 +57,7 @@ describe("SAJToSAXTransformStream (@simple-api-stream/xml/json)", () => {
 
     const xml = (await Array.fromAsync(
       fromIterable([ndjson])
-        .pipeThrough(new JSONTextToSAJTransformStream({ multiple: true }))
+        .pipeThrough(new TextToEventTransformStream({ multiple: true }))
         .pipeThrough(new SAJToSAXTransformStream({ multiple: true, makeDocument: false }))
         .pipeThrough(new SAXToXMLTextTransformStream({ summarize: "element" })),
     )).join("");
@@ -67,7 +67,7 @@ describe("SAJToSAXTransformStream (@simple-api-stream/xml/json)", () => {
     await expect(
       Array.fromAsync(
         fromIterable(["123"])
-          .pipeThrough(new JSONTextToSAJTransformStream())
+          .pipeThrough(new TextToEventTransformStream())
           .pipeThrough(new SAJToSAXTransformStream()),
       ),
     ).rejects.toThrow();

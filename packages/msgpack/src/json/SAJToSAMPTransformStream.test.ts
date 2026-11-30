@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  JSONTextToSAJTransformStream,
-  SAJToJSONTextTransformStream,
-  type eventInterfaces as jsonEventInterfaces,
+  TextToEventTransformStream,
+  EventToTextTransformStream,
+  type StreamEvent as JSONStreamEvent,
 } from "@simple-api-stream/json";
 import {
   MsgPackBinaryToSAMPTransformStream,
@@ -25,12 +25,12 @@ describe("SAJToSAMPTransformStream", () => {
 
     const out = await Array.fromAsync(
       src
-        .pipeThrough(new JSONTextToSAJTransformStream())
+        .pipeThrough(new TextToEventTransformStream())
         .pipeThrough(new SAJToSAMPTransformStream())
         .pipeThrough(new SAMPToMsgPackBinaryTransformStream())
         .pipeThrough(new MsgPackBinaryToSAMPTransformStream())
         .pipeThrough(new SAMPToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream()),
+        .pipeThrough(new EventToTextTransformStream()),
     );
 
     expect(JSON.parse(out.join(""))).toEqual({
@@ -44,7 +44,7 @@ describe("SAJToSAMPTransformStream", () => {
 
   it("handles JSONC comments, errors, and makeDocument: false", async () => {
     const evs = await Array.fromAsync(
-      new ReadableStream<jsonEventInterfaces.SAJEventInterface>({
+      new ReadableStream<JSONStreamEvent>({
         start(c) {
           c.enqueue({ name: "startDocument", kind: "json" });
           c.enqueue({ name: "comment", comment: "ignored" });

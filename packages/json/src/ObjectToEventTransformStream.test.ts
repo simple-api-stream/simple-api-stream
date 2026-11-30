@@ -1,13 +1,13 @@
 import { describe, expect, test } from "vitest";
 import type { SAJEventInterface } from "./event-interface/index.js";
-import { ObjectToSAJTransformStream } from "./index.js";
+import { ObjectToEventTransformStream } from "./index.js";
 import * as json from "./index.js";
-const ObjectToSAJTransformStreamError = json.streams.ObjectToSAJTransformStreamError;
+const ObjectToEventTransformStreamError = json.ObjectToEventTransformStreamError;
 
 describe.concurrent("pattern", (test) => {
   const entries: {
     name: string
-    options?: ConstructorParameters<typeof ObjectToSAJTransformStream>[0]
+    options?: ConstructorParameters<typeof ObjectToEventTransformStream>[0]
     input: unknown[]
     output: SAJEventInterface[]
   }[] = [
@@ -114,7 +114,7 @@ describe.concurrent("pattern", (test) => {
     {
       name: "not support to null",
       options: {
-        unSupported: ObjectToSAJTransformStream.unSupportedToNull,
+        unSupported: ObjectToEventTransformStream.unSupportedToNull,
       },
       input: [
         {
@@ -298,7 +298,7 @@ describe.concurrent("pattern", (test) => {
     },
   ];
   test.each(entries)("$name", async ({ options, input, output }) => {
-    const { readable, writable } = new ObjectToSAJTransformStream(options);
+    const { readable, writable } = new ObjectToEventTransformStream(options);
     const readed = Array.fromAsync(readable);
     const writed = (async () => {
       const writer = writable.getWriter();
@@ -312,7 +312,7 @@ describe.concurrent("pattern", (test) => {
 });
 
 test("error inner exception", async ({ expect }) => {
-  const { readable, writable } = new ObjectToSAJTransformStream({
+  const { readable, writable } = new ObjectToEventTransformStream({
     unSupported: "null",
   });
   const readed = Array.fromAsync(readable);
@@ -330,7 +330,7 @@ test("error inner exception", async ({ expect }) => {
   await expect(writed).rejects.toThrow("iterator user error");
 });
 test("notsupport to custom skip", async ({ expect }) => {
-  const { readable, writable } = new ObjectToSAJTransformStream({
+  const { readable, writable } = new ObjectToEventTransformStream({
     unSupported: ({ value: _, skip }) => {
       return skip;
     },
@@ -352,7 +352,7 @@ test("notsupport to custom skip", async ({ expect }) => {
   await expect(writed).resolves.toBeUndefined();
 });
 test("notsupport to custom error", async ({ expect }) => {
-  const { readable, writable } = new ObjectToSAJTransformStream({
+  const { readable, writable } = new ObjectToEventTransformStream({
     unSupported: () => {
       throw new Error("custom error");
     },
@@ -365,14 +365,14 @@ test("notsupport to custom error", async ({ expect }) => {
   })({
     value: 1n,
   });
-  await expect(readed).rejects.toThrow(ObjectToSAJTransformStreamError);
+  await expect(readed).rejects.toThrow(ObjectToEventTransformStreamError);
   await expect(readed).rejects.toThrow("custom error");
-  await expect(writed).rejects.toThrow(ObjectToSAJTransformStreamError);
+  await expect(writed).rejects.toThrow(ObjectToEventTransformStreamError);
   await expect(writed).rejects.toThrow("custom error");
 });
 
 test("notsupport to custom value", async ({ expect }) => {
-  const { readable, writable } = new ObjectToSAJTransformStream({
+  const { readable, writable } = new ObjectToEventTransformStream({
     unSupported: () => {
       return [0];
     },
@@ -399,7 +399,7 @@ test("notsupport to custom value", async ({ expect }) => {
 });
 
 test("notsupport to error", async ({ expect }) => {
-  const { readable, writable } = new ObjectToSAJTransformStream({
+  const { readable, writable } = new ObjectToEventTransformStream({
     unSupported: "error",
   });
   const readed = Array.fromAsync(readable);
@@ -410,30 +410,30 @@ test("notsupport to error", async ({ expect }) => {
   })({
     value: 1n,
   });
-  await expect(readed).rejects.toThrow(ObjectToSAJTransformStreamError);
+  await expect(readed).rejects.toThrow(ObjectToEventTransformStreamError);
   await expect(readed).rejects.toThrow("not support value 1");
-  await expect(writed).rejects.toThrow(ObjectToSAJTransformStreamError);
+  await expect(writed).rejects.toThrow(ObjectToEventTransformStreamError);
   await expect(writed).rejects.toThrow("not support value 1");
 });
 
-test("circular reference throws ObjectToSAJTransformStreamError", async ({ expect }) => {
+test("circular reference throws ObjectToEventTransformStreamError", async ({ expect }) => {
   const cyclic: Record<string, unknown> = {};
   cyclic.self = cyclic;
 
-  const { readable, writable } = new ObjectToSAJTransformStream();
+  const { readable, writable } = new ObjectToEventTransformStream();
   const readed = Array.fromAsync(readable);
   const writed = (async () => {
     const writer = writable.getWriter();
     await writer.write(cyclic);
     await writer.close();
   })();
-  await expect(readed).rejects.toThrow(ObjectToSAJTransformStreamError);
+  await expect(readed).rejects.toThrow(ObjectToEventTransformStreamError);
   await expect(readed).rejects.toThrow("Circular reference detected");
-  await expect(writed).rejects.toThrow(ObjectToSAJTransformStreamError);
+  await expect(writed).rejects.toThrow(ObjectToEventTransformStreamError);
 });
 
 test("unSupported handler returning another unsupported value throws instead of infinite recursion", async ({ expect }) => {
-  const { readable, writable } = new ObjectToSAJTransformStream({
+  const { readable, writable } = new ObjectToEventTransformStream({
     unSupported: ({ value }) => value,
   });
   const readed = Array.fromAsync(readable);
@@ -442,18 +442,18 @@ test("unSupported handler returning another unsupported value throws instead of 
     await writer.write({ value: 1n });
     await writer.close();
   })();
-  await expect(readed).rejects.toThrow(ObjectToSAJTransformStreamError);
+  await expect(readed).rejects.toThrow(ObjectToEventTransformStreamError);
   await expect(readed).rejects.toThrow("unSupported handler returned unsupported value: 1");
-  await expect(writed).rejects.toThrow(ObjectToSAJTransformStreamError);
+  await expect(writed).rejects.toThrow(ObjectToEventTransformStreamError);
 });
 
 describe.concurrent("status", (it) => {
   const entries: {
     name: string
-    options?: ConstructorParameters<typeof ObjectToSAJTransformStream>[0]
+    options?: ConstructorParameters<typeof ObjectToEventTransformStream>[0]
     status: {
-      makeDocument: InstanceType<typeof ObjectToSAJTransformStream>["status"]["makeDocument"]
-      unSupported: InstanceType<typeof ObjectToSAJTransformStream>["status"]["unSupported"][0]
+      makeDocument: InstanceType<typeof ObjectToEventTransformStream>["status"]["makeDocument"]
+      unSupported: InstanceType<typeof ObjectToEventTransformStream>["status"]["unSupported"][0]
     }
   }[] = [
     {
@@ -505,7 +505,7 @@ describe.concurrent("status", (it) => {
     },
   ];
   it.each(entries)("$name", ({ options, status }) => {
-    const stream = new ObjectToSAJTransformStream(options);
+    const stream = new ObjectToEventTransformStream(options);
     const status_ = stream.status;
     expect(status_.makeDocument).toEqual(status.makeDocument);
     expect(status_.unSupported[0]).toEqual(status.unSupported);

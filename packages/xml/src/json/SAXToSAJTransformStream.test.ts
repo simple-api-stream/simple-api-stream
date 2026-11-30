@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { EventToTextTransformStream } from "@simple-api-stream/json";
 import { SAXToObjectTransformStream, XMLTextToSAXTransformStream } from "../index.js";
 import { SAXToSAJTransformStream, SAXToSAJTransformStreamError } from "./index.js";
 
@@ -27,7 +27,7 @@ describe("SAXToSAJTransformStream (@simple-api-stream/xml/json)", () => {
       fromIterable([xml])
         .pipeThrough(new XMLTextToSAXTransformStream())
         .pipeThrough(new SAXToSAJTransformStream())
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     )).join("");
 
     const [expectedAst] = await Array.fromAsync(
@@ -58,7 +58,7 @@ describe("SAXToSAJTransformStream (@simple-api-stream/xml/json)", () => {
         { name: "endElement" as const, tagName: "root" },
       ])
         .pipeThrough(transformer)
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "normal" })),
+        .pipeThrough(new EventToTextTransformStream({ summarize: "normal" })),
     )).join("");
 
     expect(JSON.parse(jsonText)).toEqual({

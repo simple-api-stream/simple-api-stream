@@ -3,17 +3,17 @@ import {
   responseToTextStream,
   type ResponseToTextStreamOptions,
 } from "@simple-api-stream/core";
-import { JSONTextToSAJTransformStream } from "./JSONTextToSAJTransformStream.js";
-import { SAJToObjectTransformStream, type SAJToObjectTransformStreamOptions } from "./SAJToObjectTransformStream.js";
+import { TextToEventTransformStream } from "./TextToEventTransformStream.js";
+import { EventToObjectTransformStream, type EventToObjectTransformStreamOptions } from "./EventToObjectTransformStream.js";
 
 /**
- * Configuration options for `parseJSONResponse`.
+ * Configuration options for `parseResponse`.
  */
-export type ParseJSONResponseOptions = ResponseToTextStreamOptions & {
-  /** Options forwarded to `JSONTextToSAJTransformStream`. */
-  parser?: ConstructorParameters<typeof JSONTextToSAJTransformStream>[0]
-  /** Options forwarded to `SAJToObjectTransformStream`. */
-  object?: Partial<SAJToObjectTransformStreamOptions>
+export type ParseResponseOptions = ResponseToTextStreamOptions & {
+  /** Options forwarded to `TextToEventTransformStream`. */
+  parser?: ConstructorParameters<typeof TextToEventTransformStream>[0]
+  /** Options forwarded to `EventToObjectTransformStream`. */
+  object?: Partial<EventToObjectTransformStreamOptions>
 };
 
 function isJsonSeqMediaType(mediaType: string): boolean {
@@ -51,15 +51,15 @@ function isJSONMediaType(mediaType: string | null): boolean {
  * Automatically enables `multiple: "json-seq"` for `application/json-seq` / `*+json-seq` and `multiple: true` for
  * NDJSON/JSONL media types unless overridden via `options.parser.multiple`.
  */
-export function parseJSONResponse<T = unknown>(
+export function parseResponse<T = unknown>(
   response: Response,
-  options?: ParseJSONResponseOptions,
+  options?: ParseResponseOptions,
 ): ReadableStream<T> {
   const textStream = responseToTextStream(response, options, isJSONMediaType);
   const mediaType = parseMediaType(response.headers.get("content-type"));
 
   const baseParser = options?.parser;
-  let parserOptions: ConstructorParameters<typeof JSONTextToSAJTransformStream>[0];
+  let parserOptions: ConstructorParameters<typeof TextToEventTransformStream>[0];
   if (baseParser?.multiple !== undefined) {
     parserOptions = baseParser;
   }
@@ -73,11 +73,11 @@ export function parseJSONResponse<T = unknown>(
     parserOptions = baseParser;
   }
 
-  const objectOptions: Partial<SAJToObjectTransformStreamOptions> = {
+  const objectOptions: Partial<EventToObjectTransformStreamOptions> = {
     multiple: options?.object?.multiple ?? Boolean(parserOptions?.multiple),
   };
 
   return textStream
-    .pipeThrough(new JSONTextToSAJTransformStream(parserOptions))
-    .pipeThrough(new SAJToObjectTransformStream<T>(objectOptions));
+    .pipeThrough(new TextToEventTransformStream(parserOptions))
+    .pipeThrough(new EventToObjectTransformStream<T>(objectOptions));
 }

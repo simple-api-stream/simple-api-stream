@@ -1,8 +1,6 @@
-import { SAJToObjectTransformStream, type eventInterfaces } from "@simple-api-stream/json";
+import { EventToObjectTransformStream as JSONEventToObjectTransformStream, type StreamEvent as SAJEventInterface } from "@simple-api-stream/json";
 import type { SATEventInterface } from "../event-interface/index.js";
 import { ObjectToSATTransformStream, type ObjectToSATTransformStreamOptions } from "../ObjectToSATTransformStream.js";
-
-type SAJEventInterface = eventInterfaces.SAJEventInterface;
 
 /**
  * Configuration options for `SAJToSATTransformStream`.
@@ -18,7 +16,7 @@ export type SAJToSATTransformStreamOptions = ObjectToSATTransformStreamOptions &
 export class SAJToSATTransformStream extends TransformStream<SAJEventInterface, SATEventInterface> {
   constructor(options?: SAJToSATTransformStreamOptions) {
     const { multiple = false, ...satOptions } = options ?? {};
-    const sajToObj = new SAJToObjectTransformStream<unknown>({ multiple });
+    const sajToObj = new JSONEventToObjectTransformStream<unknown>({ multiple });
     const objToSat = new ObjectToSATTransformStream(satOptions);
     const piped = sajToObj.readable.pipeThrough(objToSat);
     const writer = sajToObj.writable.getWriter();
