@@ -55,9 +55,9 @@ export type SACBToObjectTransformStreamOptions = {
    * Controls semantic tag decoding:
    * - `true` (default): enables built-in RFC 8949 decoders for Tags 0 & 1 (`Date`) and Tags 2 & 3 (`bigint`)
    * - `false`: disables built-in decoders (tags are unwrapped unless `preserveUnknownTags` is `true`)
-   * - `Record<number, CBORTagDecoder>`: custom decoders merged on top of built-ins
+   * - `Record<number | string, CBORTagDecoder>` or `ReadonlyMap<number | bigint, CBORTagDecoder>`: custom decoders merged on top of built-ins (supports 64-bit `bigint` tags)
    */
-  tags?: boolean | Record<number, CBORTagDecoder>
+  tags?: boolean | Record<number | string, CBORTagDecoder> | ReadonlyMap<number | bigint, CBORTagDecoder>
   /**
    * When `true`, tags without a matching decoder are wrapped in `CBORTaggedValue` instead of passing through the inner value (default: `false`).
    */
@@ -110,11 +110,23 @@ export class SACBToObjectTransformStream<T = unknown> extends TransformStream<SA
     const preserveUnknownTags = options.preserveUnknownTags ?? false;
     const multiple = options.multiple ?? true;
 
-    const tagDecoders: Record<number, CBORTagDecoder> = options.tags === false
-      ? {}
-      : typeof options.tags === "object"
-        ? { ...BUILTIN_TAG_DECODERS, ...options.tags }
-        : BUILTIN_TAG_DECODERS;
+    const tagDecoders = new Map<number | bigint | string, CBORTagDecoder>();
+    if (options.tags !== false) {
+      for (const [k, fn] of Object.entries(BUILTIN_TAG_DECODERS)) {
+        tagDecoders.set(k, fn);
+      }
+      const tagsOpt = options.tags;
+      if (tagsOpt instanceof Map) {
+        for (const [k, fn] of (tagsOpt as ReadonlyMap<number | bigint, CBORTagDecoder>).entries()) {
+          tagDecoders.set(k, fn);
+        }
+      }
+      else if (typeof tagsOpt === "object") {
+        for (const [k, fn] of Object.entries(tagsOpt as Record<string, CBORTagDecoder>)) {
+          tagDecoders.set(k, fn);
+        }
+      }
+    }
 
     const stack: BuildFrame[] = [];
     let pendingTags: (number | bigint)[] = [];
@@ -124,7 +136,7 @@ export class SACBToObjectTransformStream<T = unknown> extends TransformStream<SA
       let current = value;
       for (let i = tags.length - 1; i >= 0; i--) {
         const tag = tags[i];
-        const decoder = typeof tag === "number" ? tagDecoders[tag] : undefined;
+        const decoder = tagDecoders.get(tag) ?? tagDecoders.get(String(tag));
         if (decoder) {
           current = decoder(current, tag);
         }

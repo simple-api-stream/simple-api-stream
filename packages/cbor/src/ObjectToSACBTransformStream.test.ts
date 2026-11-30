@@ -159,6 +159,14 @@ describe("ObjectToSACBTransformStream & SACBToObjectTransformStream", () => {
 
     const bigTagBytes = concatBytes([encodeHead(6, 0xffffffffffffffffn), new Uint8Array([0x01])]);
     expect(await decodeCBOR(bigTagBytes, { preserveUnknownTags: true })).toEqual([new CBORTaggedValue(0xffffffffffffffffn, 1)]);
+    expect(await decodeCBOR(bigTagBytes, {
+      tags: new Map<number | bigint, (v: unknown, t: number | bigint) => unknown>([
+        [0xffffffffffffffffn, (v, t) => `big:${t.toString()}:${String(v)}`],
+      ]),
+    })).toEqual(["big:18446744073709551615:1"]);
+    expect(await decodeCBOR(bigTagBytes, {
+      tags: { "18446744073709551615": v => `strbig:${String(v)}` },
+    })).toEqual(["strbig:1"]);
     expect(await decodeCBOR("db000000000000006401", { preserveUnknownTags: true })).toEqual([new CBORTaggedValue(100, 1)]);
 
     class CustomBox {

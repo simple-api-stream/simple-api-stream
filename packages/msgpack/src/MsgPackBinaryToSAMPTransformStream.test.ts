@@ -175,6 +175,15 @@ describe("MsgPackBinaryToSAMPParser & MsgPackBinaryToSAMPTransformStream", () =>
     await expect(bytesStream(hexToBytes("c1")).pipeTo(errWs)).rejects.toThrow(MsgPackBinaryToSAMPParserError);
     expect(caught).toBeInstanceOf(MsgPackBinaryToSAMPParserError);
 
+    // WritableStream abort callback
+    let abortedReason: unknown;
+    const abortWs = new MsgPackBinaryToSAMPEventWritableStream({
+      onError: (err) => { abortedReason = err; },
+    });
+    const abortErr = new Error("aborted");
+    await abortWs.abort(abortErr);
+    expect(abortedReason).toBe(abortErr);
+
     // Debug lifecycle hooks (onParseBefore / onParseAfter / onParseLoopBefore / onParseLoopAfter)
     const hooks: string[] = [];
     await Array.fromAsync(

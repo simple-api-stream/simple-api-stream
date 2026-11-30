@@ -78,6 +78,24 @@ describe("msgpackCodecUtils", () => {
     expect(decodeTimestamp(encodeTimestamp(t96))?.getTime()).toBe(t96.getTime());
     expect(decodeTimestamp(new Uint8Array([1, 2]))).toBeNull();
 
+    // Invalid nanoseconds (>= 1_000_000_000) in 64-bit & 96-bit timestamps
+    const badTs64 = new Uint8Array(8);
+    new DataView(badTs64.buffer).setBigUint64(0, 1_000_000_000n << 34n, false);
+    expect(decodeTimestamp(badTs64)).toBeNull();
+
+    const badTs96Ns = new Uint8Array(12);
+    new DataView(badTs96Ns.buffer).setUint32(0, 1_000_000_000, false);
+    expect(decodeTimestamp(badTs96Ns)).toBeNull();
+
+    // Out-of-Date-range seconds in 96-bit timestamp
+    const badTs96High = new Uint8Array(12);
+    new DataView(badTs96High.buffer).setBigInt64(4, 10_000_000_000_000n, false);
+    expect(decodeTimestamp(badTs96High)).toBeNull();
+
+    const badTs96Low = new Uint8Array(12);
+    new DataView(badTs96Low.buffer).setBigInt64(4, -10_000_000_000_000n, false);
+    expect(decodeTimestamp(badTs96Low)).toBeNull();
+
     expect(concatBytes([])).toEqual(new Uint8Array(0));
     expect(concatBytes([new Uint8Array([1])])).toEqual(new Uint8Array([1]));
   });

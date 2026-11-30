@@ -255,8 +255,13 @@ export function encodeTimestamp(date: Date): Uint8Array {
   return out;
 }
 
+const MAX_TIMESTAMP_NSEC = 999_999_999;
+const MAX_DATE_MS = 8_640_000_000_000_000n;
+
 /**
  * Decodes a MessagePack Timestamp extension payload (4, 8, or 12 bytes) into a JS `Date`.
+ * Returns `null` if the payload length is invalid, nanoseconds exceed `999_999_999`,
+ * or the resulting timestamp is outside the valid JavaScript `Date` range.
  */
 export function decodeTimestamp(data: Uint8Array): Date | null {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
@@ -267,13 +272,17 @@ export function decodeTimestamp(data: Uint8Array): Date | null {
   if (data.byteLength === 8) {
     const raw = view.getBigUint64(0, false);
     const ns = Number(raw >> 34n);
+    if (ns > MAX_TIMESTAMP_NSEC) return null;
     const sec = Number(raw & 0x3ffffffffn);
     return new Date(sec * 1000 + Math.floor(ns / 1_000_000));
   }
   if (data.byteLength === 12) {
     const ns = view.getUint32(0, false);
-    const sec = Number(view.getBigInt64(4, false));
-    return new Date(sec * 1000 + Math.floor(ns / 1_000_000));
+    if (ns > MAX_TIMESTAMP_NSEC) return null;
+    const sec = view.getBigInt64(4, false);
+    const ms = sec * 1000n + BigInt(Math.floor(ns / 1_000_000));
+    if (ms < -MAX_DATE_MS || ms > MAX_DATE_MS) return null;
+    return new Date(Number(ms));
   }
   return null;
 }

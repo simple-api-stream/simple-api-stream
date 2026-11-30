@@ -40,6 +40,9 @@ export class MsgPackBinaryToSAMPEventWritableStream extends WritableStream<Uint8
       close: () => {
         parser.flush();
       },
+      abort: (reason: unknown) => {
+        handler.onError?.(reason);
+      },
     });
     this.#parser = parser;
   }

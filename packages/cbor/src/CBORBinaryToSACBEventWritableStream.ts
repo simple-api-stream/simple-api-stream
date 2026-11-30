@@ -40,6 +40,9 @@ export class CBORBinaryToSACBEventWritableStream extends WritableStream<Uint8Arr
       close: () => {
         parser.flush();
       },
+      abort: (reason: unknown) => {
+        handler.onError?.(reason);
+      },
     });
     this.#parser = parser;
   }

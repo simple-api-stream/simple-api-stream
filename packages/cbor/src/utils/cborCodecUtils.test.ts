@@ -29,6 +29,15 @@ describe("cborCodecUtils", () => {
     expect(encodeFloat16(-1e-10)).toBe(0x8000);
     expect(decodeFloat16(encodeFloat16(1.5))).toBe(1.5);
     expect(decodeFloat16(encodeFloat16(2 ** -20))).toBeCloseTo(2 ** -20, 10);
+
+    // IEEE 754 round-to-nearest-even boundary cases
+    expect(encodeFloat16(1.0006)).toBe(0x3c01); // 1.0009765625
+    expect(encodeFloat16(1 + 2 ** -11)).toBe(0x3c00); // midpoint ties to even (0)
+    expect(encodeFloat16(1 + 3 * (2 ** -11))).toBe(0x3c02); // midpoint ties to even (2)
+    expect(encodeFloat16(65520)).toBe(0x7c00); // rounds up to Infinity
+    expect(encodeFloat16(2 ** -25)).toBe(0x0000); // subnormal tie to even (0)
+    expect(encodeFloat16(3 * (2 ** -25))).toBe(0x0002); // subnormal tie to even (2)
+    expect(encodeFloat16(2 ** -25 * 1.1)).toBe(0x0001); // subnormal rounds up to 2^-24
   });
 
   it("handles encodeHead for number and bigint sizes and bigint byte conversions", () => {

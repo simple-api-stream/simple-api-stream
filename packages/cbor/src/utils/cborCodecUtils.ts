@@ -19,7 +19,8 @@ const f32Buf = new ArrayBuffer(8);
 const f32View = new DataView(f32Buf);
 
 /**
- * Encodes a JS `number` into an IEEE 754 binary16 (half-precision) unsigned 16-bit integer.
+ * Encodes a JS `number` into an IEEE 754 binary16 (half-precision) unsigned 16-bit integer
+ * using round-to-nearest-even.
  */
 export function encodeFloat16(value: number): number {
   if (Number.isNaN(value)) return 0x7e00;
@@ -39,20 +40,27 @@ export function encodeFloat16(value: number): number {
     // Overflow to infinity
     return sign | 0x7c00;
   }
-  if (unbiased < -24) {
+  if (unbiased < -25) {
     // Underflow to signed zero
     return sign;
   }
   if (unbiased < -14) {
-    // Subnormal half-precision
-    const shift = -14 - unbiased;
-    const subMant = (0x800000 | mant) >> (shift + 13);
-    return sign | subMant;
+    // Subnormal half-precision with round-to-nearest-even (unbiased in -25..-15)
+    const shift = -1 - unbiased;
+    const fullMant = 0x800000 | mant;
+    const halfMant = fullMant >>> shift;
+    const remainder = fullMant & ((1 << shift) - 1);
+    const half = 1 << (shift - 1);
+    const roundUp = remainder > half || (remainder === half && (halfMant & 1) === 1);
+    return sign | (halfMant + (roundUp ? 1 : 0));
   }
 
+  // Normal half-precision with round-to-nearest-even (unbiased in -14..15)
   const halfExp = (unbiased + 15) << 10;
-  const halfMant = mant >> 13;
-  return sign | halfExp | halfMant;
+  const halfMant = mant >>> 13;
+  const remainder = mant & 0x1fff;
+  const roundUp = remainder > 0x1000 || (remainder === 0x1000 && (halfMant & 1) === 1);
+  return sign | ((halfExp | halfMant) + (roundUp ? 1 : 0));
 }
 
 /**

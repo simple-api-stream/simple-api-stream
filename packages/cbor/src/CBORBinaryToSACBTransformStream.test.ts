@@ -197,5 +197,14 @@ describe("CBORBinaryToSACBParser & CBORBinaryToSACBTransformStream", () => {
     });
     await expect(bytesStream(hexToBytes("ff")).pipeTo(ws)).rejects.toThrow(CBORBinaryToSACBParserError);
     expect(caught).toBeInstanceOf(CBORBinaryToSACBParserError);
+
+    // WritableStream abort callback
+    let abortedReason: unknown;
+    const abortWs = new CBORBinaryToSACBEventWritableStream({
+      onError: (err) => { abortedReason = err; },
+    });
+    const abortErr = new Error("aborted");
+    await abortWs.abort(abortErr);
+    expect(abortedReason).toBe(abortErr);
   });
 });
