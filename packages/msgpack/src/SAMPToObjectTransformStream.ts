@@ -1,5 +1,5 @@
 import type { SAMPEventInterface } from "./event-interface/index.js";
-import { decodeTimestamp } from "./msgpackCodecUtils.js";
+import { decodeTimestamp } from "./utils/index.js";
 
 /**
  * Error thrown by `SAMPToObjectTransformStream` when encountering an invalid SAMP event sequence.

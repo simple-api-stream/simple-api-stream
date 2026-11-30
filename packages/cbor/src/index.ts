@@ -31,6 +31,7 @@ export {
 export {
   CBORBinaryToSACBParser,
   CBORBinaryToSACBParserError,
+  type CBORBinaryToSACBParserAdditionalHandler,
   type CBORBinaryToSACBParserOptions,
   type CBORBinaryToSACBParserStatus,
 } from "./CBORBinaryToSACBParser.js";

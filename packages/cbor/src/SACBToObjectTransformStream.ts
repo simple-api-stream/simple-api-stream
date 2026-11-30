@@ -1,5 +1,5 @@
 import type { SACBEventInterface } from "./event-interface/index.js";
-import { bytesToBigint } from "./cborCodecUtils.js";
+import { bytesToBigint } from "./utils/index.js";
 
 /**
  * Error thrown by `SACBToObjectTransformStream` when encountering an invalid SACB event sequence.

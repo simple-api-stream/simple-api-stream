@@ -1,6 +1,7 @@
 import type { SAMPHandler } from "./interface/index.js";
 import {
   MsgPackBinaryToSAMPParser,
+  type MsgPackBinaryToSAMPParserAdditionalHandler,
   type MsgPackBinaryToSAMPParserOptions,
 } from "./MsgPackBinaryToSAMPParser.js";
 
@@ -16,7 +17,7 @@ export class MsgPackBinaryToSAMPEventWritableStream extends WritableStream<Uint8
   #parser: MsgPackBinaryToSAMPParser;
 
   constructor(
-    handler: Partial<SAMPHandler>,
+    handler: Partial<SAMPHandler & MsgPackBinaryToSAMPParserAdditionalHandler>,
     options: MsgPackBinaryToSAMPEventWritableStreamOptions = {},
   ) {
     let parser!: MsgPackBinaryToSAMPParser;

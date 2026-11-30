@@ -17,7 +17,7 @@ import {
 } from "./event/index.js";
 import type { SACBEventInterface } from "./event-interface/index.js";
 import { CBORSimpleValue, CBORTaggedValue } from "./SACBToObjectTransformStream.js";
-import { bigintToBytes } from "./cborCodecUtils.js";
+import { bigintToBytes } from "./utils/index.js";
 
 /**
  * Error thrown by `ObjectToSACBTransformStream` when encountering unsupported or circular values.

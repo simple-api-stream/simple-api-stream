@@ -15,7 +15,7 @@ import {
 } from "./event/index.js";
 import type { SAMPEventInterface } from "./event-interface/index.js";
 import { MsgPackExtValue } from "./SAMPToObjectTransformStream.js";
-import { encodeTimestamp } from "./msgpackCodecUtils.js";
+import { encodeTimestamp } from "./utils/index.js";
 
 /**
  * Error thrown by `ObjectToSAMPTransformStream` when encountering unsupported or circular values.

@@ -1,6 +1,7 @@
 import type { SACBHandler } from "./interface/index.js";
 import {
   CBORBinaryToSACBParser,
+  type CBORBinaryToSACBParserAdditionalHandler,
   type CBORBinaryToSACBParserOptions,
 } from "./CBORBinaryToSACBParser.js";
 
@@ -16,7 +17,7 @@ export class CBORBinaryToSACBEventWritableStream extends WritableStream<Uint8Arr
   #parser: CBORBinaryToSACBParser;
 
   constructor(
-    handler: Partial<SACBHandler>,
+    handler: Partial<SACBHandler & CBORBinaryToSACBParserAdditionalHandler>,
     options: CBORBinaryToSACBEventWritableStreamOptions = {},
   ) {
     let parser!: CBORBinaryToSACBParser;

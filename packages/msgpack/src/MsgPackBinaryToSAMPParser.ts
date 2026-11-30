@@ -32,11 +32,25 @@ export class MsgPackBinaryToSAMPParserError extends Error {
 }
 
 /**
+ * Optional debug lifecycle hooks for `MsgPackBinaryToSAMPParser`.
+ */
+export type MsgPackBinaryToSAMPParserAdditionalHandler = {
+  /** Called before parsing a chunk. */
+  onParseBefore: (status: MsgPackBinaryToSAMPParserStatus) => void
+  /** Called after parsing a chunk. */
+  onParseAfter: (status: MsgPackBinaryToSAMPParserStatus) => void
+  /** Called before each iteration of the inner parse loop. */
+  onParseLoopBefore: (status: MsgPackBinaryToSAMPParserStatus) => void
+  /** Called after each iteration of the inner parse loop. */
+  onParseLoopAfter: (status: MsgPackBinaryToSAMPParserStatus) => void
+};
+
+/**
  * Configuration options for `MsgPackBinaryToSAMPParser`.
  */
 export type MsgPackBinaryToSAMPParserOptions = {
-  /** Event handler callbacks. */
-  handler?: Partial<SAMPHandler>
+  /** Event handler and optional debug lifecycle callbacks. */
+  handler?: Partial<SAMPHandler & MsgPackBinaryToSAMPParserAdditionalHandler>
   /** When `true`, omits `startDocument` and `endDocument` events (default: `false`). */
   skipDocument?: boolean
   /** When `true`, parses concatenated MessagePack messages (e.g. socket / RPC streams; default: `false`). */
@@ -68,7 +82,7 @@ const MIN_SAFE_BIGINT = BigInt(Number.MIN_SAFE_INTEGER);
  * Streaming MessagePack parser that converts `Uint8Array` chunks into SAMP events.
  */
 export class MsgPackBinaryToSAMPParser implements SimpleApiParser<Uint8Array> {
-  #handler: Partial<SAMPHandler>;
+  #handler: Partial<SAMPHandler & MsgPackBinaryToSAMPParserAdditionalHandler>;
   #skipDocument: boolean;
   #multiple: boolean;
   #maxDepth: number;
@@ -116,7 +130,9 @@ export class MsgPackBinaryToSAMPParser implements SimpleApiParser<Uint8Array> {
     this.#state = "parsing";
 
     try {
+      this.#handler.onParseBefore?.(this.status);
       this.#parseLoop();
+      this.#handler.onParseAfter?.(this.status);
     }
     catch (err) {
       this.#handleError(err);
@@ -194,277 +210,288 @@ export class MsgPackBinaryToSAMPParser implements SimpleApiParser<Uint8Array> {
 
   #parseLoop(): void {
     while (this.#pos < this.#buf.byteLength) {
-      if (!this.#inDocument && !this.#multiple && this.#documentCount > 0) {
-        throw this.#error("Unexpected trailing bytes after MessagePack document");
+      this.#handler.onParseLoopBefore?.(this.status);
+      try {
+        if (!this.#parseOne()) return;
       }
-
-      if (!this.#inDocument) {
-        this.#inDocument = true;
-        if (!this.#skipDocument) {
-          this.#handler.onStartDocument?.(new StartDocumentEvent());
-        }
-      }
-
-      const startPos = this.#pos;
-      const b = this.#buf[startPos];
-      const avail = this.#buf.byteLength - startPos;
-
-      // Positive fixint (0x00..0x7f)
-      if (b <= 0x7f) {
-        this.#pos = startPos + 1;
-        this.#handler.onValue?.(new ValueIntegerEvent(b));
-        this.#onItemCompleted();
-        continue;
-      }
-
-      // Fixmap (0x80..0x8f)
-      if (b <= 0x8f) {
-        this.#pos = startPos + 1;
-        this.#startMap(b & 0x0f);
-        continue;
-      }
-
-      // Fixarray (0x90..0x9f)
-      if (b <= 0x9f) {
-        this.#pos = startPos + 1;
-        this.#startArray(b & 0x0f);
-        continue;
-      }
-
-      // Fixstr (0xa0..0xbf)
-      if (b <= 0xbf) {
-        const len = b & 0x1f;
-        if (avail < 1 + len) return;
-        this.#pos = startPos + 1;
-        this.#emitString(len);
-        continue;
-      }
-
-      // Negative fixint (0xe0..0xff)
-      if (b >= 0xe0) {
-        this.#pos = startPos + 1;
-        this.#handler.onValue?.(new ValueIntegerEvent(b - 256));
-        this.#onItemCompleted();
-        continue;
-      }
-
-      // 0xc0..0xdf
-      switch (b) {
-        case 0xc0:
-          this.#pos = startPos + 1;
-          this.#handler.onValue?.(new ValueNullEvent());
-          this.#onItemCompleted();
-          break;
-        case 0xc1:
-          throw this.#error("Invalid MessagePack format byte: 0xc1 (never used)");
-        case 0xc2:
-          this.#pos = startPos + 1;
-          this.#handler.onValue?.(new ValueBooleanEvent(false));
-          this.#onItemCompleted();
-          break;
-        case 0xc3:
-          this.#pos = startPos + 1;
-          this.#handler.onValue?.(new ValueBooleanEvent(true));
-          this.#onItemCompleted();
-          break;
-        case 0xc4: { // bin 8
-          if (avail < 2) return;
-          const len = this.#buf[startPos + 1];
-          if (avail < 2 + len) return;
-          this.#pos = startPos + 2;
-          this.#emitBytes(len);
-          break;
-        }
-        case 0xc5: { // bin 16
-          if (avail < 3) return;
-          const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
-          if (avail < 3 + len) return;
-          this.#pos = startPos + 3;
-          this.#emitBytes(len);
-          break;
-        }
-        case 0xc6: { // bin 32
-          if (avail < 5) return;
-          const len = this.#view(startPos + 1, 4).getUint32(0, false);
-          if (avail < 5 + len) return;
-          this.#pos = startPos + 5;
-          this.#emitBytes(len);
-          break;
-        }
-        case 0xc7: { // ext 8
-          if (avail < 3) return;
-          const len = this.#buf[startPos + 1];
-          if (avail < 3 + len) return;
-          const extType = this.#view(startPos + 2, 1).getInt8(0);
-          this.#pos = startPos + 3;
-          this.#emitExt(extType, len);
-          break;
-        }
-        case 0xc8: { // ext 16
-          if (avail < 4) return;
-          const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
-          if (avail < 4 + len) return;
-          const extType = this.#view(startPos + 3, 1).getInt8(0);
-          this.#pos = startPos + 4;
-          this.#emitExt(extType, len);
-          break;
-        }
-        case 0xc9: { // ext 32
-          if (avail < 6) return;
-          const len = this.#view(startPos + 1, 4).getUint32(0, false);
-          if (avail < 6 + len) return;
-          const extType = this.#view(startPos + 5, 1).getInt8(0);
-          this.#pos = startPos + 6;
-          this.#emitExt(extType, len);
-          break;
-        }
-        case 0xca: { // float 32
-          if (avail < 5) return;
-          const val = this.#view(startPos + 1, 4).getFloat32(0, false);
-          this.#pos = startPos + 5;
-          this.#handler.onValue?.(new ValueFloatEvent(val, 32));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xcb: { // float 64
-          if (avail < 9) return;
-          const val = this.#view(startPos + 1, 8).getFloat64(0, false);
-          this.#pos = startPos + 9;
-          this.#handler.onValue?.(new ValueFloatEvent(val, 64));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xcc: { // uint 8
-          if (avail < 2) return;
-          const val = this.#buf[startPos + 1];
-          this.#pos = startPos + 2;
-          this.#handler.onValue?.(new ValueIntegerEvent(val));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xcd: { // uint 16
-          if (avail < 3) return;
-          const val = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
-          this.#pos = startPos + 3;
-          this.#handler.onValue?.(new ValueIntegerEvent(val));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xce: { // uint 32
-          if (avail < 5) return;
-          const val = this.#view(startPos + 1, 4).getUint32(0, false);
-          this.#pos = startPos + 5;
-          this.#handler.onValue?.(new ValueIntegerEvent(val));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xcf: { // uint 64
-          if (avail < 9) return;
-          const raw = this.#view(startPos + 1, 8).getBigUint64(0, false);
-          this.#pos = startPos + 9;
-          this.#handler.onValue?.(new ValueIntegerEvent(raw <= MAX_SAFE_BIGINT ? Number(raw) : raw));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xd0: { // int 8
-          if (avail < 2) return;
-          const val = this.#view(startPos + 1, 1).getInt8(0);
-          this.#pos = startPos + 2;
-          this.#handler.onValue?.(new ValueIntegerEvent(val));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xd1: { // int 16
-          if (avail < 3) return;
-          const val = this.#view(startPos + 1, 2).getInt16(0, false);
-          this.#pos = startPos + 3;
-          this.#handler.onValue?.(new ValueIntegerEvent(val));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xd2: { // int 32
-          if (avail < 5) return;
-          const val = this.#view(startPos + 1, 4).getInt32(0, false);
-          this.#pos = startPos + 5;
-          this.#handler.onValue?.(new ValueIntegerEvent(val));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xd3: { // int 64
-          if (avail < 9) return;
-          const raw = this.#view(startPos + 1, 8).getBigInt64(0, false);
-          this.#pos = startPos + 9;
-          const val = raw >= MIN_SAFE_BIGINT && raw <= MAX_SAFE_BIGINT ? Number(raw) : raw;
-          this.#handler.onValue?.(new ValueIntegerEvent(val));
-          this.#onItemCompleted();
-          break;
-        }
-        case 0xd4: // fixext 1
-        case 0xd5: // fixext 2
-        case 0xd6: // fixext 4
-        case 0xd7: // fixext 8
-        case 0xd8: { // fixext 16
-          const len = 1 << (b - 0xd4);
-          if (avail < 2 + len) return;
-          const extType = this.#view(startPos + 1, 1).getInt8(0);
-          this.#pos = startPos + 2;
-          this.#emitExt(extType, len);
-          break;
-        }
-        case 0xd9: { // str 8
-          if (avail < 2) return;
-          const len = this.#buf[startPos + 1];
-          if (avail < 2 + len) return;
-          this.#pos = startPos + 2;
-          this.#emitString(len);
-          break;
-        }
-        case 0xda: { // str 16
-          if (avail < 3) return;
-          const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
-          if (avail < 3 + len) return;
-          this.#pos = startPos + 3;
-          this.#emitString(len);
-          break;
-        }
-        case 0xdb: { // str 32
-          if (avail < 5) return;
-          const len = this.#view(startPos + 1, 4).getUint32(0, false);
-          if (avail < 5 + len) return;
-          this.#pos = startPos + 5;
-          this.#emitString(len);
-          break;
-        }
-        case 0xdc: { // array 16
-          if (avail < 3) return;
-          const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
-          this.#pos = startPos + 3;
-          this.#startArray(len);
-          break;
-        }
-        case 0xdd: { // array 32
-          if (avail < 5) return;
-          const len = this.#view(startPos + 1, 4).getUint32(0, false);
-          this.#pos = startPos + 5;
-          this.#startArray(len);
-          break;
-        }
-        case 0xde: { // map 16
-          if (avail < 3) return;
-          const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
-          this.#pos = startPos + 3;
-          this.#startMap(len);
-          break;
-        }
-        case 0xdf: { // map 32
-          if (avail < 5) return;
-          const len = this.#view(startPos + 1, 4).getUint32(0, false);
-          this.#pos = startPos + 5;
-          this.#startMap(len);
-          break;
-        }
+      finally {
+        this.#handler.onParseLoopAfter?.(this.status);
       }
     }
+  }
+
+  #parseOne(): boolean {
+    if (!this.#inDocument && !this.#multiple && this.#documentCount > 0) {
+      throw this.#error("Unexpected trailing bytes after MessagePack document");
+    }
+
+    if (!this.#inDocument) {
+      this.#inDocument = true;
+      if (!this.#skipDocument) {
+        this.#handler.onStartDocument?.(new StartDocumentEvent());
+      }
+    }
+
+    const startPos = this.#pos;
+    const b = this.#buf[startPos];
+    const avail = this.#buf.byteLength - startPos;
+
+    // Positive fixint (0x00..0x7f)
+    if (b <= 0x7f) {
+      this.#pos = startPos + 1;
+      this.#handler.onValue?.(new ValueIntegerEvent(b));
+      this.#onItemCompleted();
+      return true;
+    }
+
+    // Fixmap (0x80..0x8f)
+    if (b <= 0x8f) {
+      this.#pos = startPos + 1;
+      this.#startMap(b & 0x0f);
+      return true;
+    }
+
+    // Fixarray (0x90..0x9f)
+    if (b <= 0x9f) {
+      this.#pos = startPos + 1;
+      this.#startArray(b & 0x0f);
+      return true;
+    }
+
+    // Fixstr (0xa0..0xbf)
+    if (b <= 0xbf) {
+      const len = b & 0x1f;
+      if (avail < 1 + len) return false;
+      this.#pos = startPos + 1;
+      this.#emitString(len);
+      return true;
+    }
+
+    // Negative fixint (0xe0..0xff)
+    if (b >= 0xe0) {
+      this.#pos = startPos + 1;
+      this.#handler.onValue?.(new ValueIntegerEvent(b - 256));
+      this.#onItemCompleted();
+      return true;
+    }
+
+    // 0xc0..0xdf
+    switch (b) {
+      case 0xc0:
+        this.#pos = startPos + 1;
+        this.#handler.onValue?.(new ValueNullEvent());
+        this.#onItemCompleted();
+        break;
+      case 0xc1:
+        throw this.#error("Invalid MessagePack format byte: 0xc1 (never used)");
+      case 0xc2:
+        this.#pos = startPos + 1;
+        this.#handler.onValue?.(new ValueBooleanEvent(false));
+        this.#onItemCompleted();
+        break;
+      case 0xc3:
+        this.#pos = startPos + 1;
+        this.#handler.onValue?.(new ValueBooleanEvent(true));
+        this.#onItemCompleted();
+        break;
+      case 0xc4: { // bin 8
+        if (avail < 2) return false;
+        const len = this.#buf[startPos + 1];
+        if (avail < 2 + len) return false;
+        this.#pos = startPos + 2;
+        this.#emitBytes(len);
+        break;
+      }
+      case 0xc5: { // bin 16
+        if (avail < 3) return false;
+        const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
+        if (avail < 3 + len) return false;
+        this.#pos = startPos + 3;
+        this.#emitBytes(len);
+        break;
+      }
+      case 0xc6: { // bin 32
+        if (avail < 5) return false;
+        const len = this.#view(startPos + 1, 4).getUint32(0, false);
+        if (avail < 5 + len) return false;
+        this.#pos = startPos + 5;
+        this.#emitBytes(len);
+        break;
+      }
+      case 0xc7: { // ext 8
+        if (avail < 3) return false;
+        const len = this.#buf[startPos + 1];
+        if (avail < 3 + len) return false;
+        const extType = this.#view(startPos + 2, 1).getInt8(0);
+        this.#pos = startPos + 3;
+        this.#emitExt(extType, len);
+        break;
+      }
+      case 0xc8: { // ext 16
+        if (avail < 4) return false;
+        const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
+        if (avail < 4 + len) return false;
+        const extType = this.#view(startPos + 3, 1).getInt8(0);
+        this.#pos = startPos + 4;
+        this.#emitExt(extType, len);
+        break;
+      }
+      case 0xc9: { // ext 32
+        if (avail < 6) return false;
+        const len = this.#view(startPos + 1, 4).getUint32(0, false);
+        if (avail < 6 + len) return false;
+        const extType = this.#view(startPos + 5, 1).getInt8(0);
+        this.#pos = startPos + 6;
+        this.#emitExt(extType, len);
+        break;
+      }
+      case 0xca: { // float 32
+        if (avail < 5) return false;
+        const val = this.#view(startPos + 1, 4).getFloat32(0, false);
+        this.#pos = startPos + 5;
+        this.#handler.onValue?.(new ValueFloatEvent(val, 32));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xcb: { // float 64
+        if (avail < 9) return false;
+        const val = this.#view(startPos + 1, 8).getFloat64(0, false);
+        this.#pos = startPos + 9;
+        this.#handler.onValue?.(new ValueFloatEvent(val, 64));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xcc: { // uint 8
+        if (avail < 2) return false;
+        const val = this.#buf[startPos + 1];
+        this.#pos = startPos + 2;
+        this.#handler.onValue?.(new ValueIntegerEvent(val));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xcd: { // uint 16
+        if (avail < 3) return false;
+        const val = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
+        this.#pos = startPos + 3;
+        this.#handler.onValue?.(new ValueIntegerEvent(val));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xce: { // uint 32
+        if (avail < 5) return false;
+        const val = this.#view(startPos + 1, 4).getUint32(0, false);
+        this.#pos = startPos + 5;
+        this.#handler.onValue?.(new ValueIntegerEvent(val));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xcf: { // uint 64
+        if (avail < 9) return false;
+        const raw = this.#view(startPos + 1, 8).getBigUint64(0, false);
+        this.#pos = startPos + 9;
+        this.#handler.onValue?.(new ValueIntegerEvent(raw <= MAX_SAFE_BIGINT ? Number(raw) : raw));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xd0: { // int 8
+        if (avail < 2) return false;
+        const val = this.#view(startPos + 1, 1).getInt8(0);
+        this.#pos = startPos + 2;
+        this.#handler.onValue?.(new ValueIntegerEvent(val));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xd1: { // int 16
+        if (avail < 3) return false;
+        const val = this.#view(startPos + 1, 2).getInt16(0, false);
+        this.#pos = startPos + 3;
+        this.#handler.onValue?.(new ValueIntegerEvent(val));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xd2: { // int 32
+        if (avail < 5) return false;
+        const val = this.#view(startPos + 1, 4).getInt32(0, false);
+        this.#pos = startPos + 5;
+        this.#handler.onValue?.(new ValueIntegerEvent(val));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xd3: { // int 64
+        if (avail < 9) return false;
+        const raw = this.#view(startPos + 1, 8).getBigInt64(0, false);
+        this.#pos = startPos + 9;
+        const val = raw >= MIN_SAFE_BIGINT && raw <= MAX_SAFE_BIGINT ? Number(raw) : raw;
+        this.#handler.onValue?.(new ValueIntegerEvent(val));
+        this.#onItemCompleted();
+        break;
+      }
+      case 0xd4: // fixext 1
+      case 0xd5: // fixext 2
+      case 0xd6: // fixext 4
+      case 0xd7: // fixext 8
+      case 0xd8: { // fixext 16
+        const len = 1 << (b - 0xd4);
+        if (avail < 2 + len) return false;
+        const extType = this.#view(startPos + 1, 1).getInt8(0);
+        this.#pos = startPos + 2;
+        this.#emitExt(extType, len);
+        break;
+      }
+      case 0xd9: { // str 8
+        if (avail < 2) return false;
+        const len = this.#buf[startPos + 1];
+        if (avail < 2 + len) return false;
+        this.#pos = startPos + 2;
+        this.#emitString(len);
+        break;
+      }
+      case 0xda: { // str 16
+        if (avail < 3) return false;
+        const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
+        if (avail < 3 + len) return false;
+        this.#pos = startPos + 3;
+        this.#emitString(len);
+        break;
+      }
+      case 0xdb: { // str 32
+        if (avail < 5) return false;
+        const len = this.#view(startPos + 1, 4).getUint32(0, false);
+        if (avail < 5 + len) return false;
+        this.#pos = startPos + 5;
+        this.#emitString(len);
+        break;
+      }
+      case 0xdc: { // array 16
+        if (avail < 3) return false;
+        const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
+        this.#pos = startPos + 3;
+        this.#startArray(len);
+        break;
+      }
+      case 0xdd: { // array 32
+        if (avail < 5) return false;
+        const len = this.#view(startPos + 1, 4).getUint32(0, false);
+        this.#pos = startPos + 5;
+        this.#startArray(len);
+        break;
+      }
+      case 0xde: { // map 16
+        if (avail < 3) return false;
+        const len = (this.#buf[startPos + 1] << 8) | this.#buf[startPos + 2];
+        this.#pos = startPos + 3;
+        this.#startMap(len);
+        break;
+      }
+      case 0xdf: { // map 32
+        if (avail < 5) return false;
+        const len = this.#view(startPos + 1, 4).getUint32(0, false);
+        this.#pos = startPos + 5;
+        this.#startMap(len);
+        break;
+      }
+    }
+    return true;
   }
 
   #view(offset: number, length: number): DataView {

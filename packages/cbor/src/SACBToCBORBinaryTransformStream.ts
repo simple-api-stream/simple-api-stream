@@ -1,5 +1,5 @@
 import type { SACBEventInterface } from "./event-interface/index.js";
-import { concatBytes, encodeFloat, encodeHead } from "./cborCodecUtils.js";
+import { concatBytes, encodeFloat, encodeHead } from "./utils/index.js";
 
 /**
  * Error thrown by `SACBToCBORBinaryTransformStream` when an invalid SACB event sequence is encountered.

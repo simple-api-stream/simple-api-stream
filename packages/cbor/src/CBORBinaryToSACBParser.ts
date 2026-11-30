@@ -18,7 +18,7 @@ import {
   ValueUndefinedEvent,
 } from "./event/index.js";
 import type { SACBHandler } from "./interface/index.js";
-import { concatBytes, decodeFloat16 } from "./cborCodecUtils.js";
+import { concatBytes, decodeFloat16 } from "./utils/index.js";
 
 /**
  * Error thrown by `CBORBinaryToSACBParser` when encountering malformed CBOR input.
@@ -35,11 +35,25 @@ export class CBORBinaryToSACBParserError extends Error {
 }
 
 /**
+ * Optional debug lifecycle hooks for `CBORBinaryToSACBParser`.
+ */
+export type CBORBinaryToSACBParserAdditionalHandler = {
+  /** Called before parsing a chunk. */
+  onParseBefore: (status: CBORBinaryToSACBParserStatus) => void
+  /** Called after parsing a chunk. */
+  onParseAfter: (status: CBORBinaryToSACBParserStatus) => void
+  /** Called before each iteration of the inner parse loop. */
+  onParseLoopBefore: (status: CBORBinaryToSACBParserStatus) => void
+  /** Called after each iteration of the inner parse loop. */
+  onParseLoopAfter: (status: CBORBinaryToSACBParserStatus) => void
+};
+
+/**
  * Configuration options for `CBORBinaryToSACBParser`.
  */
 export type CBORBinaryToSACBParserOptions = {
-  /** Event handler callbacks. */
-  handler?: Partial<SACBHandler>
+  /** Event handler and optional debug lifecycle callbacks. */
+  handler?: Partial<SACBHandler & CBORBinaryToSACBParserAdditionalHandler>
   /** When `true`, omits `startDocument` and `endDocument` events (default: `false`). */
   skipDocument?: boolean
   /** When `true`, parses concatenated CBOR documents / RFC 8742 CBOR Sequences (default: `false`). */
@@ -73,7 +87,7 @@ const MAX_SAFE_NEG_ARG = BigInt(Number.MAX_SAFE_INTEGER - 1);
  * Streaming RFC 8949 CBOR parser that converts `Uint8Array` chunks into SACB events.
  */
 export class CBORBinaryToSACBParser implements SimpleApiParser<Uint8Array> {
-  #handler: Partial<SACBHandler>;
+  #handler: Partial<SACBHandler & CBORBinaryToSACBParserAdditionalHandler>;
   #skipDocument: boolean;
   #multiple: boolean;
   #maxDepth: number;
@@ -122,7 +136,9 @@ export class CBORBinaryToSACBParser implements SimpleApiParser<Uint8Array> {
     this.#state = "parsing";
 
     try {
+      this.#handler.onParseBefore?.(this.status);
       this.#parseLoop();
+      this.#handler.onParseAfter?.(this.status);
     }
     catch (err) {
       this.#handleError(err);
@@ -200,213 +216,223 @@ export class CBORBinaryToSACBParser implements SimpleApiParser<Uint8Array> {
 
   #parseLoop(): void {
     while (this.#pos < this.#buf.byteLength) {
-      if (!this.#inDocument && !this.#multiple && this.#documentCount > 0) {
-        throw this.#error("Unexpected trailing bytes after CBOR document");
+      this.#handler.onParseLoopBefore?.(this.status);
+      try {
+        if (!this.#parseOne()) return;
       }
-
-      const startPos = this.#pos;
-      const initialByte = this.#buf[this.#pos];
-      const majorType = initialByte >> 5;
-      const ai = initialByte & 0x1f;
-
-      // Handle break stop code (0xFF)
-      if (initialByte === 0xff) {
-        if (this.#pendingTags > 0) {
-          throw this.#error("Unexpected break stop code after CBOR tag");
-        }
-        const top = this.#stack[this.#stack.length - 1];
-        if (!top) {
-          throw this.#error("Unexpected break stop code at top level");
-        }
-        this.#pos += 1;
-        if (top.kind === "array" && top.remaining === null) {
-          this.#stack.pop();
-          this.#handler.onEndArray?.(new EndArrayEvent());
-          this.#onItemCompleted();
-        }
-        else if (top.kind === "map" && top.remaining === null && !top.expectValue) {
-          this.#stack.pop();
-          this.#handler.onEndMap?.(new EndMapEvent());
-          this.#onItemCompleted();
-        }
-        else if (top.kind === "indefBytes") {
-          this.#stack.pop();
-          this.#handler.onValue?.(new ValueBytesEvent(concatBytes(top.chunks)));
-          this.#onItemCompleted();
-        }
-        else if (top.kind === "indefString") {
-          this.#stack.pop();
-          const merged = concatBytes(top.chunks);
-          let str: string;
-          try {
-            str = this.#utf8Decoder.decode(merged);
-          }
-          catch {
-            throw this.#error("Invalid UTF-8 in indefinite-length text string");
-          }
-          this.#handler.onValue?.(new ValueStringEvent(str));
-          this.#onItemCompleted();
-        }
-        else {
-          throw this.#error("Unexpected break stop code in definite-length container or incomplete map entry");
-        }
-        continue;
-      }
-
-      // Check if we are inside an indefinite byte/text string (only definite chunks of same major type allowed)
-      const currentTop = this.#stack[this.#stack.length - 1];
-      if (currentTop && (currentTop.kind === "indefBytes" || currentTop.kind === "indefString")) {
-        const expectedMajor = currentTop.kind === "indefBytes" ? 2 : 3;
-        if (majorType !== expectedMajor || ai === 31) {
-          throw this.#error("Invalid chunk inside indefinite-length string");
-        }
-      }
-
-      // Start document if needed
-      if (!this.#inDocument) {
-        this.#inDocument = true;
-        if (!this.#skipDocument) {
-          this.#handler.onStartDocument?.(new StartDocumentEvent());
-        }
-      }
-
-      // Major Type 7 (float / simple)
-      if (majorType === 7) {
-        if (!this.#parseMajor7(ai, startPos)) {
-          this.#pos = startPos;
-          return;
-        }
-        continue;
-      }
-
-      // Indefinite length for Major Types 2, 3, 4, 5
-      if (ai === 31) {
-        if (majorType === 0 || majorType === 1 || majorType === 6) {
-          throw this.#error(`Indefinite length not allowed for major type ${majorType}`);
-        }
-        this.#pos += 1;
-        this.#checkDepth();
-        if (majorType === 2) {
-          this.#pendingTags = 0;
-          this.#stack.push({ kind: "indefBytes", chunks: [] });
-        }
-        else if (majorType === 3) {
-          this.#pendingTags = 0;
-          this.#stack.push({ kind: "indefString", chunks: [] });
-        }
-        else if (majorType === 4) {
-          this.#pendingTags = 0;
-          this.#stack.push({ kind: "array", remaining: null });
-          this.#handler.onStartArray?.(new StartArrayEvent(undefined, true));
-        }
-        else {
-          this.#pendingTags = 0;
-          this.#stack.push({ kind: "map", remaining: null, expectValue: false });
-          this.#handler.onStartMap?.(new StartMapEvent(undefined, true));
-        }
-        continue;
-      }
-
-      // Read unsigned integer argument for Major Types 0..6
-      const arg = this.#readArgument(ai);
-      if (arg === null) {
-        this.#pos = startPos;
-        return;
-      }
-
-      if (majorType === 0) {
-        this.#pendingTags = 0;
-        const val = typeof arg === "bigint" && arg <= MAX_SAFE_BIGINT ? Number(arg) : arg;
-        this.#handler.onValue?.(new ValueIntegerEvent(val));
-        this.#onItemCompleted();
-      }
-      else if (majorType === 1) {
-        this.#pendingTags = 0;
-        const val = typeof arg === "number"
-          ? -1 - arg
-          : arg <= MAX_SAFE_NEG_ARG
-            ? -1 - Number(arg)
-            : -1n - arg;
-        this.#handler.onValue?.(new ValueIntegerEvent(val));
-        this.#onItemCompleted();
-      }
-      else if (majorType === 2) {
-        const len = this.#toSafeLength(arg);
-        if (this.#buf.byteLength - this.#pos < len) {
-          this.#pos = startPos;
-          return;
-        }
-        const bytes = this.#buf.slice(this.#pos, this.#pos + len);
-        this.#pos += len;
-
-        if (currentTop?.kind === "indefBytes") {
-          currentTop.chunks.push(bytes);
-        }
-        else {
-          this.#pendingTags = 0;
-          this.#handler.onValue?.(new ValueBytesEvent(bytes));
-          this.#onItemCompleted();
-        }
-      }
-      else if (majorType === 3) {
-        const len = this.#toSafeLength(arg);
-        if (this.#buf.byteLength - this.#pos < len) {
-          this.#pos = startPos;
-          return;
-        }
-        const bytes = this.#buf.subarray(this.#pos, this.#pos + len);
-        this.#pos += len;
-
-        if (currentTop?.kind === "indefString") {
-          // Copy chunk because buffer will be compacted
-          currentTop.chunks.push(bytes.slice());
-        }
-        else {
-          let str: string;
-          try {
-            str = this.#utf8Decoder.decode(bytes);
-          }
-          catch {
-            throw this.#error("Invalid UTF-8 in text string");
-          }
-          this.#pendingTags = 0;
-          this.#handler.onValue?.(new ValueStringEvent(str));
-          this.#onItemCompleted();
-        }
-      }
-      else if (majorType === 4) {
-        const len = this.#toSafeLength(arg);
-        this.#pendingTags = 0;
-        this.#checkDepth();
-        this.#handler.onStartArray?.(new StartArrayEvent(len, false));
-        if (len === 0) {
-          this.#handler.onEndArray?.(new EndArrayEvent());
-          this.#onItemCompleted();
-        }
-        else {
-          this.#stack.push({ kind: "array", remaining: len });
-        }
-      }
-      else if (majorType === 5) {
-        const len = this.#toSafeLength(arg);
-        this.#pendingTags = 0;
-        this.#checkDepth();
-        this.#handler.onStartMap?.(new StartMapEvent(len, false));
-        if (len === 0) {
-          this.#handler.onEndMap?.(new EndMapEvent());
-          this.#onItemCompleted();
-        }
-        else {
-          this.#stack.push({ kind: "map", remaining: len, expectValue: false });
-        }
-      }
-      else {
-        // majorType === 6 (Tag)
-        const tag = typeof arg === "bigint" && arg <= MAX_SAFE_BIGINT ? Number(arg) : arg;
-        this.#pendingTags += 1;
-        this.#handler.onTag?.(new TagEvent(tag));
+      finally {
+        this.#handler.onParseLoopAfter?.(this.status);
       }
     }
+  }
+
+  #parseOne(): boolean {
+    if (!this.#inDocument && !this.#multiple && this.#documentCount > 0) {
+      throw this.#error("Unexpected trailing bytes after CBOR document");
+    }
+
+    const startPos = this.#pos;
+    const initialByte = this.#buf[this.#pos];
+    const majorType = initialByte >> 5;
+    const ai = initialByte & 0x1f;
+
+    // Handle break stop code (0xFF)
+    if (initialByte === 0xff) {
+      if (this.#pendingTags > 0) {
+        throw this.#error("Unexpected break stop code after CBOR tag");
+      }
+      const top = this.#stack[this.#stack.length - 1];
+      if (!top) {
+        throw this.#error("Unexpected break stop code at top level");
+      }
+      this.#pos += 1;
+      if (top.kind === "array" && top.remaining === null) {
+        this.#stack.pop();
+        this.#handler.onEndArray?.(new EndArrayEvent());
+        this.#onItemCompleted();
+      }
+      else if (top.kind === "map" && top.remaining === null && !top.expectValue) {
+        this.#stack.pop();
+        this.#handler.onEndMap?.(new EndMapEvent());
+        this.#onItemCompleted();
+      }
+      else if (top.kind === "indefBytes") {
+        this.#stack.pop();
+        this.#handler.onValue?.(new ValueBytesEvent(concatBytes(top.chunks)));
+        this.#onItemCompleted();
+      }
+      else if (top.kind === "indefString") {
+        this.#stack.pop();
+        const merged = concatBytes(top.chunks);
+        let str: string;
+        try {
+          str = this.#utf8Decoder.decode(merged);
+        }
+        catch {
+          throw this.#error("Invalid UTF-8 in indefinite-length text string");
+        }
+        this.#handler.onValue?.(new ValueStringEvent(str));
+        this.#onItemCompleted();
+      }
+      else {
+        throw this.#error("Unexpected break stop code in definite-length container or incomplete map entry");
+      }
+      return true;
+    }
+
+    // Check if we are inside an indefinite byte/text string (only definite chunks of same major type allowed)
+    const currentTop = this.#stack[this.#stack.length - 1];
+    if (currentTop && (currentTop.kind === "indefBytes" || currentTop.kind === "indefString")) {
+      const expectedMajor = currentTop.kind === "indefBytes" ? 2 : 3;
+      if (majorType !== expectedMajor || ai === 31) {
+        throw this.#error("Invalid chunk inside indefinite-length string");
+      }
+    }
+
+    // Start document if needed
+    if (!this.#inDocument) {
+      this.#inDocument = true;
+      if (!this.#skipDocument) {
+        this.#handler.onStartDocument?.(new StartDocumentEvent());
+      }
+    }
+
+    // Major Type 7 (float / simple)
+    if (majorType === 7) {
+      if (!this.#parseMajor7(ai, startPos)) {
+        this.#pos = startPos;
+        return false;
+      }
+      return true;
+    }
+
+    // Indefinite length for Major Types 2, 3, 4, 5
+    if (ai === 31) {
+      if (majorType === 0 || majorType === 1 || majorType === 6) {
+        throw this.#error(`Indefinite length not allowed for major type ${majorType}`);
+      }
+      this.#pos += 1;
+      this.#checkDepth();
+      if (majorType === 2) {
+        this.#pendingTags = 0;
+        this.#stack.push({ kind: "indefBytes", chunks: [] });
+      }
+      else if (majorType === 3) {
+        this.#pendingTags = 0;
+        this.#stack.push({ kind: "indefString", chunks: [] });
+      }
+      else if (majorType === 4) {
+        this.#pendingTags = 0;
+        this.#stack.push({ kind: "array", remaining: null });
+        this.#handler.onStartArray?.(new StartArrayEvent(undefined, true));
+      }
+      else {
+        this.#pendingTags = 0;
+        this.#stack.push({ kind: "map", remaining: null, expectValue: false });
+        this.#handler.onStartMap?.(new StartMapEvent(undefined, true));
+      }
+      return true;
+    }
+
+    // Read unsigned integer argument for Major Types 0..6
+    const arg = this.#readArgument(ai);
+    if (arg === null) {
+      this.#pos = startPos;
+      return false;
+    }
+
+    if (majorType === 0) {
+      this.#pendingTags = 0;
+      const val = typeof arg === "bigint" && arg <= MAX_SAFE_BIGINT ? Number(arg) : arg;
+      this.#handler.onValue?.(new ValueIntegerEvent(val));
+      this.#onItemCompleted();
+    }
+    else if (majorType === 1) {
+      this.#pendingTags = 0;
+      const val = typeof arg === "number"
+        ? -1 - arg
+        : arg <= MAX_SAFE_NEG_ARG
+          ? -1 - Number(arg)
+          : -1n - arg;
+      this.#handler.onValue?.(new ValueIntegerEvent(val));
+      this.#onItemCompleted();
+    }
+    else if (majorType === 2) {
+      const len = this.#toSafeLength(arg);
+      if (this.#buf.byteLength - this.#pos < len) {
+        this.#pos = startPos;
+        return false;
+      }
+      const bytes = this.#buf.slice(this.#pos, this.#pos + len);
+      this.#pos += len;
+
+      if (currentTop?.kind === "indefBytes") {
+        currentTop.chunks.push(bytes);
+      }
+      else {
+        this.#pendingTags = 0;
+        this.#handler.onValue?.(new ValueBytesEvent(bytes));
+        this.#onItemCompleted();
+      }
+    }
+    else if (majorType === 3) {
+      const len = this.#toSafeLength(arg);
+      if (this.#buf.byteLength - this.#pos < len) {
+        this.#pos = startPos;
+        return false;
+      }
+      const bytes = this.#buf.subarray(this.#pos, this.#pos + len);
+      this.#pos += len;
+
+      if (currentTop?.kind === "indefString") {
+        currentTop.chunks.push(bytes.slice());
+      }
+      else {
+        let str: string;
+        try {
+          str = this.#utf8Decoder.decode(bytes);
+        }
+        catch {
+          throw this.#error("Invalid UTF-8 in text string");
+        }
+        this.#pendingTags = 0;
+        this.#handler.onValue?.(new ValueStringEvent(str));
+        this.#onItemCompleted();
+      }
+    }
+    else if (majorType === 4) {
+      const len = this.#toSafeLength(arg);
+      this.#pendingTags = 0;
+      this.#checkDepth();
+      this.#handler.onStartArray?.(new StartArrayEvent(len, false));
+      if (len === 0) {
+        this.#handler.onEndArray?.(new EndArrayEvent());
+        this.#onItemCompleted();
+      }
+      else {
+        this.#stack.push({ kind: "array", remaining: len });
+      }
+    }
+    else if (majorType === 5) {
+      const len = this.#toSafeLength(arg);
+      this.#pendingTags = 0;
+      this.#checkDepth();
+      this.#handler.onStartMap?.(new StartMapEvent(len, false));
+      if (len === 0) {
+        this.#handler.onEndMap?.(new EndMapEvent());
+        this.#onItemCompleted();
+      }
+      else {
+        this.#stack.push({ kind: "map", remaining: len, expectValue: false });
+      }
+    }
+    else {
+      // majorType === 6 (Tag)
+      const tag = typeof arg === "bigint" && arg <= MAX_SAFE_BIGINT ? Number(arg) : arg;
+      this.#pendingTags += 1;
+      this.#handler.onTag?.(new TagEvent(tag));
+    }
+    return true;
   }
 
   #parseMajor7(ai: number, startPos: number): boolean {

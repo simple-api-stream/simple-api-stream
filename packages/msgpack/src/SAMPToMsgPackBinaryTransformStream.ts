@@ -8,7 +8,7 @@ import {
   encodeInteger,
   encodeMapHeader,
   encodeString,
-} from "./msgpackCodecUtils.js";
+} from "./utils/index.js";
 
 /**
  * Error thrown by `SAMPToMsgPackBinaryTransformStream` when an invalid SAMP event sequence is encountered.

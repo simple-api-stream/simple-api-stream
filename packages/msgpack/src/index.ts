@@ -31,6 +31,7 @@ export {
 export {
   MsgPackBinaryToSAMPParser,
   MsgPackBinaryToSAMPParserError,
+  type MsgPackBinaryToSAMPParserAdditionalHandler,
   type MsgPackBinaryToSAMPParserOptions,
   type MsgPackBinaryToSAMPParserStatus,
 } from "./MsgPackBinaryToSAMPParser.js";

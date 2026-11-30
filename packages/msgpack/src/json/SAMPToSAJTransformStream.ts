@@ -1,6 +1,6 @@
 import { events as jsonEvents, type eventInterfaces as jsonEventInterfaces } from "@simple-api-stream/json";
 import type { SAMPEventInterface } from "../event-interface/index.js";
-import { decodeTimestamp } from "../msgpackCodecUtils.js";
+import { decodeTimestamp } from "../utils/index.js";
 
 type SAJEventInterface = jsonEventInterfaces.SAJEventInterface;
 
