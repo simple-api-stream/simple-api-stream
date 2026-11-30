@@ -1,8 +1,8 @@
 # simple-api-stream
 
-Streaming utilities for **incremental JSON, XML, CSV, TOML, INI, YAML, SSE, and CBOR processing** built on the [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Streams_API).
+Streaming utilities for **incremental JSON, XML, CSV, TOML, INI, YAML, SSE, CBOR, and MessagePack processing** built on the [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Streams_API).
 
-Text and binary streams are parsed chunk by chunk into a flat sequence of **events**: SAJ (Simple API for JSON) for JSON, SAX (Simple API for XML) for XML, SAC (Simple API for CSV) for CSV, SAT (Simple API for TOML) for TOML, SAI (Simple API for INI) for INI, SAY (Simple API for YAML) for YAML, SSE events for Server-Sent Events (`text/event-stream`), and SACB (Simple API for CBOR) for CBOR / CBOR Sequences. You can consume the events directly, rebuild JavaScript objects from them, or turn them back into text/binary. Because every component is a standard `ReadableStream` / `WritableStream` / `TransformStream`, the pieces compose with `pipeThrough()` / `pipeTo()` and respect backpressure.
+Text and binary streams are parsed chunk by chunk into a flat sequence of **events**: SAJ (Simple API for JSON) for JSON, SAX (Simple API for XML) for XML, SAC (Simple API for CSV) for CSV, SAT (Simple API for TOML) for TOML, SAI (Simple API for INI) for INI, SAY (Simple API for YAML) for YAML, SSE events for Server-Sent Events (`text/event-stream`), SACB (Simple API for CBOR) for CBOR / CBOR Sequences, and SAMP (Simple API for MessagePack) for MessagePack. You can consume the events directly, rebuild JavaScript objects from them, or turn them back into text/binary. Because every component is a standard `ReadableStream` / `WritableStream` / `TransformStream`, the pieces compose with `pipeThrough()` / `pipeTo()` and respect backpressure.
 
 - Zero external runtime dependencies
 - Works anywhere Web Streams are available (Node.js, browsers, Deno, Bun, …)
@@ -53,6 +53,7 @@ for await (const obj of objects) {
 | [`@simple-api-stream/yaml`](./packages/yaml) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/yaml)](https://www.npmjs.com/package/@simple-api-stream/yaml) | Streaming YAML 1.2 (SAY) parser, object converters (with anchors/aliases & merge keys), serializer, imperative builder, Fetch `Response` helper (`parseYAMLResponse`), and optional SAJ bridge (`@simple-api-stream/yaml/json`) |
 | [`@simple-api-stream/sse`](./packages/sse) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/sse)](https://www.npmjs.com/package/@simple-api-stream/sse) | Streaming Server-Sent Events (`text/event-stream`) parser, serializer, and Fetch `Response` helper (`parseSSEResponse`) |
 | [`@simple-api-stream/cbor`](./packages/cbor) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/cbor)](https://www.npmjs.com/package/@simple-api-stream/cbor) | Streaming CBOR / CBOR-seq (SACB, RFC 8949 / RFC 8742) binary parser, object converters (with Date/BigInt tags & Map support), serializer, imperative builder, Fetch `Response` helper (`parseCBORResponse`), and optional SAJ bridge (`@simple-api-stream/cbor/json`) |
+| [`@simple-api-stream/msgpack`](./packages/msgpack) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/msgpack)](https://www.npmjs.com/package/@simple-api-stream/msgpack) | Streaming MessagePack (SAMP) binary parser, object converters (with Timestamp ext & Map support), serializer, imperative builder, Fetch `Response` helper (`parseMsgPackResponse`), and optional SAJ bridge (`@simple-api-stream/msgpack/json`) |
 
 All packages are published under the [@simple-api-stream](https://www.npmjs.com/org/simple-api-stream) npm organization.
 
@@ -147,6 +148,16 @@ flowchart LR
     SAJ -- SAJToSACBTransformStream --> SACB
     CB -- CBORBinaryToSACBEventWritableStream --> HCB["SACBHandler callbacks"]
   end
+  subgraph MessagePack
+    MP["MessagePack binary"] -- MsgPackBinaryToSAMPTransformStream --> SAMP["SAMP events"]
+    MPOBJ0["JS values"] -- ObjectToSAMPTransformStream --> SAMP
+    RMP["ResolveToSAMPReadableStream (imperative)"] --> SAMP
+    SAMP -- SAMPToObjectTransformStream --> MPOBJ2["JS values"]
+    SAMP -- SAMPToMsgPackBinaryTransformStream --> MP2["MessagePack binary"]
+    SAMP -- SAMPToSAJTransformStream --> SAJ
+    SAJ -- SAJToSAMPTransformStream --> SAMP
+    MP -- MsgPackBinaryToSAMPEventWritableStream --> HMP["SAMPHandler callbacks"]
+  end
 ```
 
 ## ✨ Features
@@ -221,6 +232,15 @@ flowchart LR
 | | [`parseCBORResponse<T>`](./packages/cbor/src/parseCBORResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (auto-detects `application/cbor-seq`) |
 | | [`SACBToSAJTransformStream`](./packages/cbor/src/json/SACBToSAJTransformStream.ts) (`./json`) | `TransformStream` | SACB events | SAJ events (O(depth) streaming) |
 | | [`SAJToSACBTransformStream`](./packages/cbor/src/json/SAJToSACBTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SACB events (O(1) streaming) |
+| **`@simple-api-stream/msgpack`** | [`MsgPackBinaryToSAMPTransformStream`](./packages/msgpack/src/MsgPackBinaryToSAMPTransformStream.ts) | `TransformStream` | MessagePack binary (`Uint8Array` chunks) | [`SAMPEventInterface`](./packages/msgpack/src/event-interface/SAMPEventInterface.ts) objects |
+| | [`MsgPackBinaryToSAMPEventWritableStream`](./packages/msgpack/src/MsgPackBinaryToSAMPEventWritableStream.ts) | `WritableStream` | MessagePack binary (`Uint8Array` chunks) | Calls a [`SAMPHandler`](./packages/msgpack/src/interface/index.ts) |
+| | [`SAMPToObjectTransformStream<T>`](./packages/msgpack/src/SAMPToObjectTransformStream.ts) | `TransformStream` | SAMP events | JavaScript values of type `T` (Timestamp ext, `Map` / plain object) |
+| | [`ObjectToSAMPTransformStream<T>`](./packages/msgpack/src/ObjectToSAMPTransformStream.ts) | `TransformStream` | JavaScript values | SAMP events |
+| | [`SAMPToMsgPackBinaryTransformStream`](./packages/msgpack/src/SAMPToMsgPackBinaryTransformStream.ts) | `TransformStream` | SAMP events | MessagePack binary (`Uint8Array`) |
+| | [`ResolveToSAMPReadableStream`](./packages/msgpack/src/ResolveToSAMPReadableStream.ts) | `ReadableStream` | Method calls ([`SAMPResolver`](./packages/msgpack/src/interface/index.ts)) | SAMP events |
+| | [`parseMsgPackResponse<T>`](./packages/msgpack/src/parseMsgPackResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (MessagePack values) |
+| | [`SAMPToSAJTransformStream`](./packages/msgpack/src/json/SAMPToSAJTransformStream.ts) (`./json`) | `TransformStream` | SAMP events | SAJ events (O(depth) streaming) |
+| | [`SAJToSAMPTransformStream`](./packages/msgpack/src/json/SAJToSAMPTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAMP events (O(1) streaming) |
 
 ---
 

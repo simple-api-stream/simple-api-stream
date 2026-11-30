@@ -30,6 +30,9 @@
     },
     {
       "path": "./packages/cbor/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/msgpack/tsconfig.build.json"
     }
   ]
 }
