@@ -1,1 +1,16 @@
+export type * from "./EndArraySAMPEventInterface.js";
+export type * from "./EndDocumentSAMPEventInterface.js";
+export type * from "./EndMapSAMPEventInterface.js";
+export type * from "./ErrorSAMPEventInterface.js";
 export type * from "./SAMPEventInterface.js";
+export type * from "./StartArraySAMPEventInterface.js";
+export type * from "./StartDocumentSAMPEventInterface.js";
+export type * from "./StartMapSAMPEventInterface.js";
+export type * from "./ValueBooleanSAMPEventInterface.js";
+export type * from "./ValueBytesSAMPEventInterface.js";
+export type * from "./ValueExtSAMPEventInterface.js";
+export type * from "./ValueFloatSAMPEventInterface.js";
+export type * from "./ValueIntegerSAMPEventInterface.js";
+export type * from "./ValueNullSAMPEventInterface.js";
+export type * from "./ValueSAMPEventInterface.js";
+export type * from "./ValueStringSAMPEventInterface.js";

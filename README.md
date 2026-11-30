@@ -233,11 +233,11 @@ flowchart LR
 | | [`SACBToSAJTransformStream`](./packages/cbor/src/json/SACBToSAJTransformStream.ts) (`./json`) | `TransformStream` | SACB events | SAJ events (O(depth) streaming) |
 | | [`SAJToSACBTransformStream`](./packages/cbor/src/json/SAJToSACBTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SACB events (O(1) streaming) |
 | **`@simple-api-stream/msgpack`** | [`MsgPackBinaryToSAMPTransformStream`](./packages/msgpack/src/MsgPackBinaryToSAMPTransformStream.ts) | `TransformStream` | MessagePack binary (`Uint8Array` chunks) | [`SAMPEventInterface`](./packages/msgpack/src/event-interface/SAMPEventInterface.ts) objects |
-| | [`MsgPackBinaryToSAMPEventWritableStream`](./packages/msgpack/src/MsgPackBinaryToSAMPEventWritableStream.ts) | `WritableStream` | MessagePack binary (`Uint8Array` chunks) | Calls a [`SAMPHandler`](./packages/msgpack/src/interface/index.ts) |
+| | [`MsgPackBinaryToSAMPEventWritableStream`](./packages/msgpack/src/MsgPackBinaryToSAMPEventWritableStream.ts) | `WritableStream` | MessagePack binary (`Uint8Array` chunks) | Calls a [`SAMPHandler`](./packages/msgpack/src/interface/SAMPHandler.ts) |
 | | [`SAMPToObjectTransformStream<T>`](./packages/msgpack/src/SAMPToObjectTransformStream.ts) | `TransformStream` | SAMP events | JavaScript values of type `T` (Timestamp ext, `Map` / plain object) |
 | | [`ObjectToSAMPTransformStream<T>`](./packages/msgpack/src/ObjectToSAMPTransformStream.ts) | `TransformStream` | JavaScript values | SAMP events |
 | | [`SAMPToMsgPackBinaryTransformStream`](./packages/msgpack/src/SAMPToMsgPackBinaryTransformStream.ts) | `TransformStream` | SAMP events | MessagePack binary (`Uint8Array`) |
-| | [`ResolveToSAMPReadableStream`](./packages/msgpack/src/ResolveToSAMPReadableStream.ts) | `ReadableStream` | Method calls ([`SAMPResolver`](./packages/msgpack/src/interface/index.ts)) | SAMP events |
+| | [`ResolveToSAMPReadableStream`](./packages/msgpack/src/ResolveToSAMPReadableStream.ts) | `ReadableStream` | Method calls ([`SAMPResolver`](./packages/msgpack/src/interface/SAMPResolver.ts)) | SAMP events |
 | | [`parseMsgPackResponse<T>`](./packages/msgpack/src/parseMsgPackResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (MessagePack values) |
 | | [`SAMPToSAJTransformStream`](./packages/msgpack/src/json/SAMPToSAJTransformStream.ts) (`./json`) | `TransformStream` | SAMP events | SAJ events (O(depth) streaming) |
 | | [`SAJToSAMPTransformStream`](./packages/msgpack/src/json/SAJToSAMPTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAMP events (O(1) streaming) |
