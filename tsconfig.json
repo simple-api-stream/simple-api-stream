@@ -27,6 +27,9 @@
     },
     {
       "path": "./packages/sse/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/cbor/tsconfig.build.json"
     }
   ]
 }

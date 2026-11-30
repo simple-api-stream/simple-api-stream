@@ -5,6 +5,13 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 ## [Unreleased]
 
+**Added**:
+
+- `@simple-api-stream/core`: Added `responseToByteStream` and `ResponseToByteStreamOptions` for validating Fetch `Response` objects and returning raw `ReadableStream<Uint8Array<ArrayBuffer>>` streams (`responseToTextStream` now delegates to `responseToByteStream`).
+- `@simple-api-stream/cbor`:
+  - Added new streaming CBOR (SACB = Simple API for CBOR, RFC 8949 / RFC 8742 `application/cbor-seq`) package with `CBORBinaryToSACBTransformStream`, `CBORBinaryToSACBEventWritableStream`, `CBORBinaryToSACBParser`, `SACBToCBORBinaryTransformStream`, `SACBToObjectTransformStream<T>` (with `mapMode`, built-in Tag 0–3 decoders for `Date` & `bigint`, custom tag decoders, and `CBORTaggedValue` / `CBORSimpleValue`), `ObjectToSACBTransformStream<T>`, `ResolveToSACBReadableStream`, and `parseCBORResponse<T>` (auto-detecting `application/cbor-seq`).
+  - Added `@simple-api-stream/cbor/json` subpath exporting `SACBToSAJTransformStream` (with RFC 8949 Section 6.1 byte/float/bigint/undefined/key conversion options) and `SAJToSACBTransformStream` (O(1) streaming SAJ → SACB; `@simple-api-stream/json` declared as an optional peer dependency).
+
 ## [1.2.0] - 2026-11-27
 
 **Added**:

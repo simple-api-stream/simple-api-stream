@@ -8,13 +8,19 @@
 export type ContentTypeMatcher = boolean | RegExp | ((contentType: string | null) => boolean);
 
 /**
- * Configuration options for `responseToTextStream`.
+ * Configuration options for `responseToByteStream`.
  */
-export type ResponseToTextStreamOptions = {
+export type ResponseToByteStreamOptions = {
   /** When `true`, throws `ResponseStreamError` if `!response.ok` (default: `false`). */
   checkOk?: boolean
   /** Validate the `Content-Type` header (`false` disables validation). */
   checkContentType?: ContentTypeMatcher
+};
+
+/**
+ * Configuration options for `responseToTextStream`.
+ */
+export type ResponseToTextStreamOptions = ResponseToByteStreamOptions & {
   /** Character encoding passed to `TextDecoderStream` (defaults to `charset` from `Content-Type`, or `"utf-8"`). */
   encoding?: string
   /** Options forwarded to `TextDecoderStream` (`fatal`, `ignoreBOM`). */
@@ -63,13 +69,13 @@ export function extractCharset(contentType: string | null): string | undefined {
 }
 
 /**
- * Validates a Fetch `Response` and decodes its body stream into a `ReadableStream<string>` using `TextDecoderStream`.
+ * Validates a Fetch `Response` and returns its binary body as a `ReadableStream<Uint8Array>`.
  */
-export function responseToTextStream(
+export function responseToByteStream(
   response: Response,
-  options?: ResponseToTextStreamOptions,
+  options?: ResponseToByteStreamOptions,
   defaultContentTypeMatcher?: (mediaType: string | null) => boolean,
-): ReadableStream<string> {
+): ReadableStream<Uint8Array<ArrayBuffer>> {
   const contentType = response.headers.get("content-type");
   const info = { status: response.status, contentType };
 
@@ -99,6 +105,19 @@ export function responseToTextStream(
     throw new ResponseStreamError("Response body is null", info);
   }
 
+  return response.body;
+}
+
+/**
+ * Validates a Fetch `Response` and decodes its body stream into a `ReadableStream<string>` using `TextDecoderStream`.
+ */
+export function responseToTextStream(
+  response: Response,
+  options?: ResponseToTextStreamOptions,
+  defaultContentTypeMatcher?: (mediaType: string | null) => boolean,
+): ReadableStream<string> {
+  const body = responseToByteStream(response, options, defaultContentTypeMatcher);
+  const contentType = response.headers.get("content-type");
   const encoding = options?.encoding ?? extractCharset(contentType) ?? "utf-8";
-  return response.body.pipeThrough(new TextDecoderStream(encoding, options?.decoder));
+  return body.pipeThrough(new TextDecoderStream(encoding, options?.decoder));
 }

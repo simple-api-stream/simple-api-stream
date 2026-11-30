@@ -1,0 +1,261 @@
+import type { SACBEventInterface } from "./event-interface/index.js";
+import { bytesToBigint } from "./cborCodecUtils.js";
+
+/**
+ * Error thrown by `SACBToObjectTransformStream` when encountering an invalid SACB event sequence.
+ */
+export class SACBToObjectTransformStreamError extends Error {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "SACBToObjectTransformStreamError";
+  }
+}
+
+/**
+ * Wrapper representing a CBOR tagged value when no tag decoder is applied (or `preserveUnknownTags: true`).
+ */
+export class CBORTaggedValue<T = unknown> {
+  tag: number | bigint;
+  value: T;
+
+  constructor(tag: number | bigint, value: T) {
+    this.tag = tag;
+    this.value = value;
+  }
+}
+
+/**
+ * Wrapper representing an unassigned CBOR simple value (Major Type 7, 0..19 or 32..255).
+ */
+export class CBORSimpleValue {
+  value: number;
+
+  constructor(value: number) {
+    this.value = value;
+  }
+}
+
+/**
+ * Custom decoder function for a CBOR semantic tag.
+ */
+export type CBORTagDecoder = (value: unknown, tag: number | bigint) => unknown;
+
+/**
+ * Configuration options for `SACBToObjectTransformStream`.
+ */
+export type SACBToObjectTransformStreamOptions = {
+  /**
+   * How CBOR maps are materialized into JavaScript values:
+   * - `"auto"` (default): plain object when all keys are strings, upgraded to `Map` if a non-string key appears
+   * - `"object"`: always plain object (non-string keys are coerced via `String(key)`)
+   * - `"map"`: always `Map<unknown, unknown>`
+   */
+  mapMode?: "auto" | "object" | "map"
+  /**
+   * Controls semantic tag decoding:
+   * - `true` (default): enables built-in RFC 8949 decoders for Tags 0 & 1 (`Date`) and Tags 2 & 3 (`bigint`)
+   * - `false`: disables built-in decoders (tags are unwrapped unless `preserveUnknownTags` is `true`)
+   * - `Record<number, CBORTagDecoder>`: custom decoders merged on top of built-ins
+   */
+  tags?: boolean | Record<number, CBORTagDecoder>
+  /**
+   * When `true`, tags without a matching decoder are wrapped in `CBORTaggedValue` instead of passing through the inner value (default: `false`).
+   */
+  preserveUnknownTags?: boolean
+  /**
+   * When `true`, allows multiple top-level documents (CBOR sequences) to be emitted (default: `true`).
+   * When `false`, throws if more than one top-level value is received.
+   */
+  multiple?: boolean
+};
+
+const BUILTIN_TAG_DECODERS: Record<number, CBORTagDecoder> = {
+  0: (value) => {
+    if (typeof value === "string") return new Date(value);
+    return value;
+  },
+  1: (value) => {
+    if (typeof value === "number" || typeof value === "bigint") {
+      return new Date(Number(value) * 1000);
+    }
+    return value;
+  },
+  2: (value) => {
+    if (value instanceof Uint8Array) return bytesToBigint(value);
+    return value;
+  },
+  3: (value) => {
+    if (value instanceof Uint8Array) return -1n - bytesToBigint(value);
+    return value;
+  },
+};
+
+type BuildFrame =
+  | { kind: "array", items: unknown[], tags: (number | bigint)[] }
+  | {
+    kind: "map"
+    entries: [unknown, unknown][]
+    allStringKeys: boolean
+    hasKey: boolean
+    currentKey: unknown
+    tags: (number | bigint)[]
+  };
+
+/**
+ * A `TransformStream` that reconstructs JavaScript values of type `T` from a stream of SACB events.
+ */
+export class SACBToObjectTransformStream<T = unknown> extends TransformStream<SACBEventInterface, T> {
+  constructor(options: SACBToObjectTransformStreamOptions = {}) {
+    const mapMode = options.mapMode ?? "auto";
+    const preserveUnknownTags = options.preserveUnknownTags ?? false;
+    const multiple = options.multiple ?? true;
+
+    const tagDecoders: Record<number, CBORTagDecoder> = options.tags === false
+      ? {}
+      : typeof options.tags === "object"
+        ? { ...BUILTIN_TAG_DECODERS, ...options.tags }
+        : BUILTIN_TAG_DECODERS;
+
+    const stack: BuildFrame[] = [];
+    let pendingTags: (number | bigint)[] = [];
+    let emittedCount = 0;
+
+    const applyTags = (value: unknown, tags: (number | bigint)[]): unknown => {
+      let current = value;
+      for (let i = tags.length - 1; i >= 0; i--) {
+        const tag = tags[i];
+        const decoder = typeof tag === "number" ? tagDecoders[tag] : undefined;
+        if (decoder) {
+          current = decoder(current, tag);
+        }
+        else if (preserveUnknownTags) {
+          current = new CBORTaggedValue(tag, current);
+        }
+      }
+      return current;
+    };
+
+    const pushValue = (value: unknown, controller: TransformStreamDefaultController<T>) => {
+      const top = stack[stack.length - 1];
+      if (!top) {
+        if (!multiple && emittedCount > 0) {
+          throw new SACBToObjectTransformStreamError("Multiple top-level CBOR values are not allowed when multiple is false");
+        }
+        emittedCount += 1;
+        controller.enqueue(value as T);
+        return;
+      }
+      if (top.kind === "array") {
+        top.items.push(value);
+      }
+      else if (!top.hasKey) {
+        top.currentKey = value;
+        top.hasKey = true;
+        if (typeof value !== "string") {
+          top.allStringKeys = false;
+        }
+      }
+      else {
+        top.entries.push([top.currentKey, value]);
+        top.hasKey = false;
+        top.currentKey = undefined;
+      }
+    };
+
+    const materializeMap = (entries: [unknown, unknown][], allStringKeys: boolean): unknown => {
+      if (mapMode === "map" || (mapMode === "auto" && !allStringKeys)) {
+        return new Map(entries);
+      }
+      const obj: Record<string, unknown> = {};
+      for (const [k, v] of entries) {
+        const key = typeof k === "string" ? k : String(k);
+        Reflect.defineProperty(obj, key, {
+          value: v,
+          enumerable: true,
+          writable: true,
+          configurable: true,
+        });
+      }
+      return obj;
+    };
+
+    super({
+      transform: (event, controller) => {
+        switch (event.name) {
+          case "startDocument":
+            if (stack.length > 0 || pendingTags.length > 0) {
+              throw new SACBToObjectTransformStreamError("Unexpected startDocument inside open container");
+            }
+            return;
+          case "endDocument":
+            if (stack.length > 0 || pendingTags.length > 0) {
+              throw new SACBToObjectTransformStreamError("Unexpected endDocument with unclosed container or dangling tag");
+            }
+            return;
+          case "error":
+            throw new SACBToObjectTransformStreamError("Received SACB error event", { cause: event.error });
+          case "tag":
+            pendingTags.push(event.tag);
+            return;
+          case "startArray": {
+            const tags = pendingTags;
+            pendingTags = [];
+            stack.push({ kind: "array", items: [], tags });
+            return;
+          }
+          case "endArray": {
+            if (pendingTags.length > 0) {
+              throw new SACBToObjectTransformStreamError("Dangling tag before endArray");
+            }
+            const top = stack.pop();
+            if (top?.kind !== "array") {
+              throw new SACBToObjectTransformStreamError("Unexpected endArray without matching startArray");
+            }
+            pushValue(applyTags(top.items, top.tags), controller);
+            return;
+          }
+          case "startMap": {
+            const tags = pendingTags;
+            pendingTags = [];
+            stack.push({
+              kind: "map",
+              entries: [],
+              allStringKeys: true,
+              hasKey: false,
+              currentKey: undefined,
+              tags,
+            });
+            return;
+          }
+          case "endMap": {
+            if (pendingTags.length > 0) {
+              throw new SACBToObjectTransformStreamError("Dangling tag before endMap");
+            }
+            const top = stack.pop();
+            if (top?.kind !== "map") {
+              throw new SACBToObjectTransformStreamError("Unexpected endMap without matching startMap");
+            }
+            if (top.hasKey) {
+              throw new SACBToObjectTransformStreamError("Incomplete map entry before endMap");
+            }
+            const materialized = materializeMap(top.entries, top.allStringKeys);
+            pushValue(applyTags(materialized, top.tags), controller);
+            return;
+          }
+          case "value": {
+            const tags = pendingTags;
+            pendingTags = [];
+            const raw = event.type === "simple" ? new CBORSimpleValue(event.value) : event.value;
+            pushValue(applyTags(raw, tags), controller);
+            return;
+          }
+        }
+      },
+      flush: () => {
+        if (stack.length > 0 || pendingTags.length > 0) {
+          throw new SACBToObjectTransformStreamError("Incomplete CBOR structure at end of stream");
+        }
+      },
+    });
+  }
+}
