@@ -37,7 +37,7 @@ describe("SAJToJSONTextTransformStream - valid inputs", () => {
   it("serializes an object with all primitive types", async () => {
     const events: SAJEventInterface[] = [
       { name: "startDocument", kind: "json" },
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "key", key: "num" },
       { name: "value", type: "number", value: 0 },
       { name: "key", key: "str" },
@@ -52,7 +52,7 @@ describe("SAJToJSONTextTransformStream - valid inputs", () => {
       { name: "startArray" },
       { name: "value", type: "string", value: "test" },
       { name: "endArray" },
-      { name: "endObject" },
+      { name: "endMap" },
       { name: "endDocument" },
     ];
     const obj = await parseFromEvents(events);
@@ -68,7 +68,7 @@ describe("SAJToJSONTextTransformStream - valid inputs", () => {
 
   it("handles nested object and array", async () => {
     const events: SAJEventInterface[] = [
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "key", key: "a" },
       { name: "startArray" },
       { name: "value", type: "number", value: 1 },
@@ -77,14 +77,14 @@ describe("SAJToJSONTextTransformStream - valid inputs", () => {
       { name: "value", type: "string", value: "x" },
       { name: "endArray" },
       { name: "endArray" },
-      { name: "endObject" },
+      { name: "endMap" },
     ];
     const obj = await parseFromEvents(events);
     expect(obj).toEqual({ a: [1, 2, ["x"]] });
   });
 
   it("serializes empty object and array", async () => {
-    const events1: SAJEventInterface[] = [{ name: "startObject" }, { name: "endObject" }];
+    const events1: SAJEventInterface[] = [{ name: "startMap" }, { name: "endMap" }];
     const events2: SAJEventInterface[] = [{ name: "startArray" }, { name: "endArray" }];
     const o = await parseFromEvents(events1);
     const a = await parseFromEvents(events2);
@@ -106,13 +106,13 @@ describe("SAJToJSONTextTransformStream - valid inputs", () => {
 
   it("handles key immediately followed by object (no extra comma)", async () => {
     const events: SAJEventInterface[] = [
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "key", key: "nested" },
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "key", key: "x" },
       { name: "value", type: "string", value: "y" },
-      { name: "endObject" },
-      { name: "endObject" },
+      { name: "endMap" },
+      { name: "endMap" },
     ];
     const obj = await parseFromEvents(events);
     expect(obj).toEqual({ nested: { x: "y" } });
@@ -120,12 +120,12 @@ describe("SAJToJSONTextTransformStream - valid inputs", () => {
 
   it("handles key immediately followed by array (no extra comma)", async () => {
     const events: SAJEventInterface[] = [
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "key", key: "list" },
       { name: "startArray" },
       { name: "value", type: "boolean", value: false },
       { name: "endArray" },
-      { name: "endObject" },
+      { name: "endMap" },
     ];
     const obj = await parseFromEvents(events);
     expect(obj).toEqual({ list: [false] });
@@ -133,7 +133,7 @@ describe("SAJToJSONTextTransformStream - valid inputs", () => {
 });
 
 describe("SAJToJSONTextTransformStream - error handling", () => {
-  it("throws SAJToJSONTextTransformStreamError on mismatched end (extra endObject)", async () => {
+  it("throws SAJToJSONTextTransformStreamError on mismatched end (extra endMap)", async () => {
     const stream = new SAJToJSONTextTransformStream();
     const writer = stream.writable.getWriter();
     const reader = stream.readable.getReader();
@@ -154,10 +154,10 @@ describe("SAJToJSONTextTransformStream - error handling", () => {
     })();
 
     const writePromise = (async () => {
-      await writer.write({ name: "startObject" });
-      await writer.write({ name: "endObject" });
-      // ここで mismatched endObject を送る
-      await writer.write({ name: "endObject" });
+      await writer.write({ name: "startMap" });
+      await writer.write({ name: "endMap" });
+      // ここで mismatched endMap を送る
+      await writer.write({ name: "endMap" });
       await writer.close();
     })();
     await expect(readPromise).rejects.toThrow(expect.any(SAJToJSONTextTransformStreamError));
@@ -238,10 +238,10 @@ describe.concurrent("pattern", (test) => {
         { name: "startArray" },
         { name: "value", type: "string", value: "🐈" },
         { name: "endArray" },
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "animal" },
         { name: "value", type: "string", value: "🐤" },
-        { name: "endObject" },
+        { name: "endMap" },
         { name: "endDocument" },
       ],
       output: [
@@ -257,10 +257,10 @@ describe.concurrent("pattern", (test) => {
         { name: "startArray" },
         { name: "value", type: "string", value: "🐈" },
         { name: "endArray" },
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "animal" },
         { name: "value", type: "string", value: "🐤" },
-        { name: "endObject" },
+        { name: "endMap" },
         { name: "endDocument" },
       ],
       output: [
@@ -276,10 +276,10 @@ describe.concurrent("pattern", (test) => {
         { name: "startArray" },
         { name: "value", type: "string", value: "🐈" },
         { name: "endArray" },
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "animal" },
         { name: "value", type: "string", value: "🐤" },
-        { name: "endObject" },
+        { name: "endMap" },
         { name: "endDocument" },
       ],
       output: [
@@ -299,21 +299,21 @@ describe.concurrent("pattern", (test) => {
       name: "indent: 2 with nested object, array, and empty containers",
       options: { indent: 2, summarize: true },
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "a" },
         { name: "startArray" },
         { name: "value", type: "number", value: 1 },
-        { name: "startObject" },
-        { name: "endObject" },
+        { name: "startMap" },
+        { name: "endMap" },
         { name: "startArray" },
         { name: "endArray" },
         { name: "endArray" },
         { name: "key", key: "b" },
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "c" },
         { name: "value", type: "boolean", value: true },
-        { name: "endObject" },
-        { name: "endObject" },
+        { name: "endMap" },
+        { name: "endMap" },
       ],
       output: [
         JSON.stringify({ a: [1, {}, []], b: { c: true } }, null, 2),
@@ -323,10 +323,10 @@ describe.concurrent("pattern", (test) => {
       name: "indent: tab with custom lineBreak",
       options: { indent: "\t", lineBreak: "\r\n", summarize: true },
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "k" },
         { name: "value", type: "string", value: "v" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: [
         "{\r\n\t\"k\": \"v\"\r\n}",
@@ -395,19 +395,19 @@ describe.concurrent("error pattern", (test) => {
       name: "endDocument haveContainer",
       input: [
         { name: "startDocument", kind: "json" },
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "endDocument" },
       ],
       output: {
         read: {
           error: [
-            "Mismatched enddocument, expected to close object",
+            "Mismatched enddocument, expected to close map",
             SAJToJSONTextTransformStreamError,
           ],
         },
         write: {
           error: [
-            "Mismatched enddocument, expected to close object",
+            "Mismatched enddocument, expected to close map",
             SAJToJSONTextTransformStreamError,
           ],
         },
@@ -457,7 +457,7 @@ describe.concurrent("error pattern", (test) => {
     {
       name: "incomplete object on flush",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
       ],
       output: {
         read: {
@@ -517,9 +517,9 @@ describe.concurrent("error pattern", (test) => {
     {
       name: "value in object without key",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "value", type: "number", value: 1 },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: {
         read: {
@@ -539,10 +539,10 @@ describe.concurrent("error pattern", (test) => {
     {
       name: "structure in object without key",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "startArray" },
         { name: "endArray" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: {
         read: {
@@ -562,11 +562,11 @@ describe.concurrent("error pattern", (test) => {
     {
       name: "consecutive key events",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "a" },
         { name: "key", key: "b" },
         { name: "value", type: "number", value: 1 },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: {
         read: {
@@ -584,22 +584,22 @@ describe.concurrent("error pattern", (test) => {
       },
     },
     {
-      name: "endObject immediately after key",
+      name: "endMap immediately after key",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "a" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: {
         read: {
           error: [
-            "Unexpected endobject while expecting value for key",
+            "Unexpected endmap while expecting value for key",
             SAJToJSONTextTransformStreamError,
           ],
         },
         write: {
           error: [
-            "Unexpected endobject while expecting value for key",
+            "Unexpected endmap while expecting value for key",
             SAJToJSONTextTransformStreamError,
           ],
         },
@@ -659,15 +659,15 @@ it("resets state on error event in SAJToJSONTextTransformStream", async () => {
   const writer1 = stream1.writable.getWriter();
   const readed1 = Array.fromAsync(stream1.readable);
   await writer1.write({ name: "startDocument", kind: "json" });
-  await writer1.write({ name: "startObject" });
+  await writer1.write({ name: "startMap" });
   await writer1.write({ name: "key", key: "a" });
   await writer1.write({ name: "error", error: new Error("bad") });
   await writer1.write({ name: "endDocument" });
   await writer1.write({ name: "startDocument", kind: "json" });
-  await writer1.write({ name: "startObject" });
+  await writer1.write({ name: "startMap" });
   await writer1.write({ name: "key", key: "b" });
   await writer1.write({ name: "value", type: "number", value: 2 });
-  await writer1.write({ name: "endObject" });
+  await writer1.write({ name: "endMap" });
   await writer1.write({ name: "endDocument" });
   await writer1.close();
   await expect(readed1).resolves.toEqual([`{"b":2}`]);
@@ -675,7 +675,7 @@ it("resets state on error event in SAJToJSONTextTransformStream", async () => {
   const stream2 = new SAJToJSONTextTransformStream({ summarize: "normal" });
   const writer2 = stream2.writable.getWriter();
   const readed2 = Array.fromAsync(stream2.readable);
-  await writer2.write({ name: "startObject" });
+  await writer2.write({ name: "startMap" });
   await writer2.write({ name: "error", error: new Error("bad") });
   await writer2.write({ name: "value", type: "number", value: 1 });
   await writer2.close();

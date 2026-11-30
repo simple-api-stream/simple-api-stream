@@ -7,8 +7,8 @@ export type * from "./TypeSAJEventInterface.js";
 export type * from "./StartArraySAJEventInterface.js";
 export type * from "./EndArraySAJEventInterface.js";
 
-export type * from "./StartObjectSAJEventInterface.js";
-export type * from "./EndObjectSAJEventInterface.js";
+export type * from "./StartMapSAJEventInterface.js";
+export type * from "./EndMapSAJEventInterface.js";
 
 export type * from "./ValueSAJEventInterface.js";
 export type * from "./ValueBooleanSAJEventInterface.js";

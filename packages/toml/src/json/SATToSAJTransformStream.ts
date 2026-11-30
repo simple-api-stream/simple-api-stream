@@ -34,12 +34,12 @@ function* emitValueAsSAJ(value: unknown): Generator<SAJEventInterface> {
     yield { name: "endArray" };
     return;
   }
-  yield { name: "startObject" };
+  yield { name: "startMap" };
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
     yield { name: "key", key: k };
     yield* emitValueAsSAJ(v);
   }
-  yield { name: "endObject" };
+  yield { name: "endMap" };
 }
 
 /**

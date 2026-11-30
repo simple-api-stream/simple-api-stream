@@ -18,7 +18,7 @@ describe("pattern", (it) => {
         ]}`,
       ],
       output: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "num" },
         { name: "value", type: "number", value: 0 },
         { name: "key", key: "str" },
@@ -33,7 +33,7 @@ describe("pattern", (it) => {
         { name: "startArray" },
         { name: "value", type: "string", value: "test" },
         { name: "endArray" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
     },
     {
@@ -53,10 +53,10 @@ describe("pattern", (it) => {
         `       {    "value": 1   }         `,
       ],
       output: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "value" },
         { name: "value", type: "number", value: 1 },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
     },
     {
@@ -139,10 +139,10 @@ describe("pattern", (it) => {
       const result: SAJEventInterface[] = [];
       const stream = new JSONTextToSAJEventWritableStream({
         onEndArray(arg) { result.push(arg); },
-        onEndObject(arg) { result.push(arg); },
+        onEndMap(arg) { result.push(arg); },
         onKey(arg) { result.push(arg); },
         onStartArray(arg) { result.push(arg); },
-        onStartObject(arg) { result.push(arg); },
+        onStartMap(arg) { result.push(arg); },
         onValue(arg) { result.push(arg); },
         onError(arg) { reject(arg); },
       });

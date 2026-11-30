@@ -167,11 +167,11 @@ export class SAMPToSAJTransformStream extends TransformStream<SAMPEventInterface
               throw new SAMPToSAJTransformStreamError("MessagePack map cannot be used as a JSON object key");
             }
             stack.push({ kind: "map", expectValue: false });
-            controller.enqueue(new jsonEvents.StartObjectEvent());
+            controller.enqueue(new jsonEvents.StartMapEvent());
             return;
           case "endMap":
             stack.pop();
-            controller.enqueue(new jsonEvents.EndObjectEvent());
+            controller.enqueue(new jsonEvents.EndMapEvent());
             advanceAfterValue();
             return;
           case "value": {
@@ -252,12 +252,12 @@ export class SAMPToSAJTransformStream extends TransformStream<SAMPEventInterface
                     controller.enqueue(new jsonEvents.ValueStringEvent("string", ts.toISOString()));
                   }
                   else {
-                    controller.enqueue(new jsonEvents.StartObjectEvent());
+                    controller.enqueue(new jsonEvents.StartMapEvent());
                     controller.enqueue(new jsonEvents.KeyEvent("extType"));
                     controller.enqueue(new jsonEvents.ValueNumberEvent("number", event.extType));
                     controller.enqueue(new jsonEvents.KeyEvent("data"));
                     emitBytes(event.value, controller);
-                    controller.enqueue(new jsonEvents.EndObjectEvent());
+                    controller.enqueue(new jsonEvents.EndMapEvent());
                   }
                 }
                 break;

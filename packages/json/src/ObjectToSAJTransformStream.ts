@@ -1,5 +1,5 @@
 import { toErrorMessage } from "./utils/index.js";
-import { EndArrayEvent, EndDocumentEvent, EndObjectEvent, KeyEvent, StartArrayEvent, StartDocumentEvent, StartObjectEvent, ValueBooleanEvent, ValueNullEvent, ValueNumberEvent, ValueStringEvent } from "./event/index.js";
+import { EndArrayEvent, EndDocumentEvent, EndMapEvent, KeyEvent, StartArrayEvent, StartDocumentEvent, StartMapEvent, ValueBooleanEvent, ValueNullEvent, ValueNumberEvent, ValueStringEvent } from "./event/index.js";
 import type { SAJEventInterface } from "./event-interface/index.js";
 
 const unSupporteds = Object.freeze({
@@ -221,7 +221,7 @@ export class ObjectToSAJTransformStream<T = unknown> extends TransformStream<T, 
       // #endregion
 
       // #region object
-      yield new StartObjectEvent();
+      yield new StartMapEvent();
       for (const [propKey, val] of Object.entries(value)) {
         let sendKey = false;
         for await (const child of this.#emitValue(val, propKey, true, true, ancestors)) {
@@ -232,7 +232,7 @@ export class ObjectToSAJTransformStream<T = unknown> extends TransformStream<T, 
           yield child;
         }
       }
-      yield new EndObjectEvent();
+      yield new EndMapEvent();
       // #endregion
     }
     finally {

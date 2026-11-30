@@ -150,11 +150,11 @@ export class SACBToSAJTransformStream extends TransformStream<SACBEventInterface
               throw new SACBToSAJTransformStreamError("CBOR map cannot be used as a JSON object key");
             }
             stack.push({ kind: "map", expectValue: false });
-            controller.enqueue(new jsonEvents.StartObjectEvent());
+            controller.enqueue(new jsonEvents.StartMapEvent());
             return;
           case "endMap":
             stack.pop();
-            controller.enqueue(new jsonEvents.EndObjectEvent());
+            controller.enqueue(new jsonEvents.EndMapEvent());
             advanceAfterValue();
             return;
           case "value": {

@@ -1,17 +1,17 @@
-import type { CommentEvent, EndArrayEvent, EndDocumentEvent, EndObjectEvent, KeyEvent, StartArrayEvent, StartDocumentEvent, StartObjectEvent, ValueEvent } from "../event/index.js";
+import type { CommentEvent, EndArrayEvent, EndDocumentEvent, EndMapEvent, KeyEvent, StartArrayEvent, StartDocumentEvent, StartMapEvent, ValueEvent } from "../event/index.js";
 
 /**
  * Imperative builder interface for emitting SAJ (Simple API for JSON) events.
  */
 export interface SAJResolver {
   /**
-   * Emits a start-object event.
+   * Emits a start-map event.
    */
-  startObject(...args: ConstructorParameters<typeof StartObjectEvent>): void
+  startMap(...args: ConstructorParameters<typeof StartMapEvent>): void
   /**
-   * Emits an end-object event.
+   * Emits an end-map event.
    */
-  endObject(...args: ConstructorParameters<typeof EndObjectEvent>): void
+  endMap(...args: ConstructorParameters<typeof EndMapEvent>): void
   /**
    * Emits a start-array event.
    */

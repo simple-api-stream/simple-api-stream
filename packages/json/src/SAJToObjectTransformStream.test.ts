@@ -34,7 +34,7 @@ describe("pattern", (it) => {
     {
       name: "all type",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "num" },
         { name: "value", type: "number", value: 0 },
         { name: "key", key: "str" },
@@ -49,7 +49,7 @@ describe("pattern", (it) => {
         { name: "startArray" },
         { name: "value", type: "string", value: "test" },
         { name: "endArray" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: [
         {
@@ -108,10 +108,10 @@ describe("pattern", (it) => {
     {
       name: "prototype",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "prototype" },
         { name: "value", type: "string", value: "hoge" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: [
         { prototype: "hoge" },
@@ -120,10 +120,10 @@ describe("pattern", (it) => {
     {
       name: "__proto__",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "__proto__" },
         { name: "value", type: "string", value: "hoge" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: [
         { ["__proto__"]: "hoge" },
@@ -133,10 +133,10 @@ describe("pattern", (it) => {
       name: "array in object",
       input: [
         { name: "startArray" },
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "value" },
         { name: "value", type: "string", value: "fuga" },
-        { name: "endObject" },
+        { name: "endMap" },
         { name: "endArray" },
       ],
       output: [
@@ -150,12 +150,12 @@ describe("pattern", (it) => {
     {
       name: "object in array",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "value" },
         { name: "startArray" },
         { name: "value", type: "number", value: 100 },
         { name: "endArray" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: [
         {
@@ -184,10 +184,10 @@ describe("pattern", (it) => {
       name: "with startDocument and endDocument",
       input: [
         { name: "startDocument", kind: "json" },
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "a" },
         { name: "value", type: "number", value: 1 },
-        { name: "endObject" },
+        { name: "endMap" },
         { name: "endDocument" },
       ],
       output: [
@@ -197,13 +197,13 @@ describe("pattern", (it) => {
     {
       name: "object in object",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "value" },
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "value2" },
         { name: "value", type: "number", value: 100 },
-        { name: "endObject" },
-        { name: "endObject" },
+        { name: "endMap" },
+        { name: "endMap" },
       ],
       output: [
         {
@@ -263,43 +263,43 @@ describe("error pattern", (it) => {
       },
     },
     {
-      name: "Unexpected endObject in array",
+      name: "Unexpected endMap in array",
       input: [
         { name: "startArray" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: {
         read: {
           error: [
-            "Unexpected endObject in array",
+            "Unexpected endMap in array",
             SAJToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
-            "Unexpected endObject in array",
+            "Unexpected endMap in array",
             SAJToObjectTransformStreamError,
           ],
         },
       },
     },
     {
-      name: "Unexpected endObject after key",
+      name: "Unexpected endMap after key",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "value" },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
       output: {
         read: {
           error: [
-            "Unexpected endObject after key",
+            "Unexpected endMap after key",
             SAJToObjectTransformStreamError,
           ],
         },
         write: {
           error: [
-            "Unexpected endObject after key",
+            "Unexpected endMap after key",
             SAJToObjectTransformStreamError,
           ],
         },
@@ -328,7 +328,7 @@ describe("error pattern", (it) => {
     {
       name: "Unexpected startArray in object",
       input: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "startArray" },
       ],
       output: {
@@ -472,7 +472,7 @@ test("reports explicit state names across transitions", async ({ expect }) => {
   const readed = Array.fromAsync(stream.readable);
 
   expect(stream.status.state).toBe("startEntry");
-  await writer.write({ name: "startObject" });
+  await writer.write({ name: "startMap" });
   expect(stream.status.state).toBe("inObject");
   await writer.write({ name: "key", key: "arr" });
   expect(stream.status.state).toBe("inObjectExpectingValue");
@@ -480,7 +480,7 @@ test("reports explicit state names across transitions", async ({ expect }) => {
   expect(stream.status.state).toBe("inArray");
   await writer.write({ name: "endArray" });
   expect(stream.status.state).toBe("inObject");
-  await writer.write({ name: "endObject" });
+  await writer.write({ name: "endMap" });
   expect(stream.status.state).toBe("done");
   await writer.close();
   await expect(readed).resolves.toEqual([{ arr: [] }]);

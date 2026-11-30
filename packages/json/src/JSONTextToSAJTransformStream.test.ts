@@ -20,7 +20,7 @@ describe("pattern", (it) => {
       ],
       output: [
         { name: "startDocument", kind: "json" },
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "num" },
         { name: "value", type: "number", value: 0 },
         { name: "key", key: "str" },
@@ -35,7 +35,7 @@ describe("pattern", (it) => {
         { name: "startArray" },
         { name: "value", type: "string", value: "test" },
         { name: "endArray" },
-        { name: "endObject" },
+        { name: "endMap" },
         { name: "endDocument" },
       ],
     },
@@ -58,8 +58,8 @@ describe("pattern", (it) => {
       ],
       output: [
         { name: "startDocument", kind: "json" },
-        { name: "startObject" },
-        { name: "endObject" },
+        { name: "startMap" },
+        { name: "endMap" },
         { name: "endDocument" },
       ],
     },
@@ -70,10 +70,10 @@ describe("pattern", (it) => {
         `       {    "value": 1   }         `,
       ],
       output: [
-        { name: "startObject" },
+        { name: "startMap" },
         { name: "key", key: "value" },
         { name: "value", type: "number", value: 1 },
-        { name: "endObject" },
+        { name: "endMap" },
       ],
     },
     {
@@ -239,7 +239,7 @@ describe("pattern", (it) => {
           name: "startDocument",
         },
         {
-          name: "startObject",
+          name: "startMap",
         },
         {
           key: "value1",
@@ -269,7 +269,7 @@ describe("pattern", (it) => {
           value: null,
         },
         {
-          name: "endObject",
+          name: "endMap",
         },
         {
           name: "endDocument",
@@ -322,7 +322,7 @@ describe("pattern", (it) => {
           name: "startDocument",
         },
         {
-          name: "startObject",
+          name: "startMap",
         },
         {
           name: "key",
@@ -334,7 +334,7 @@ describe("pattern", (it) => {
           value: 1,
         },
         {
-          name: "endObject",
+          name: "endMap",
         },
         {
           name: "endDocument",
@@ -715,7 +715,7 @@ describe("error", (it) => {
       },
     },
     {
-      name: "invalid keyOrEndObject",
+      name: "invalid keyOrEndMap",
       input: [
         `{{`,
       ],
@@ -793,7 +793,7 @@ describe("error", (it) => {
       },
     },
     {
-      name: "invalid parseCommaOrEndObject ",
+      name: "invalid parseCommaOrEndMap ",
       input: [
         "{ \"hoge\":\"fuge\"{",
       ],
@@ -1233,7 +1233,7 @@ test("reports explicit state names during parsing and on error", async ({ expect
   await writer.close();
   await readed;
 
-  expect(states).toContain("KeyOrEndObject");
+  expect(states).toContain("KeyOrEndMap");
   expect(states).toContain("parseStringHandler");
   expect(states).toContain("Colon");
   expect(states).toContain("Value");
@@ -1258,15 +1258,15 @@ test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) =
   const events1 = await readed1;
   expect(events1.map(e => e.name)).toEqual([
     "startDocument",
-    "startObject",
+    "startMap",
     "key",
     "error",
     "endDocument",
     "startDocument",
-    "startObject",
+    "startMap",
     "key",
     "value",
-    "endObject",
+    "endMap",
     "endDocument",
   ]);
   const errorEvent1 = events1.find(e => e.name === "error");
@@ -1280,10 +1280,10 @@ test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) =
   await writer2.close();
   const events2 = await readed2;
   expect(events2.map(e => e.name)).toEqual([
-    "startObject",
+    "startMap",
     "key",
     "error",
-    "startObject",
+    "startMap",
     "key",
     "value",
     "error",
@@ -1298,7 +1298,7 @@ test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) =
   const events3 = await readed3;
   expect(events3.map(e => e.name)).toEqual([
     "startDocument",
-    "startObject",
+    "startMap",
     "key",
     "error",
     "endDocument",
@@ -1312,7 +1312,7 @@ test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) =
   await writer4.close();
   const events4 = await readed4;
   expect(events4.map(e => e.name)).toEqual([
-    "startObject",
+    "startMap",
     "key",
     "error",
   ]);
@@ -1326,7 +1326,7 @@ test("supports errorToEvent: true with multiple: json-seq", async ({ expect }) =
   const events5 = await readed5;
   expect(events5.map(e => e.name)).toEqual([
     "startDocument",
-    "startObject",
+    "startMap",
     "key",
     "value",
     "error",

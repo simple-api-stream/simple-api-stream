@@ -43,7 +43,7 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
     expect(events.map(e => ({ ...e }))).toEqual([
       { name: "startDocument", kind: "json" },
       { name: "comment", comment: " leading", style: "line" },
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "comment", comment: " key comment ", style: "block" },
       { name: "key", key: "a" },
       { name: "comment", comment: " val ", style: "block" },
@@ -53,7 +53,7 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
       { name: "comment", comment: " item ", style: "block" },
       { name: "value", type: "boolean", value: true },
       { name: "endArray" },
-      { name: "endObject" },
+      { name: "endMap" },
       { name: "comment", comment: " trailing", style: "line" },
       { name: "endDocument" },
     ]);
@@ -109,8 +109,8 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
     resolver.startDocument();
     resolver.comment("note", "block");
     resolver.comment("no style");
-    resolver.startObject();
-    resolver.endObject();
+    resolver.startMap();
+    resolver.endMap();
     resolver.endDocument();
     resolver.close();
     const events = await Array.fromAsync(resolver);
@@ -118,8 +118,8 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
       { name: "startDocument", kind: "json" },
       { name: "comment", comment: "note", style: "block" },
       { name: "comment", comment: "no style" },
-      { name: "startObject" },
-      { name: "endObject" },
+      { name: "startMap" },
+      { name: "endMap" },
       { name: "endDocument" },
     ]);
   });

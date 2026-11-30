@@ -66,7 +66,7 @@ Every document format (JSON, XML, CSV, TOML, INI, YAML) follows the same streami
 - **`*TextToSA*TransformStream`** — parses text chunks into a stream of events.
 - **`SA*To*TextTransformStream`** — serializes events back into text.
 - **`SA*ToObjectTransformStream` / `ObjectToSA*TransformStream`** — converts between events and JavaScript values/objects (XML also provides `SAXToDOMTransformStream` / `DOMToSAXTransformStream` for DOM nodes).
-- **`ResolveToSA*ReadableStream`** — an imperative builder (`ReadableStream`) that *resolves* `*Resolver` method calls (e.g. `stream.startObject()`, `stream.key("a")`) into event chunks.
+- **`ResolveToSA*ReadableStream`** — an imperative builder (`ReadableStream`) that *resolves* `*Resolver` method calls (e.g. `stream.startMap()`, `stream.key("a")`) into event chunks.
 - **`*TextToSA*EventWritableStream`** — parses text and invokes callback hooks on a `SA*Handler`.
 - **`parse*Response`** — Fetch `Response` helpers built on `@simple-api-stream/core`'s `responseToTextStream()`.
 
@@ -346,10 +346,10 @@ Arrays, plain objects, primitives, `null`, objects with `toJSON()` (such as `Dat
 import { ResolveToSAJReadableStream } from "@simple-api-stream/json";
 
 const stream = new ResolveToSAJReadableStream();
-stream.startObject();
+stream.startMap();
 stream.key("name");
 stream.value("string", "Alice");
-stream.endObject();
+stream.endMap();
 stream.close(); // or use `using stream = new ResolveToSAJReadableStream()`
 
 const events = await Array.fromAsync(stream);
@@ -807,7 +807,7 @@ Events are plain objects with a `name` discriminator, so they can be narrowed wi
 | `startDocument` | `kind: "json"` |
 | `endDocument` | – |
 | `error` | `error: unknown` (emitted when `multiple: "json-seq"` and `errorToEvent: true`) |
-| `startObject` / `endObject` | – |
+| `startMap` / `endMap` | – |
 | `startArray` / `endArray` | – |
 | `key` | `key: string` |
 | `value` | `type: "string" \| "number" \| "boolean" \| "null"`, `value` |
@@ -817,13 +817,13 @@ Example for `{ "a": [1, null] }`:
 
 ```js
 { "name": "startDocument", "kind": "json" }
-{ "name": "startObject" }
+{ "name": "startMap" }
 { "name": "key", "key": "a" }
 { "name": "startArray" }
 { "name": "value", "type": "number", "value": 1 }
 { "name": "value", "type": "null", "value": null }
 { "name": "endArray" }
-{ "name": "endObject" }
+{ "name": "endMap" }
 { "name": "endDocument" }
 ```
 

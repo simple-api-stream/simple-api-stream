@@ -1,4 +1,4 @@
-import { CommentEvent, EndArrayEvent, EndDocumentEvent, EndObjectEvent, KeyEvent, StartArrayEvent, StartDocumentEvent, StartObjectEvent, ValueBooleanEvent, ValueNullEvent, ValueNumberEvent, ValueStringEvent } from "./event/index.js";
+import { CommentEvent, EndArrayEvent, EndDocumentEvent, EndMapEvent, KeyEvent, StartArrayEvent, StartDocumentEvent, StartMapEvent, ValueBooleanEvent, ValueNullEvent, ValueNumberEvent, ValueStringEvent } from "./event/index.js";
 import type { SAJEventInterface } from "./event-interface/index.js";
 import type { SAJResolver } from "./interface/SAJResolver.js";
 
@@ -24,17 +24,17 @@ export class ResolveToSAJReadableStream extends ReadableStream<SAJEventInterface
   }
 
   /**
-   * Enqueues a `StartObjectEvent`.
+   * Enqueues a `StartMapEvent`.
    */
-  startObject(): void {
-    this.#controller.enqueue(new StartObjectEvent());
+  startMap(): void {
+    this.#controller.enqueue(new StartMapEvent());
   }
 
   /**
-   * Enqueues an `EndObjectEvent`.
+   * Enqueues an `EndMapEvent`.
    */
-  endObject(): void {
-    this.#controller.enqueue(new EndObjectEvent());
+  endMap(): void {
+    this.#controller.enqueue(new EndMapEvent());
   }
 
   /**

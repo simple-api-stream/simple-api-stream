@@ -50,12 +50,12 @@ function* emitValueAsSAJ(value: unknown, ancestors: Set<object> = new Set()): Ge
       yield { name: "endArray" };
       return;
     }
-    yield { name: "startObject" };
+    yield { name: "startMap" };
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
       yield { name: "key", key: k };
       yield* emitValueAsSAJ(v, ancestors);
     }
-    yield { name: "endObject" };
+    yield { name: "endMap" };
   }
   finally {
     ancestors.delete(obj);

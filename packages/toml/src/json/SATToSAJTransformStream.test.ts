@@ -65,10 +65,10 @@ name = "beta"
       }));
     expect(events).toEqual([
       { name: "startDocument", kind: "json" },
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "key", key: "n" },
       { name: "value", type: "null", value: null },
-      { name: "endObject" },
+      { name: "endMap" },
       { name: "endDocument" },
     ]);
   });
@@ -82,10 +82,10 @@ name = "beta"
       stream.pipeThrough(new SATToSAJTransformStream({ makeDocument: false })),
     );
     expect(events).toEqual([
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "key", key: "a" },
       { name: "value", type: "number", value: 1 },
-      { name: "endObject" },
+      { name: "endMap" },
     ]);
   });
 });

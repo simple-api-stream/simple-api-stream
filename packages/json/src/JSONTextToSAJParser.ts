@@ -1,6 +1,6 @@
 import type { SimpleApiParser } from "@simple-api-stream/core";
 import { assertIsDefined, assertIsTrue, toErrorMessage } from "./utils/index.js";
-import { CommentEvent, EndArrayEvent, EndDocumentEvent, EndObjectEvent, ErrorEvent, KeyEvent, StartArrayEvent, StartDocumentEvent, StartObjectEvent, ValueBooleanEvent, ValueNullEvent, ValueNumberEvent, ValueStringEvent } from "./event/index.js";
+import { CommentEvent, EndArrayEvent, EndDocumentEvent, EndMapEvent, ErrorEvent, KeyEvent, StartArrayEvent, StartDocumentEvent, StartMapEvent, ValueBooleanEvent, ValueNullEvent, ValueNumberEvent, ValueStringEvent } from "./event/index.js";
 import type { SAJHandler } from "./interface/index.js";
 
 /**
@@ -12,7 +12,7 @@ export class JSONTextToSAJParserError extends Error implements Status {
   state: string;
   acc: string;
   key: string | null;
-  typeStack: ("object" | "array")[];
+  typeStack: ("map" | "array")[];
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "JSONTextToSAJParserError";
@@ -34,7 +34,7 @@ type Status = {
   get state(): string
   get acc(): string
   get key(): string | null
-  get typeStack(): ("object" | "array")[]
+  get typeStack(): ("map" | "array")[]
 };
 
 /**
@@ -82,7 +82,7 @@ export class JSONTextToSAJParser implements SimpleApiParser<string> {
   #acc = "";
   #commentAcc = "";
   #key: string | null = null;
-  #stack: ("object" | "array")[] = [];
+  #stack: ("map" | "array")[] = [];
   #handler: Partial<SAJHandler & JSONTextToSAJParserAdditionalHandler>;
   #skipDocument: boolean;
   #startDocumented: boolean = false;
@@ -263,9 +263,9 @@ export class JSONTextToSAJParser implements SimpleApiParser<string> {
     if (this.#tryStartComment(ch, this.#startDocument, "#startDocument")) return;
     switch (ch) {
       case "{":
-        this.#handler.onStartObject?.(new StartObjectEvent());
-        this.#stack.push("object");
-        this.#setState(this.#parseKeyOrEndObject, "KeyOrEndObject");
+        this.#handler.onStartMap?.(new StartMapEvent());
+        this.#stack.push("map");
+        this.#setState(this.#parseKeyOrEndMap, "KeyOrEndMap");
         return;
       case "[":
         this.#handler.onStartArray?.(new StartArrayEvent());
@@ -317,7 +317,7 @@ export class JSONTextToSAJParser implements SimpleApiParser<string> {
     if (isJsonWhitespace(ch)) return;
     if (this.#tryStartComment(ch, this.#parseKey, "Key")) return;
     if (this.#allowTrailingCommas && ch === "}") {
-      this.#handler.onEndObject?.(new EndObjectEvent());
+      this.#handler.onEndMap?.(new EndMapEvent());
       this.#stack.pop();
       this.#setState(this.#parseAfterValue, "AfterValue");
       return;
@@ -334,12 +334,12 @@ export class JSONTextToSAJParser implements SimpleApiParser<string> {
     throw this.#makeSyntaxError(`Unexpected token in object`, ch);
   };
 
-  #parseKeyOrEndObject(ch: Ch) {
+  #parseKeyOrEndMap(ch: Ch) {
     if (ch === EOL) throw this.#makeNotCompleteError();
     if (isJsonWhitespace(ch)) return;
-    if (this.#tryStartComment(ch, this.#parseKeyOrEndObject, "KeyOrEndObject")) return;
+    if (this.#tryStartComment(ch, this.#parseKeyOrEndMap, "KeyOrEndMap")) return;
     if (ch === "}") {
-      this.#handler.onEndObject?.(new EndObjectEvent());
+      this.#handler.onEndMap?.(new EndMapEvent());
       this.#stack.pop();
       this.#setState(this.#parseAfterValue, "AfterValue");
       return;
@@ -369,9 +369,9 @@ export class JSONTextToSAJParser implements SimpleApiParser<string> {
         this.#setState(this.#parseString(this.#emitKeyValue), "parseStringHandler");
         return;
       case "{":
-        this.#handler.onStartObject?.(new StartObjectEvent());
-        this.#stack.push("object");
-        this.#setState(this.#parseKeyOrEndObject, "KeyOrEndObject");
+        this.#handler.onStartMap?.(new StartMapEvent());
+        this.#stack.push("map");
+        this.#setState(this.#parseKeyOrEndMap, "KeyOrEndMap");
         return;
       case "[":
         this.#handler.onStartArray?.(new StartArrayEvent());
@@ -399,22 +399,22 @@ export class JSONTextToSAJParser implements SimpleApiParser<string> {
     this.#key = null;
     const parent = this.#stack.at(-1);
     assertIsDefined(parent, "not have parent");
-    if (parent === "object")
-      this.#setState(this.#parseCommaOrEndObject, "CommaOrEndObject");
+    if (parent === "map")
+      this.#setState(this.#parseCommaOrEndMap, "CommaOrEndMap");
     else
       this.#setState(this.#parseCommaOrEndArray, "CommaOrEndArray");
   };
 
-  #parseCommaOrEndObject(ch: Ch) {
+  #parseCommaOrEndMap(ch: Ch) {
     if (ch === EOL) throw this.#makeNotCompleteError();
     if (isJsonWhitespace(ch)) return;
-    if (this.#tryStartComment(ch, this.#parseCommaOrEndObject, "CommaOrEndObject")) return;
+    if (this.#tryStartComment(ch, this.#parseCommaOrEndMap, "CommaOrEndMap")) return;
     if (ch === ",") {
       this.#setState(this.#parseKey, "Key");
       return;
     }
     else if (ch === "}") {
-      this.#handler.onEndObject?.(new EndObjectEvent());
+      this.#handler.onEndMap?.(new EndMapEvent());
       this.#stack.pop();
       this.#setState(this.#parseAfterValue, "AfterValue");
       return;
@@ -480,9 +480,9 @@ export class JSONTextToSAJParser implements SimpleApiParser<string> {
     }
     const parent = this.#stack.at(-1);
     assertIsDefined(parent, "not have parent");
-    if (parent === "object") {
+    if (parent === "map") {
       this.#pos--;
-      this.#setState(this.#parseCommaOrEndObject, "CommaOrEndObject");
+      this.#setState(this.#parseCommaOrEndMap, "CommaOrEndMap");
       return;
     }
     this.#pos--;

@@ -50,10 +50,10 @@ export class SAJToSAYTransformStream extends TransformStream<SAJEventInterface, 
               controller.enqueue(new CommentEvent(event.comment));
             }
             break;
-          case "startObject":
+          case "startMap":
             controller.enqueue(new StartMappingEvent());
             break;
-          case "endObject":
+          case "endMap":
             controller.enqueue(new EndMappingEvent());
             break;
           case "startArray":

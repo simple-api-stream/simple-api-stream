@@ -1,8 +1,8 @@
 import type { EndArraySAJEventInterface } from "./EndArraySAJEventInterface.js";
-import type { EndObjectSAJEventInterface } from "./EndObjectSAJEventInterface.js";
+import type { EndMapSAJEventInterface } from "./EndMapSAJEventInterface.js";
 import type { KeySAJEventInterface } from "./KeySAJEventInterface.js";
 import type { StartArraySAJEventInterface } from "./StartArraySAJEventInterface.js";
-import type { StartObjectSAJEventInterface } from "./StartObjectSAJEventInterface.js";
+import type { StartMapSAJEventInterface } from "./StartMapSAJEventInterface.js";
 import type { ValueBooleanSAJEventInterface } from "./ValueBooleanSAJEventInterface.js";
 import type { ValueNullSAJEventInterface } from "./ValueNullSAJEventInterface.js";
 import type { ValueNumberSAJEventInterface } from "./ValueNumberSAJEventInterface.js";
@@ -18,8 +18,8 @@ import type { CommentSAJEventInterface } from "./CommentSAJEventInterface.js";
 export type SAJEventInterface
   = StartArraySAJEventInterface
     | EndArraySAJEventInterface
-    | StartObjectSAJEventInterface
-    | EndObjectSAJEventInterface
+    | StartMapSAJEventInterface
+    | EndMapSAJEventInterface
     | KeySAJEventInterface
     | ValueBooleanSAJEventInterface
     | ValueNullSAJEventInterface

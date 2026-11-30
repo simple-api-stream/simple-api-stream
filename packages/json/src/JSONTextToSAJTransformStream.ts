@@ -60,8 +60,8 @@ function toHandler(controller: TransformStreamDefaultController<SAJEventInterfac
     throw err;
   };
   const iterable = [
-    makeEntry("onStartObject", enqueue),
-    makeEntry("onEndObject", enqueue),
+    makeEntry("onStartMap", enqueue),
+    makeEntry("onEndMap", enqueue),
     makeEntry("onStartArray", enqueue),
     makeEntry("onEndArray", enqueue),
     makeEntry("onKey", enqueue),

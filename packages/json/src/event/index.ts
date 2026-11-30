@@ -4,9 +4,9 @@ export * from "./KeyEvent.js";
 
 export * from "./TypeEvent.js";
 
-// #region object
-export * from "./StartObjectEvent.js";
-export * from "./EndObjectEvent.js";
+// #region map
+export * from "./StartMapEvent.js";
+export * from "./EndMapEvent.js";
 // #endregion
 
 // #region array

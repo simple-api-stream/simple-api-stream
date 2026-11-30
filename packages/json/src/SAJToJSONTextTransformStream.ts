@@ -64,7 +64,7 @@ export type SAJToJSONTextTransformStreamOptions = {
   comments: boolean
 };
 const stacks = Object.freeze({
-  object: "object",
+  map: "map",
   array: "array",
   document: "document",
 } as const);
@@ -86,7 +86,7 @@ type Summarize = typeof summarize[keyof typeof summarize];
 export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterface, string> {
   #controller!: TransformStreamDefaultController<string>;
 
-  /** The type of container currently nested（"object" | "array" | "document"） */
+  /** The type of container currently nested（"map" | "array" | "document"） */
   #containerStack: Stacks[] = [];
   /** Whether it is the first element for each container (true = no element has appeared yet) */
   #firstItemStack: boolean[] = [];
@@ -193,12 +193,12 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
         return this.#startDocument();
       case "endDocument":
         return this.#endDocument();
-      case "startObject":
-        return this.#startStructure("object");
+      case "startMap":
+        return this.#startStructure("map");
       case "startArray":
         return this.#startStructure("array");
-      case "endObject":
-        return this.#endStructure("object");
+      case "endMap":
+        return this.#endStructure("map");
       case "endArray":
         return this.#endStructure("array");
       case "key":
@@ -251,8 +251,8 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
     return `${this.#lineBreak}${this.#indent.repeat(this.#firstItemStack.length)}`;
   }
 
-  #startStructure(type: typeof stacks.array | typeof stacks.object): string[] {
-    if (this.#peekContainerIsObject() && !this.#pendingValueForKey) {
+  #startStructure(type: typeof stacks.array | typeof stacks.map): string[] {
+    if (this.#peekContainerIsMap() && !this.#pendingValueForKey) {
       throw this.#makeError(`Unexpected start${type} in object without key`);
     }
     const out: string[] = [];
@@ -266,7 +266,7 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
         if (prefix) out.push(prefix);
       }
     }
-    out.push(type === stacks.object ? "{" : "[");
+    out.push(type === stacks.map ? "{" : "[");
     // Enter new container
     this.#containerStack.push(type);
     this.#firstItemStack.push(true);
@@ -292,7 +292,7 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
     }
   }
 
-  #endStructure(type: typeof stacks.array | typeof stacks.object): string[] {
+  #endStructure(type: typeof stacks.array | typeof stacks.map): string[] {
     if (this.#pendingValueForKey) {
       throw this.#makeError(`Unexpected end${type} while expecting value for key`);
     }
@@ -308,7 +308,7 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
       const prefix = this.#makeIndentPrefix();
       if (prefix) out.push(prefix);
     }
-    out.push(type === stacks.object ? "}" : "]");
+    out.push(type === stacks.map ? "}" : "]");
     // This structure is an item in its parent, so the parent will need a comma before the next item
     this.#markNotFirstItem();
     // Not immediately after a key once the structure ends
@@ -317,8 +317,8 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
   }
 
   #key({ key }: KeySAJEventInterface): string[] {
-    if (!this.#peekContainerIsObject()) {
-      const error = this.#makeError("Key event outside of object");
+    if (!this.#peekContainerIsMap()) {
+      const error = this.#makeError("Key event outside of map");
       Object.assign(error as unknown as Record<string, unknown>, { key });
       throw error;
     }
@@ -342,7 +342,7 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
   }
 
   #value(chunk: ValueSAJEventInterface): string[] {
-    if (this.#peekContainerIsObject() && !this.#pendingValueForKey) {
+    if (this.#peekContainerIsMap() && !this.#pendingValueForKey) {
       const error = this.#makeError("Unexpected value in object without key");
       Object.assign(error as unknown as Record<string, unknown>, { chunk });
       throw error;
@@ -409,8 +409,8 @@ export class SAJToJSONTextTransformStream extends TransformStream<SAJEventInterf
     this.#firstItemStack[this.#firstItemStack.length - 2] = false;
   }
 
-  #peekContainerIsObject(): boolean {
+  #peekContainerIsMap(): boolean {
     if (this.#containerStack.length === 0) return false;
-    return this.#containerStack.at(-1) === stacks.object;
+    return this.#containerStack.at(-1) === stacks.map;
   }
 }

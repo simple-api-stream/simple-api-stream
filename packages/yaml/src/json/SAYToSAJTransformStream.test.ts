@@ -44,10 +44,10 @@ describe("SAYToSAJTransformStream", () => {
         .pipeThrough(new SAYToSAJTransformStream({ makeDocument: false })),
     );
     expect(events).toEqual([
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "key", key: "a" },
       { name: "value", type: "number", value: 1 },
-      { name: "endObject" },
+      { name: "endMap" },
     ]);
 
     await expect(

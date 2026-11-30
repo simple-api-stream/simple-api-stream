@@ -148,11 +148,11 @@ export class SACToSAJTransformStream extends TransformStream<SACEventInterface, 
     else {
       this.#ensureArrayOpened();
     }
-    this.#emit(isObject ? { name: "startObject" } : { name: "startArray" });
+    this.#emit(isObject ? { name: "startMap" } : { name: "startArray" });
   }
 
   #endRowContainer(): void {
-    this.#emit(this.#rowIsObject ? { name: "endObject" } : { name: "endArray" });
+    this.#emit(this.#rowIsObject ? { name: "endMap" } : { name: "endArray" });
     if (this.#multiple && this.#makeDocument) {
       this.#emit({ name: "endDocument" });
     }

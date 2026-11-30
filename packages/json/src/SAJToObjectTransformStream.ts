@@ -127,7 +127,7 @@ export class SAJToObjectTransformStream<T> extends TransformStream<SAJEventInter
         if (!this.#inDocument) break;
         this.#inDocument = false;
         return;
-      case "startObject": {
+      case "startMap": {
         const container: unknown = {};
         this.#stack.push({ container });
         this.#setState(this.#inObject, "inObject");
@@ -162,7 +162,7 @@ export class SAJToObjectTransformStream<T> extends TransformStream<SAJEventInter
         this.#setState(this.#inObjectExpectingValue, "inObjectExpectingValue");
         return;
 
-      case "endObject": {
+      case "endMap": {
         this.#stack.pop();
         const obj = top.container;
         if (this.#stack.length > 0) {
@@ -201,7 +201,7 @@ export class SAJToObjectTransformStream<T> extends TransformStream<SAJEventInter
         this.#setState(this.#inObject, "inObject");
         return;
 
-      case "startObject": {
+      case "startMap": {
         const newObj: Record<string, unknown> = {};
         this.#setPropertyValue(obj, key, newObj);
         this.#stack.push({ container: newObj });
@@ -229,7 +229,7 @@ export class SAJToObjectTransformStream<T> extends TransformStream<SAJEventInter
         arr.push(event.value);
         return;
 
-      case "startObject": {
+      case "startMap": {
         const newObj: unknown = {};
         this.#stack.push({ container: newObj });
         this.#setState(this.#inObject, "inObject");

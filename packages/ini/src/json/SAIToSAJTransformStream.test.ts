@@ -37,10 +37,10 @@ describe("SAIToSAJTransformStream", () => {
         .pipeThrough(new SAIToSAJTransformStream({ makeDocument: false })),
     );
     expect(events).toEqual([
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "key", key: "a" },
       { name: "value", type: "string", value: "1" },
-      { name: "endObject" },
+      { name: "endMap" },
     ]);
   });
 });

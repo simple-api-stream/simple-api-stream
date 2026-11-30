@@ -60,7 +60,7 @@ for await (const obj of objects) {
 | `startDocument` | `kind: "json"` |
 | `endDocument` | – |
 | `error` | `error: unknown` (emitted when `multiple: "json-seq"` and `errorToEvent: true`) |
-| `startObject` / `endObject` | – |
+| `startMap` / `endMap` | – |
 | `startArray` / `endArray` | – |
 | `key` | `key: string` |
 | `value` | `type: "string" \| "number" \| "boolean" \| "null"`, `value` |

@@ -112,10 +112,10 @@ export class SAJToSACTransformStream extends TransformStream<SAJEventInterface, 
           inTopArray = false;
           return;
         }
-        if (chunk.name === "startObject" || chunk.name === "startArray") {
+        if (chunk.name === "startMap" || chunk.name === "startArray") {
           depth++;
         }
-        else if (chunk.name === "endObject" || chunk.name === "endArray") {
+        else if (chunk.name === "endMap" || chunk.name === "endArray") {
           depth--;
         }
         await rowWriter.write(chunk);

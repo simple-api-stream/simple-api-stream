@@ -1,17 +1,17 @@
-import type { CommentSAJEventInterface, EndArraySAJEventInterface, EndDocumentSAJEventInterface, EndObjectSAJEventInterface, ErrorSAJEventInterface, KeySAJEventInterface, StartArraySAJEventInterface, StartDocumentSAJEventInterface, StartObjectSAJEventInterface, ValueBooleanSAJEventInterface, ValueNullSAJEventInterface, ValueNumberSAJEventInterface, ValueStringSAJEventInterface } from "../event-interface/index.js";
+import type { CommentSAJEventInterface, EndArraySAJEventInterface, EndDocumentSAJEventInterface, EndMapSAJEventInterface, ErrorSAJEventInterface, KeySAJEventInterface, StartArraySAJEventInterface, StartDocumentSAJEventInterface, StartMapSAJEventInterface, ValueBooleanSAJEventInterface, ValueNullSAJEventInterface, ValueNumberSAJEventInterface, ValueStringSAJEventInterface } from "../event-interface/index.js";
 
 /**
  * Callback interface for consuming SAJ (Simple API for JSON) events.
  */
 export interface SAJHandler {
   /**
-   * Invoked when a JSON object starts.
+   * Invoked when a JSON map (object) starts.
    */
-  onStartObject: (arg: StartObjectSAJEventInterface) => void
+  onStartMap: (arg: StartMapSAJEventInterface) => void
   /**
-   * Invoked when a JSON object ends.
+   * Invoked when a JSON map (object) ends.
    */
-  onEndObject: (arg: EndObjectSAJEventInterface) => void
+  onEndMap: (arg: EndMapSAJEventInterface) => void
   /**
    * Invoked when a JSON array starts.
    */

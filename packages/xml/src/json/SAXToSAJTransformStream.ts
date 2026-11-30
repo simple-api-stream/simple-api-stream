@@ -104,7 +104,7 @@ export class SAXToSAJTransformStream extends TransformStream<SAXEventInterface, 
     if (this.#makeDocument) {
       this.#emit({ name: "startDocument", kind: "json" });
     }
-    this.#emit({ name: "startObject" });
+    this.#emit({ name: "startMap" });
     this.#emitStringProp("type", "document");
     this.#emit({ name: "key", key: "children" });
     this.#emit({ name: "startArray" });
@@ -112,7 +112,7 @@ export class SAXToSAJTransformStream extends TransformStream<SAXEventInterface, 
 
   #closeDocument(): void {
     this.#emit({ name: "endArray" });
-    this.#emit({ name: "endObject" });
+    this.#emit({ name: "endMap" });
     if (this.#makeDocument) {
       this.#emit({ name: "endDocument" });
     }
@@ -146,17 +146,17 @@ export class SAXToSAJTransformStream extends TransformStream<SAXEventInterface, 
         }
         case "startElement": {
           this.#ensureDocumentOpened();
-          this.#emit({ name: "startObject" });
+          this.#emit({ name: "startMap" });
           this.#emitStringProp("type", "element");
           this.#emitStringProp("tagName", event.tagName);
           this.#emit({ name: "key", key: "attrs" });
-          this.#emit({ name: "startObject" });
+          this.#emit({ name: "startMap" });
           if (event.attrs) {
             for (const [k, v] of Object.entries(event.attrs)) {
               this.#emitStringProp(k, v);
             }
           }
-          this.#emit({ name: "endObject" });
+          this.#emit({ name: "endMap" });
           if (event.selfClosing) {
             this.#emit({ name: "key", key: "selfClosing" });
             this.#emit({ name: "value", type: "boolean", value: true });
@@ -176,7 +176,7 @@ export class SAXToSAJTransformStream extends TransformStream<SAXEventInterface, 
           }
           this.#openTags.pop();
           this.#emit({ name: "endArray" });
-          this.#emit({ name: "endObject" });
+          this.#emit({ name: "endMap" });
           break;
         }
         case "text": {
@@ -184,18 +184,18 @@ export class SAXToSAJTransformStream extends TransformStream<SAXEventInterface, 
             break;
           }
           this.#ensureDocumentOpened();
-          this.#emit({ name: "startObject" });
+          this.#emit({ name: "startMap" });
           this.#emitStringProp("type", "text");
           this.#emitStringProp("text", event.text);
-          this.#emit({ name: "endObject" });
+          this.#emit({ name: "endMap" });
           break;
         }
         case "cdata": {
           this.#ensureDocumentOpened();
-          this.#emit({ name: "startObject" });
+          this.#emit({ name: "startMap" });
           this.#emitStringProp("type", "cdata");
           this.#emitStringProp("cdata", event.cdata);
-          this.#emit({ name: "endObject" });
+          this.#emit({ name: "endMap" });
           break;
         }
         case "comment": {
@@ -203,15 +203,15 @@ export class SAXToSAJTransformStream extends TransformStream<SAXEventInterface, 
             break;
           }
           this.#ensureDocumentOpened();
-          this.#emit({ name: "startObject" });
+          this.#emit({ name: "startMap" });
           this.#emitStringProp("type", "comment");
           this.#emitStringProp("comment", event.comment);
-          this.#emit({ name: "endObject" });
+          this.#emit({ name: "endMap" });
           break;
         }
         case "processingInstruction": {
           this.#ensureDocumentOpened();
-          this.#emit({ name: "startObject" });
+          this.#emit({ name: "startMap" });
           this.#emitStringProp("type", "processingInstruction");
           this.#emitStringProp("target", event.target);
           this.#emitStringProp("data", event.data);
@@ -224,12 +224,12 @@ export class SAXToSAJTransformStream extends TransformStream<SAXEventInterface, 
             this.#emitStringProp("contentType", event.type);
             this.#emitStringProp("href", event.href);
           }
-          this.#emit({ name: "endObject" });
+          this.#emit({ name: "endMap" });
           break;
         }
         case "doctype": {
           this.#ensureDocumentOpened();
-          this.#emit({ name: "startObject" });
+          this.#emit({ name: "startMap" });
           this.#emitStringProp("type", "doctype");
           this.#emitStringProp("root", event.root);
           if (event.dtdType === "PUBLIC") {
@@ -251,7 +251,7 @@ export class SAXToSAJTransformStream extends TransformStream<SAXEventInterface, 
             }
             this.#emit({ name: "endArray" });
           }
-          this.#emit({ name: "endObject" });
+          this.#emit({ name: "endMap" });
           break;
         }
         default: {

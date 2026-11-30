@@ -54,10 +54,10 @@ export class SAJToSACBTransformStream extends TransformStream<SAJEventInterface,
           case "endArray":
             controller.enqueue(new EndArrayEvent());
             return;
-          case "startObject":
+          case "startMap":
             controller.enqueue(new StartMapEvent(undefined, true));
             return;
-          case "endObject":
+          case "endMap":
             controller.enqueue(new EndMapEvent());
             return;
           case "key":
