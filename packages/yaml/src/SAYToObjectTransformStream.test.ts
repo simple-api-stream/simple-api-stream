@@ -109,14 +109,14 @@ describe("SAYToObjectTransformStream", () => {
     const invalidSequences: eventInterfaces.SAYEventInterface[][] = [
       [{ name: "endDocument" }],
       [{ name: "startDocument", kind: "yaml" }, { name: "startDocument", kind: "yaml" }],
-      [{ name: "startDocument", kind: "yaml" }, { name: "startMapping" }, { name: "endDocument" }],
-      [{ name: "startMapping" }],
-      [{ name: "endMapping" }],
-      [{ name: "startMapping" }, { name: "key", key: "a" }, { name: "endMapping" }],
-      [{ name: "endSequence" }],
+      [{ name: "startDocument", kind: "yaml" }, { name: "startMap" }, { name: "endDocument" }],
+      [{ name: "startMap" }],
+      [{ name: "endMap" }],
+      [{ name: "startMap" }, { name: "key", key: "a" }, { name: "endMap" }],
+      [{ name: "endArray" }],
       [{ name: "key", key: "a" }],
-      [{ name: "startMapping" }, { name: "key", key: "a" }, { name: "key", key: "b" }],
-      [{ name: "startMapping" }, { name: "scalar", type: "number", value: 1 }],
+      [{ name: "startMap" }, { name: "key", key: "a" }, { name: "key", key: "b" }],
+      [{ name: "startMap" }, { name: "scalar", type: "number", value: 1 }],
       [{ name: "scalar", type: "number", value: 1 }, { name: "scalar", type: "number", value: 2 }],
     ];
 

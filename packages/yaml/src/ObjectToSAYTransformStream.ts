@@ -2,13 +2,13 @@ import type { SAYEventInterface } from "./event-interface/index.js";
 import {
   AliasEvent,
   EndDocumentEvent,
-  EndMappingEvent,
-  EndSequenceEvent,
+  EndMapEvent,
+  EndArrayEvent,
   KeyEvent,
   ScalarEvent,
   StartDocumentEvent,
-  StartMappingEvent,
-  StartSequenceEvent,
+  StartMapEvent,
+  StartArrayEvent,
 } from "./event/index.js";
 import { toErrorMessage } from "./utils/index.js";
 
@@ -246,15 +246,15 @@ export class ObjectToSAYTransformStream<T = unknown> extends TransformStream<T, 
     try {
       const meta = anchor !== undefined ? { anchor } : undefined;
       if (Array.isArray(value)) {
-        yield new StartSequenceEvent(meta);
+        yield new StartArrayEvent(meta);
         for (const item of value) {
           yield* this.#emitValue(item, true, ancestors, sharedAnchors, emittedAnchors);
         }
-        yield new EndSequenceEvent();
+        yield new EndArrayEvent();
         return true;
       }
 
-      yield new StartMappingEvent(meta);
+      yield new StartMapEvent(meta);
       for (const [k, v] of Object.entries(value)) {
         const events: SAYEventInterface[] = [];
         const emitted = this.#collectValue(v, ancestors, sharedAnchors, emittedAnchors, events);
@@ -263,7 +263,7 @@ export class ObjectToSAYTransformStream<T = unknown> extends TransformStream<T, 
           yield* events;
         }
       }
-      yield new EndMappingEvent();
+      yield new EndMapEvent();
       return true;
     }
     finally {

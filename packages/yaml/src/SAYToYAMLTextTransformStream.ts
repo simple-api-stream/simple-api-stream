@@ -282,7 +282,7 @@ export class SAYToYAMLTextTransformStream extends TransformStream<SAYEventInterf
       throw this.#makeError(`Unexpected end${type === "mapping" ? "Mapping" : "Sequence"}`);
     }
     if (frame.expectingValue) {
-      throw this.#makeError("Unexpected endMapping while awaiting value");
+      throw this.#makeError("Unexpected endMap while awaiting value");
     }
     if (frame.flow) {
       this.#emit(type === "mapping" ? "}" : "]");
@@ -332,16 +332,16 @@ export class SAYToYAMLTextTransformStream extends TransformStream<SAYEventInterf
           this.#emit(`${indent}#${event.comment}${this.#lineBreak}`);
         }
         break;
-      case "startMapping":
+      case "startMap":
         this.#startCollection("mapping", event);
         break;
-      case "endMapping":
+      case "endMap":
         this.#endCollection("mapping");
         break;
-      case "startSequence":
+      case "startArray":
         this.#startCollection("sequence", event);
         break;
-      case "endSequence":
+      case "endArray":
         this.#endCollection("sequence");
         break;
       case "key": {

@@ -1,14 +1,14 @@
 import type {
   AliasEvent,
   CommentEvent,
+  EndArrayEvent,
   EndDocumentEvent,
-  EndMappingEvent,
-  EndSequenceEvent,
+  EndMapEvent,
   KeyEvent,
   ScalarEvent,
+  StartArrayEvent,
   StartDocumentEvent,
-  StartMappingEvent,
-  StartSequenceEvent,
+  StartMapEvent,
 } from "../event/index.js";
 import type { ScalarValueType } from "../event-interface/index.js";
 
@@ -19,10 +19,10 @@ export interface SAYResolver {
   startDocument(...args: ConstructorParameters<typeof StartDocumentEvent>): void
   endDocument(...args: ConstructorParameters<typeof EndDocumentEvent>): void
   comment(...args: ConstructorParameters<typeof CommentEvent>): void
-  startMapping(...args: ConstructorParameters<typeof StartMappingEvent>): void
-  endMapping(...args: ConstructorParameters<typeof EndMappingEvent>): void
-  startSequence(...args: ConstructorParameters<typeof StartSequenceEvent>): void
-  endSequence(...args: ConstructorParameters<typeof EndSequenceEvent>): void
+  startMap(...args: ConstructorParameters<typeof StartMapEvent>): void
+  endMap(...args: ConstructorParameters<typeof EndMapEvent>): void
+  startArray(...args: ConstructorParameters<typeof StartArrayEvent>): void
+  endArray(...args: ConstructorParameters<typeof EndArrayEvent>): void
   key(...args: ConstructorParameters<typeof KeyEvent>): void
   scalar<VT extends ScalarValueType>(...args: ConstructorParameters<typeof ScalarEvent<VT>>): void
   alias(...args: ConstructorParameters<typeof AliasEvent>): void

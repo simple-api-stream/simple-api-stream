@@ -3,13 +3,13 @@ import {
   AliasEvent,
   CommentEvent,
   EndDocumentEvent,
-  EndMappingEvent,
-  EndSequenceEvent,
+  EndMapEvent,
+  EndArrayEvent,
   KeyEvent,
   ScalarEvent,
   StartDocumentEvent,
-  StartMappingEvent,
-  StartSequenceEvent,
+  StartMapEvent,
+  StartArrayEvent,
 } from "./event/index.js";
 import type { SAYEventInterface, ScalarStyle } from "./event-interface/index.js";
 import type { SAYHandler } from "./interface/index.js";
@@ -305,17 +305,17 @@ export class YAMLTextToSAYParser implements SimpleApiParser<string> {
       case "comment":
         this.#handler.onComment?.(event);
         break;
-      case "startMapping":
-        this.#handler.onStartMapping?.(event);
+      case "startMap":
+        this.#handler.onStartMap?.(event);
         break;
-      case "endMapping":
-        this.#handler.onEndMapping?.(event);
+      case "endMap":
+        this.#handler.onEndMap?.(event);
         break;
-      case "startSequence":
-        this.#handler.onStartSequence?.(event);
+      case "startArray":
+        this.#handler.onStartArray?.(event);
         break;
-      case "endSequence":
-        this.#handler.onEndSequence?.(event);
+      case "endArray":
+        this.#handler.onEndArray?.(event);
         break;
       case "key":
         this.#handler.onKey?.(event);
@@ -359,10 +359,10 @@ export class YAMLTextToSAYParser implements SimpleApiParser<string> {
       this.#emitEvent(new ScalarEvent("null", null, { style: "plain", ...frame.pendingMeta }).toInterface());
     }
     if (frame.type === "mapping") {
-      this.#emitEvent(new EndMappingEvent());
+      this.#emitEvent(new EndMapEvent());
     }
     else {
-      this.#emitEvent(new EndSequenceEvent());
+      this.#emitEvent(new EndArrayEvent());
     }
   }
 
@@ -659,7 +659,7 @@ export class YAMLTextToSAYParser implements SimpleApiParser<string> {
         const meta = top?.expectingValue ? top.pendingMeta : this.#pendingRootMeta;
         this.#pendingRootMeta = undefined;
         this.#consumeValueSlot();
-        this.#emitEvent(new StartSequenceEvent(meta));
+        this.#emitEvent(new StartArrayEvent(meta));
         this.#stack.push({ type: "sequence", indent, expectingValue: false });
       }
       else if (top.expectingValue) {
@@ -692,7 +692,7 @@ export class YAMLTextToSAYParser implements SimpleApiParser<string> {
         const meta = top?.expectingValue ? top.pendingMeta : this.#pendingRootMeta;
         this.#pendingRootMeta = undefined;
         this.#consumeValueSlot();
-        this.#emitEvent(new StartMappingEvent(meta));
+        this.#emitEvent(new StartMapEvent(meta));
         top = { type: "mapping", indent, expectingValue: false };
         this.#stack.push(top);
       }

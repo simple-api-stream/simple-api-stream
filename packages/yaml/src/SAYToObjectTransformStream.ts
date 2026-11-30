@@ -201,7 +201,7 @@ export class SAYToObjectTransformStream<T = unknown> extends TransformStream<SAY
         break;
       case "comment":
         break;
-      case "startMapping": {
+      case "startMap": {
         const target: Record<string, unknown> = {};
         const parent = this.#stack[this.#stack.length - 1];
         if (this.#mergeKeys && parent?.type === "mapping" && parent.pendingKey === "<<") {
@@ -215,13 +215,13 @@ export class SAYToObjectTransformStream<T = unknown> extends TransformStream<SAY
         }
         break;
       }
-      case "endMapping": {
+      case "endMap": {
         const frame = this.#stack.pop();
         if (!frame || frame.type !== "mapping") {
-          throw this.#makeError("Unexpected endMapping");
+          throw this.#makeError("Unexpected endMap");
         }
         if (frame.pendingKey !== null) {
-          throw this.#makeError("Unexpected endMapping with pending key");
+          throw this.#makeError("Unexpected endMap with pending key");
         }
         if (frame.pendingMerge) {
           const parent = this.#stack[this.#stack.length - 1] as Extract<ContainerFrame, { type: "mapping" }>;
@@ -229,7 +229,7 @@ export class SAYToObjectTransformStream<T = unknown> extends TransformStream<SAY
         }
         break;
       }
-      case "startSequence": {
+      case "startArray": {
         const target: unknown[] = [];
         const parent = this.#stack[this.#stack.length - 1];
         if (this.#mergeKeys && parent?.type === "mapping" && parent.pendingKey === "<<") {
@@ -243,10 +243,10 @@ export class SAYToObjectTransformStream<T = unknown> extends TransformStream<SAY
         }
         break;
       }
-      case "endSequence": {
+      case "endArray": {
         const frame = this.#stack.pop();
         if (!frame || frame.type !== "sequence") {
-          throw this.#makeError("Unexpected endSequence");
+          throw this.#makeError("Unexpected endArray");
         }
         if (frame.pendingMerge) {
           const parent = this.#stack[this.#stack.length - 1] as Extract<ContainerFrame, { type: "mapping" }>;

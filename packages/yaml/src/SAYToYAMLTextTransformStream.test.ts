@@ -22,20 +22,20 @@ describe("SAYToYAMLTextTransformStream", () => {
     const stream = new ResolveToSAYReadableStream((r) => {
       r.startDocument();
       r.comment(" header");
-      r.startMapping({ anchor: "root", tag: "!doc" });
+      r.startMap({ anchor: "root", tag: "!doc" });
       r.comment(" inside mapping");
       r.key("title");
       r.scalar("string", "hello", { tag: "!!str" });
       r.key("quoted");
       r.scalar("string", "true");
       r.key("emptyMap");
-      r.startMapping({ anchor: "em" });
-      r.endMapping();
+      r.startMap({ anchor: "em" });
+      r.endMap();
       r.key("emptySeq");
-      r.startSequence({ tag: "!empty" });
-      r.endSequence();
+      r.startArray({ tag: "!empty" });
+      r.endArray();
       r.key("flow");
-      r.startSequence({ flow: true, anchor: "f" });
+      r.startArray({ flow: true, anchor: "f" });
       r.scalar("number", 1);
       r.scalar("number", Number.POSITIVE_INFINITY);
       r.scalar("number", Number.NEGATIVE_INFINITY);
@@ -43,23 +43,23 @@ describe("SAYToYAMLTextTransformStream", () => {
       r.scalar("boolean", true);
       r.scalar("boolean", false);
       r.scalar("null", null);
-      r.startSequence({ flow: true });
+      r.startArray({ flow: true });
       r.alias("em");
-      r.endSequence();
-      r.endSequence();
+      r.endArray();
+      r.endArray();
       r.key("ref");
       r.alias("f");
-      r.endMapping();
+      r.endMap();
       r.endDocument();
 
       // Second document triggers automatic ---
       r.startDocument();
-      r.startMapping({ flow: true });
+      r.startMap({ flow: true });
       r.key("a");
       r.scalar("string", "x");
       r.key("b");
       r.scalar("number", 2);
-      r.endMapping();
+      r.endMap();
       r.endDocument();
     });
 
@@ -92,8 +92,8 @@ describe("SAYToYAMLTextTransformStream", () => {
     const bare = (await Array.fromAsync(
       from([
         { name: "comment" as const, comment: "ignored" },
-        { name: "startMapping" as const },
-        { name: "endMapping" as const },
+        { name: "startMap" as const },
+        { name: "endMap" as const },
       ]).pipeThrough(new SAYToYAMLTextTransformStream({ comments: false, summarize: false })),
     )).join("");
     expect(bare).toBe("{}\n");
@@ -101,13 +101,13 @@ describe("SAYToYAMLTextTransformStream", () => {
     // Non-empty anchored block child mapping
     const anchoredChild = (await Array.fromAsync(
       from([
-        { name: "startMapping" as const },
+        { name: "startMap" as const },
         { name: "key" as const, key: "sub" },
-        { name: "startMapping" as const, anchor: "s" },
+        { name: "startMap" as const, anchor: "s" },
         { name: "key" as const, key: "k" },
         { name: "scalar" as const, type: "number" as const, value: 1 },
-        { name: "endMapping" as const },
-        { name: "endMapping" as const },
+        { name: "endMap" as const },
+        { name: "endMap" as const },
       ]).pipeThrough(new SAYToYAMLTextTransformStream({ summarize: true })),
     )).join("");
     expect(anchoredChild).toBe("sub: &s\n  k: 1\n");
@@ -166,13 +166,13 @@ describe("SAYToYAMLTextTransformStream", () => {
     const invalidSequences: eventInterfaces.SAYEventInterface[][] = [
       [{ name: "startDocument", kind: "yaml" }, { name: "startDocument", kind: "yaml" }],
       [{ name: "endDocument" }],
-      [{ name: "startDocument", kind: "yaml" }, { name: "startMapping" }, { name: "endDocument" }],
+      [{ name: "startDocument", kind: "yaml" }, { name: "startMap" }, { name: "endDocument" }],
       [{ name: "key", key: "a" }],
-      [{ name: "startMapping" }, { name: "key", key: "a" }, { name: "key", key: "b" }],
-      [{ name: "startMapping" }, { name: "key", key: "a" }, { name: "endMapping" }],
-      [{ name: "endMapping" }],
-      [{ name: "endSequence" }],
-      [{ name: "startMapping" }],
+      [{ name: "startMap" }, { name: "key", key: "a" }, { name: "key", key: "b" }],
+      [{ name: "startMap" }, { name: "key", key: "a" }, { name: "endMap" }],
+      [{ name: "endMap" }],
+      [{ name: "endArray" }],
+      [{ name: "startMap" }],
     ];
 
     for (const seq of invalidSequences) {

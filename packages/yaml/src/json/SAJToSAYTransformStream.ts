@@ -2,13 +2,13 @@ import type { eventInterfaces } from "@simple-api-stream/json";
 import {
   CommentEvent,
   EndDocumentEvent,
-  EndMappingEvent,
-  EndSequenceEvent,
+  EndMapEvent,
+  EndArrayEvent,
   KeyEvent,
   ScalarEvent,
   StartDocumentEvent,
-  StartMappingEvent,
-  StartSequenceEvent,
+  StartMapEvent,
+  StartArrayEvent,
 } from "../event/index.js";
 import type { SAYEventInterface } from "../event-interface/index.js";
 
@@ -51,16 +51,16 @@ export class SAJToSAYTransformStream extends TransformStream<SAJEventInterface, 
             }
             break;
           case "startMap":
-            controller.enqueue(new StartMappingEvent());
+            controller.enqueue(new StartMapEvent());
             break;
           case "endMap":
-            controller.enqueue(new EndMappingEvent());
+            controller.enqueue(new EndMapEvent());
             break;
           case "startArray":
-            controller.enqueue(new StartSequenceEvent());
+            controller.enqueue(new StartArrayEvent());
             break;
           case "endArray":
-            controller.enqueue(new EndSequenceEvent());
+            controller.enqueue(new EndArrayEvent());
             break;
           case "key":
             controller.enqueue(new KeyEvent(event.key));

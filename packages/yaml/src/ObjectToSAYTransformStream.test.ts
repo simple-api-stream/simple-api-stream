@@ -52,10 +52,10 @@ describe("ObjectToSAYTransformStream", () => {
       from([input, undefined]).pipeThrough(new ObjectToSAYTransformStream({ makeDocument: false })),
     );
     expect(ignored).toEqual([
-      { name: "startMapping" },
+      { name: "startMap" },
       { name: "key", key: "a" },
       { name: "scalar", type: "number", value: 1 },
-      { name: "endMapping" },
+      { name: "endMap" },
     ]);
 
     const nullConverter = new ObjectToSAYTransformStream({ makeDocument: false, unSupported: "null" });
@@ -64,12 +64,12 @@ describe("ObjectToSAYTransformStream", () => {
       from([{ u: undefined, d: new Date("invalid") }]).pipeThrough(nullConverter),
     );
     expect(nulled).toEqual([
-      { name: "startMapping" },
+      { name: "startMap" },
       { name: "key", key: "u" },
       { name: "scalar", type: "null", value: null },
       { name: "key", key: "d" },
       { name: "scalar", type: "null", value: null },
-      { name: "endMapping" },
+      { name: "endMap" },
     ]);
 
     const errConverter = new ObjectToSAYTransformStream({ unSupported: "error" });
@@ -85,10 +85,10 @@ describe("ObjectToSAYTransformStream", () => {
     expect(custom.status.unSupported[0]).toBe("custom");
     const customEvents = await Array.fromAsync(from([{ n: 10n, skipMe: undefined }]).pipeThrough(custom));
     expect(customEvents).toEqual([
-      { name: "startMapping" },
+      { name: "startMap" },
       { name: "key", key: "n" },
       { name: "scalar", type: "number", value: 10 },
-      { name: "endMapping" },
+      { name: "endMap" },
     ]);
 
     // Custom handler returning another unsupported value errors

@@ -2,13 +2,13 @@ import {
   AliasEvent,
   CommentEvent,
   EndDocumentEvent,
-  EndMappingEvent,
-  EndSequenceEvent,
+  EndMapEvent,
+  EndArrayEvent,
   KeyEvent,
   ScalarEvent,
   StartDocumentEvent,
-  StartMappingEvent,
-  StartSequenceEvent,
+  StartMapEvent,
+  StartArrayEvent,
 } from "./event/index.js";
 import type { SAYEventInterface, ScalarValueType } from "./event-interface/index.js";
 import type { SAYResolver } from "./interface/index.js";
@@ -55,20 +55,20 @@ export class ResolveToSAYReadableStream extends ReadableStream<SAYEventInterface
     this.#controller.enqueue(new CommentEvent(...args));
   }
 
-  startMapping(...args: ConstructorParameters<typeof StartMappingEvent>): void {
-    this.#controller.enqueue(new StartMappingEvent(...args));
+  startMap(...args: ConstructorParameters<typeof StartMapEvent>): void {
+    this.#controller.enqueue(new StartMapEvent(...args));
   }
 
-  endMapping(...args: ConstructorParameters<typeof EndMappingEvent>): void {
-    this.#controller.enqueue(new EndMappingEvent(...args));
+  endMap(...args: ConstructorParameters<typeof EndMapEvent>): void {
+    this.#controller.enqueue(new EndMapEvent(...args));
   }
 
-  startSequence(...args: ConstructorParameters<typeof StartSequenceEvent>): void {
-    this.#controller.enqueue(new StartSequenceEvent(...args));
+  startArray(...args: ConstructorParameters<typeof StartArrayEvent>): void {
+    this.#controller.enqueue(new StartArrayEvent(...args));
   }
 
-  endSequence(...args: ConstructorParameters<typeof EndSequenceEvent>): void {
-    this.#controller.enqueue(new EndSequenceEvent(...args));
+  endArray(...args: ConstructorParameters<typeof EndArrayEvent>): void {
+    this.#controller.enqueue(new EndArrayEvent(...args));
   }
 
   key(...args: ConstructorParameters<typeof KeyEvent>): void {

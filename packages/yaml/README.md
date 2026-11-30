@@ -72,8 +72,8 @@ const jsonText = yamlTextStream
 | `startDocument` | `kind: "yaml"` |
 | `endDocument` | – |
 | `comment` | `comment: string` (emitted when `comments: true`) |
-| `startMapping` / `endMapping` | `flow?: boolean`, `anchor?: string`, `tag?: string` |
-| `startSequence` / `endSequence` | `flow?: boolean`, `anchor?: string`, `tag?: string` |
+| `startMap` / `endMap` | `flow?: boolean`, `anchor?: string`, `tag?: string` |
+| `startArray` / `endArray` | `flow?: boolean`, `anchor?: string`, `tag?: string` |
 | `key` | `key: string` |
 | `scalar` | `type: "string" \| "number" \| "boolean" \| "null"`, `value`, `style?: "plain" \| "single" \| "double" \| "literal" \| "folded"`, `anchor?: string`, `tag?: string` |
 | `alias` | `alias: string` |
