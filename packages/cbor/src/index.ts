@@ -41,6 +41,7 @@ export {
 export {
   ObjectToSACBTransformStream,
   ObjectToSACBTransformStreamError,
+  type CBORTagEncoder,
   type ObjectToSACBTransformStreamOptions,
   type ObjectToSACBUnsupportedHandler,
 } from "./ObjectToSACBTransformStream.js";

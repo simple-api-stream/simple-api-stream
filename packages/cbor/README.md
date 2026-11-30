@@ -65,6 +65,48 @@ const jsonText = cborByteStream
   .pipeThrough(new SAJToJSONTextTransformStream({ indent: 2 }));
 ```
 
+### Semantic Tags (Custom Types)
+
+CBOR semantic tags (Major Type 6) are supported end-to-end:
+
+- **Built-in RFC 8949 tags (`tags: true`, default)**: Tag 0/1 (`Date`) and Tag 2/3 (`bigint` bignums) are decoded automatically, and `Date` / out-of-64-bit `bigint` values are encoded automatically.
+- **Custom encoders & decoders**: Pass `encodeTag` to `ObjectToSACBTransformStream` and `tags` to `SACBToObjectTransformStream`:
+
+```ts
+import {
+  CBORBinaryToSACBTransformStream,
+  ObjectToSACBTransformStream,
+  SACBToCBORBinaryTransformStream,
+  SACBToObjectTransformStream,
+} from "@simple-api-stream/cbor";
+
+class CustomURI {
+  href: string;
+  constructor(href: string) {
+    this.href = href;
+  }
+}
+
+// Encode custom class -> Tag 32 (URI)
+const encoded = sourceStream
+  .pipeThrough(new ObjectToSACBTransformStream({
+    encodeTag: (value) =>
+      value instanceof CustomURI ? { tag: 32, value: value.href } : undefined,
+  }))
+  .pipeThrough(new SACBToCBORBinaryTransformStream());
+
+// Decode Tag 32 -> custom class
+const decoded = encoded
+  .pipeThrough(new CBORBinaryToSACBTransformStream())
+  .pipeThrough(new SACBToObjectTransformStream({
+    tags: {
+      32: (value) => new CustomURI(String(value)),
+    },
+  }));
+```
+
+- **Unknown tags**: Pass `preserveUnknownTags: true` to preserve unregistered tags as `CBORTaggedValue(tag, value)` instances, which also round-trip through `ObjectToSACBTransformStream`.
+
 ## SACB Events
 
 | `name` | Extra fields |

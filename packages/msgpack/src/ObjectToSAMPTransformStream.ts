@@ -36,6 +36,14 @@ export type ObjectToSAMPUnsupportedHandler =
   | "null";
 
 /**
+ * Custom encoder hook for mapping arbitrary JavaScript values into MessagePack extension (`ext`) payloads.
+ * Return `null` or `undefined` to fall back to default encoding.
+ */
+export type MsgPackExtEncoder = (
+  value: unknown,
+) => { extType: number, data: Uint8Array } | MsgPackExtValue | null | undefined;
+
+/**
  * Configuration options for `ObjectToSAMPTransformStream`.
  */
 export type ObjectToSAMPTransformStreamOptions = {
@@ -45,6 +53,8 @@ export type ObjectToSAMPTransformStreamOptions = {
   ignoreUndefined?: boolean
   /** How to handle unsupported values (`undefined` at top level / in arrays, `function`, `symbol`): `"throw"` (default), `"skip"`, or `"null"`. */
   unSupported?: ObjectToSAMPUnsupportedHandler
+  /** Optional custom encoder hook invoked for object values before built-in / plain-object serialization. */
+  encodeExt?: MsgPackExtEncoder
 };
 
 const MAX_UINT64 = 0xffffffffffffffffn;
@@ -58,6 +68,7 @@ export class ObjectToSAMPTransformStream<T = unknown> extends TransformStream<T,
     const makeDocument = options.makeDocument ?? true;
     const ignoreUndefined = options.ignoreUndefined ?? true;
     const unSupported = options.unSupported ?? "throw";
+    const encodeExt = options.encodeExt;
 
     const isUnsupported = (v: unknown): boolean =>
       v === undefined || typeof v === "function" || typeof v === "symbol";
@@ -107,6 +118,13 @@ export class ObjectToSAMPTransformStream<T = unknown> extends TransformStream<T,
       if (value instanceof MsgPackExtValue) {
         controller.enqueue(new ValueExtEvent(value.extType, value.data));
         return true;
+      }
+      if (encodeExt) {
+        const custom = encodeExt(value);
+        if (custom != null) {
+          controller.enqueue(new ValueExtEvent(custom.extType, custom.data));
+          return true;
+        }
       }
       if (value instanceof Uint8Array) {
         controller.enqueue(new ValueBytesEvent(value));

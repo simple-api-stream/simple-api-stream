@@ -504,6 +504,33 @@ describe("ObjectToSACBTransformStream & SACBToObjectTransformStream", () => {
     const bigTagBytes = concatBytes([encodeHead(6, 0xffffffffffffffffn), new Uint8Array([0x01])]);
     expect(await decodeCBOR(bigTagBytes, { object: { preserveUnknownTags: true } })).toEqual([new CBORTaggedValue(0xffffffffffffffffn, 1)]);
     expect(await decodeCBOR("db000000000000006401", { object: { preserveUnknownTags: true } })).toEqual([new CBORTaggedValue(100, 1)]);
+
+    // Custom encodeTag hook + tags decoder round-trip
+    class CustomBox {
+      label: string;
+      constructor(label: string) {
+        this.label = label;
+      }
+    }
+    const tagEncoded = await encodeToBytes(
+      [{ box: new CustomBox("hello"), plain: { x: 1 } }],
+      {
+        encodeTag: (v) => {
+          if (v instanceof CustomBox) return { tag: 500, value: v.label };
+          return undefined;
+        },
+      },
+    );
+    const [tagDecoded] = await decodeCBOR<{ box: CustomBox, plain: { x: number } }>(tagEncoded, {
+      object: {
+        tags: {
+          500: val => new CustomBox(String(val)),
+        },
+      },
+    });
+    expect(tagDecoded.box).toBeInstanceOf(CustomBox);
+    expect(tagDecoded.box.label).toBe("hello");
+    expect(tagDecoded.plain).toEqual({ x: 1 });
   });
 
   it("rejects malformed event sequences in SACBToObjectTransformStream", async () => {

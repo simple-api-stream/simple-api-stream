@@ -41,6 +41,7 @@ export {
 export {
   ObjectToSAMPTransformStream,
   ObjectToSAMPTransformStreamError,
+  type MsgPackExtEncoder,
   type ObjectToSAMPTransformStreamOptions,
   type ObjectToSAMPUnsupportedHandler,
 } from "./ObjectToSAMPTransformStream.js";

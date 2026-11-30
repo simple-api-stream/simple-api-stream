@@ -39,6 +39,14 @@ export type ObjectToSACBUnsupportedHandler =
   | "undefined";
 
 /**
+ * Custom encoder hook for mapping arbitrary JavaScript values into CBOR semantic tags.
+ * Return `null` or `undefined` to fall back to default encoding.
+ */
+export type CBORTagEncoder = (
+  value: unknown,
+) => { tag: number | bigint, value: unknown } | CBORTaggedValue | null | undefined;
+
+/**
  * Configuration options for `ObjectToSACBTransformStream`.
  */
 export type ObjectToSACBTransformStreamOptions = {
@@ -50,6 +58,8 @@ export type ObjectToSACBTransformStreamOptions = {
   ignoreUndefined?: boolean
   /** How to handle unsupported values (`function`, `symbol`): `"throw"` (default), `"skip"`, `"null"`, or `"undefined"`. */
   unSupported?: ObjectToSACBUnsupportedHandler
+  /** Optional custom encoder hook invoked for object values before built-in / plain-object serialization. */
+  encodeTag?: CBORTagEncoder
 };
 
 const MAX_UINT64 = 0xffffffffffffffffn;
@@ -64,6 +74,7 @@ export class ObjectToSACBTransformStream<T = unknown> extends TransformStream<T,
     const dateFormat = options.dateFormat ?? "epoch";
     const ignoreUndefined = options.ignoreUndefined ?? false;
     const unSupported = options.unSupported ?? "throw";
+    const encodeTag = options.encodeTag;
 
     const emitValue = (
       value: unknown,
@@ -130,6 +141,14 @@ export class ObjectToSACBTransformStream<T = unknown> extends TransformStream<T,
         controller.enqueue(new TagEvent(value.tag));
         emitValue(value.value, controller, ancestors);
         return true;
+      }
+      if (encodeTag) {
+        const custom = encodeTag(value);
+        if (custom != null) {
+          controller.enqueue(new TagEvent(custom.tag));
+          emitValue(custom.value, controller, ancestors);
+          return true;
+        }
       }
       if (value instanceof Uint8Array) {
         controller.enqueue(new ValueBytesEvent(value));

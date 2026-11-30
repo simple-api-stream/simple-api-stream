@@ -481,6 +481,33 @@ describe("ObjectToSAMPTransformStream & SAMPToObjectTransformStream", () => {
     expect(customExt).toBe("hex:aa");
     const [badTs] = await decodeMsgPack<MsgPackExtValue>("d5ff0102");
     expect(badTs).toBeInstanceOf(MsgPackExtValue);
+
+    // Custom encodeExt hook + extensions decoder round-trip
+    class CustomBox {
+      code: number;
+      constructor(code: number) {
+        this.code = code;
+      }
+    }
+    const extEncoded = await encodeToBytes(
+      [{ box: new CustomBox(42), plain: { x: 1 } }],
+      {
+        encodeExt: (v) => {
+          if (v instanceof CustomBox) return { extType: 20, data: new Uint8Array([v.code]) };
+          return undefined;
+        },
+      },
+    );
+    const [extDecoded] = await decodeMsgPack<{ box: CustomBox, plain: { x: number } }>(extEncoded, {
+      object: {
+        extensions: {
+          20: data => new CustomBox(data[0]),
+        },
+      },
+    });
+    expect(extDecoded.box).toBeInstanceOf(CustomBox);
+    expect(extDecoded.box.code).toBe(42);
+    expect(extDecoded.plain).toEqual({ x: 1 });
   });
 
   it("rejects malformed event sequences in SAMPToObjectTransformStream", async () => {

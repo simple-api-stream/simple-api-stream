@@ -67,6 +67,48 @@ const jsonText = byteStream
   .pipeThrough(new SAJToJSONTextTransformStream({ indent: 2 }));
 ```
 
+### Extension Types (Custom Types)
+
+MessagePack extension types (`fixext 1/2/4/8/16`, `ext 8/16/32`, `extType: -128..127`) are supported end-to-end:
+
+- **Standard Timestamp (`extType: -1`)**: `Date` instances are automatically encoded as MessagePack Timestamp (32/64/96-bit) and decoded back to `Date` by default (`extensions: true`).
+- **Custom encoders & decoders**: Pass `encodeExt` to `ObjectToSAMPTransformStream` and `extensions` to `SAMPToObjectTransformStream`:
+
+```ts
+import {
+  MsgPackBinaryToSAMPTransformStream,
+  ObjectToSAMPTransformStream,
+  SAMPToMsgPackBinaryTransformStream,
+  SAMPToObjectTransformStream,
+} from "@simple-api-stream/msgpack";
+
+class CustomID {
+  bytes: Uint8Array;
+  constructor(bytes: Uint8Array) {
+    this.bytes = bytes;
+  }
+}
+
+// Encode custom class -> extType 10
+const encoded = sourceStream
+  .pipeThrough(new ObjectToSAMPTransformStream({
+    encodeExt: (value) =>
+      value instanceof CustomID ? { extType: 10, data: value.bytes } : undefined,
+  }))
+  .pipeThrough(new SAMPToMsgPackBinaryTransformStream());
+
+// Decode extType 10 -> custom class
+const decoded = encoded
+  .pipeThrough(new MsgPackBinaryToSAMPTransformStream())
+  .pipeThrough(new SAMPToObjectTransformStream({
+    extensions: {
+      10: (data) => new CustomID(data),
+    },
+  }));
+```
+
+- **Unregistered extension types**: Preserved losslessly as `MsgPackExtValue(extType, data)` instances, which also round-trip back through `ObjectToSAMPTransformStream`.
+
 ## SAMP Events
 
 | `name` | Extra fields |
