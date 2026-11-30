@@ -11,8 +11,8 @@ import type {
 } from "../event-interface/index.js";
 
 /**
- * Callback handler interface for receiving SACB events from `CBORBinaryToSACBParser`
- * or `CBORBinaryToSACBEventWritableStream`.
+ * Callback handler interface for receiving SACB events from `BinaryToEventParser`
+ * or `BinaryToEventWritableStream`.
  */
 export interface SACBHandler {
   /** Called at the start of a CBOR document. */

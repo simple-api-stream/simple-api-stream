@@ -1,37 +1,45 @@
-export * as events from "./event/index.js";
-
-export type * as eventInterfaces from "./event-interface/index.js";
-export type * as interfaces from "./interface/index.js";
-
-import * as ObjectToSATTransformStreamModule from "./ObjectToSATTransformStream.js";
-import * as ResolveToSATReadableStreamModule from "./ResolveToSATReadableStream.js";
-import * as SATToObjectTransformStreamModule from "./SATToObjectTransformStream.js";
-import * as SATToTOMLTextTransformStreamModule from "./SATToTOMLTextTransformStream.js";
-import * as TOMLTextToSATEventWritableStreamModule from "./TOMLTextToSATEventWritableStream.js";
-import * as TOMLTextToSATParserModule from "./TOMLTextToSATParser.js";
-import * as TOMLTextToSATTransformStreamModule from "./TOMLTextToSATTransformStream.js";
-
-/**
- * Namespace containing all TOML stream and parser classes.
- */
-export const streams = {
-  ...ObjectToSATTransformStreamModule,
-  ...ResolveToSATReadableStreamModule,
-  ...SATToObjectTransformStreamModule,
-  ...SATToTOMLTextTransformStreamModule,
-  ...TOMLTextToSATEventWritableStreamModule,
-  ...TOMLTextToSATParserModule,
-  ...TOMLTextToSATTransformStreamModule,
-};
-
-export { ObjectToSATTransformStream } from "./ObjectToSATTransformStream.js";
-export { ResolveToSATReadableStream } from "./ResolveToSATReadableStream.js";
-export { SATToObjectTransformStream } from "./SATToObjectTransformStream.js";
-export { SATToTOMLTextTransformStream } from "./SATToTOMLTextTransformStream.js";
-export { TOMLTextToSATEventWritableStream } from "./TOMLTextToSATEventWritableStream.js";
-export { TOMLTextToSATTransformStream } from "./TOMLTextToSATTransformStream.js";
-export { parseTOMLResponse, type ParseTOMLResponseOptions } from "./parseTOMLResponse.js";
 export type {
-  ObjectToSATTransformStreamOptions,
-  ObjectToSATUnsupportedHandler,
-} from "./ObjectToSATTransformStream.js";
+  ArrayTableSATEventInterface as ArrayTableEvent,
+  CommentSATEventInterface as CommentEvent,
+  EndArraySATEventInterface as EndArrayEvent,
+  EndDocumentSATEventInterface as EndDocumentEvent,
+  EndInlineTableSATEventInterface as EndInlineTableEvent,
+  KeySATEventInterface as KeyEvent,
+  SATEventInterface as StreamEvent,
+  StartArraySATEventInterface as StartArrayEvent,
+  StartDocumentSATEventInterface as StartDocumentEvent,
+  StartInlineTableSATEventInterface as StartInlineTableEvent,
+  TableSATEventInterface as TableEvent,
+  ValueSATEventInterface as ValueEvent,
+} from "./event-interface/index.js";
+
+export type {
+  SATHandler as EventHandler,
+  SATResolver as EventResolver,
+} from "./interface/index.js";
+
+export {
+  EventToObjectTransformStream,
+  EventToObjectTransformStreamError,
+} from "./EventToObjectTransformStream.js";
+export {
+  EventToTextTransformStream,
+  EventToTextTransformStreamError,
+  type EventToTextTransformStreamOptions,
+} from "./EventToTextTransformStream.js";
+export {
+  ObjectToEventTransformStream,
+  ObjectToEventTransformStreamError,
+  type ObjectToEventTransformStreamOptions,
+  type ObjectToEventUnsupportedHandler,
+} from "./ObjectToEventTransformStream.js";
+export { ResolveToEventReadableStream } from "./ResolveToEventReadableStream.js";
+export {
+  TextToEventParser,
+  TextToEventParserError,
+  type TextToEventParserAdditionalHandler,
+  type TextToEventParserOptions,
+} from "./TextToEventParser.js";
+export { TextToEventTransformStream } from "./TextToEventTransformStream.js";
+export { TextToEventWritableStream } from "./TextToEventWritableStream.js";
+export { parseResponse, type ParseResponseOptions } from "./parseResponse.js";

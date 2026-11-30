@@ -1,8 +1,8 @@
 export {
-  SAIToSAJTransformStream,
-  type SAIToSAJTransformStreamOptions,
-} from "./SAIToSAJTransformStream.js";
+  INIEventToJSONEventTransformStream,
+  type INIEventToJSONEventTransformStreamOptions,
+} from "./INIEventToJSONEventTransformStream.js";
 export {
-  SAJToSAITransformStream,
-  type SAJToSAITransformStreamOptions,
-} from "./SAJToSAITransformStream.js";
+  JSONEventToINIEventTransformStream,
+  type JSONEventToINIEventTransformStreamOptions,
+} from "./JSONEventToINIEventTransformStream.js";

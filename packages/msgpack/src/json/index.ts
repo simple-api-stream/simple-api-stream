@@ -1,9 +1,9 @@
 export {
-  SAMPToSAJTransformStream,
-  SAMPToSAJTransformStreamError,
-  type SAMPToSAJTransformStreamOptions,
-} from "./SAMPToSAJTransformStream.js";
+  JSONEventToMsgPackEventTransformStream,
+  type JSONEventToMsgPackEventTransformStreamOptions,
+} from "./JSONEventToMsgPackEventTransformStream.js";
 export {
-  SAJToSAMPTransformStream,
-  type SAJToSAMPTransformStreamOptions,
-} from "./SAJToSAMPTransformStream.js";
+  MsgPackEventToJSONEventTransformStream,
+  MsgPackEventToJSONEventTransformStreamError,
+  type MsgPackEventToJSONEventTransformStreamOptions,
+} from "./MsgPackEventToJSONEventTransformStream.js";

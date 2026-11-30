@@ -14,23 +14,23 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`YAMLTextToSAYTransformStream`](./src/YAMLTextToSAYTransformStream.ts) | `TransformStream` | YAML text (`string` chunks) | [`SAYEventInterface`](./src/event-interface/SAYEventInterface.ts) objects |
-| [`YAMLTextToSAYEventWritableStream`](./src/YAMLTextToSAYEventWritableStream.ts) | `WritableStream` | YAML text (`string` chunks) | Calls a [`SAYHandler`](./src/interface/SAYHandler.ts) |
-| [`SAYToObjectTransformStream<T>`](./src/SAYToObjectTransformStream.ts) | `TransformStream` | SAY events | JavaScript values of type `T` |
-| [`ObjectToSAYTransformStream<T>`](./src/ObjectToSAYTransformStream.ts) | `TransformStream` | JavaScript values | SAY events |
-| [`SAYToYAMLTextTransformStream`](./src/SAYToYAMLTextTransformStream.ts) | `TransformStream` | SAY events | YAML text |
-| [`ResolveToSAYReadableStream`](./src/ResolveToSAYReadableStream.ts) | `ReadableStream` | Method calls ([`SAYResolver`](./src/interface/SAYResolver.ts)) | SAY events |
-| [`parseYAMLResponse<T>`](./src/parseYAMLResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed YAML values) |
-| [`SAYToSAJTransformStream`](./src/json/SAYToSAJTransformStream.ts) (`@simple-api-stream/yaml/json`) | `TransformStream` | SAY events | SAJ events (`@simple-api-stream/json` optional peer) |
-| [`SAJToSAYTransformStream`](./src/json/SAJToSAYTransformStream.ts) (`@simple-api-stream/yaml/json`) | `TransformStream` | SAJ events | SAY events (`@simple-api-stream/json` optional peer) |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | YAML text (`string` chunks) | [`StreamEvent`](./src/event-interface/SAYEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | YAML text (`string` chunks) | Calls an [`EventHandler`](./src/interface/SAYHandler.ts) |
+| [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SAY events | JavaScript values of type `T` |
+| [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript values | SAY events |
+| [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | SAY events | YAML text |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SAYResolver.ts)) | SAY events |
+| [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed YAML values) |
+| [`YAMLEventToJSONEventTransformStream`](./src/json/YAMLEventToJSONEventTransformStream.ts) (`@simple-api-stream/yaml/json`) | `TransformStream` | SAY events | SAJ events (`@simple-api-stream/json` optional peer) |
+| [`JSONEventToYAMLEventTransformStream`](./src/json/JSONEventToYAMLEventTransformStream.ts) (`@simple-api-stream/yaml/json`) | `TransformStream` | SAJ events | SAY events (`@simple-api-stream/json` optional peer) |
 
 ## Usage
 
 ```ts
-import { parseYAMLResponse } from "@simple-api-stream/yaml";
+import { parseResponse } from "@simple-api-stream/yaml";
 
 const response = await fetch("https://example.com/config.yaml");
-for await (const doc of parseYAMLResponse(response)) {
+for await (const doc of parseResponse(response)) {
   console.log("Parsed YAML:", doc);
 }
 ```
@@ -39,13 +39,13 @@ Or compose the underlying Web Streams directly:
 
 ```ts
 import {
-  YAMLTextToSAYTransformStream,
-  SAYToObjectTransformStream,
+  TextToEventTransformStream,
+  EventToObjectTransformStream,
 } from "@simple-api-stream/yaml";
 
 const docs = yamlTextStream
-  .pipeThrough(new YAMLTextToSAYTransformStream())
-  .pipeThrough(new SAYToObjectTransformStream());
+  .pipeThrough(new TextToEventTransformStream())
+  .pipeThrough(new EventToObjectTransformStream());
 
 for await (const doc of docs) {
   console.log("Parsed YAML:", doc);
@@ -55,14 +55,14 @@ for await (const doc of docs) {
 ### Converting YAML to JSON (`@simple-api-stream/yaml/json`)
 
 ```ts
-import { YAMLTextToSAYTransformStream } from "@simple-api-stream/yaml";
-import { SAYToSAJTransformStream } from "@simple-api-stream/yaml/json";
-import { SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { TextToEventTransformStream } from "@simple-api-stream/yaml";
+import { YAMLEventToJSONEventTransformStream } from "@simple-api-stream/yaml/json";
+import { EventToTextTransformStream } from "@simple-api-stream/json";
 
 const jsonText = yamlTextStream
-  .pipeThrough(new YAMLTextToSAYTransformStream())
-  .pipeThrough(new SAYToSAJTransformStream())
-  .pipeThrough(new SAJToJSONTextTransformStream({ indent: 2 }));
+  .pipeThrough(new TextToEventTransformStream())
+  .pipeThrough(new YAMLEventToJSONEventTransformStream())
+  .pipeThrough(new EventToTextTransformStream({ indent: 2 }));
 ```
 
 ## SAY Events
@@ -72,8 +72,8 @@ const jsonText = yamlTextStream
 | `startDocument` | `kind: "yaml"` |
 | `endDocument` | – |
 | `comment` | `comment: string` (emitted when `comments: true`) |
-| `startMapping` / `endMapping` | `flow?: boolean`, `anchor?: string`, `tag?: string` |
-| `startSequence` / `endSequence` | `flow?: boolean`, `anchor?: string`, `tag?: string` |
+| `startMap` / `endMap` | `flow?: boolean`, `anchor?: string`, `tag?: string` |
+| `startArray` / `endArray` | `flow?: boolean`, `anchor?: string`, `tag?: string` |
 | `key` | `key: string` |
 | `scalar` | `type: "string" \| "number" \| "boolean" \| "null"`, `value`, `style?: "plain" \| "single" \| "double" \| "literal" \| "folded"`, `anchor?: string`, `tag?: string` |
 | `alias` | `alias: string` |

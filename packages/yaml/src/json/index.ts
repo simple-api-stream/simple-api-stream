@@ -1,9 +1,9 @@
 export {
-  SAJToSAYTransformStream,
-  type SAJToSAYTransformStreamOptions,
-} from "./SAJToSAYTransformStream.js";
+  JSONEventToYAMLEventTransformStream,
+  type JSONEventToYAMLEventTransformStreamOptions,
+} from "./JSONEventToYAMLEventTransformStream.js";
 export {
-  SAYToSAJTransformStream,
-  SAYToSAJTransformStreamError,
-  type SAYToSAJTransformStreamOptions,
-} from "./SAYToSAJTransformStream.js";
+  YAMLEventToJSONEventTransformStream,
+  YAMLEventToJSONEventTransformStreamError,
+  type YAMLEventToJSONEventTransformStreamOptions,
+} from "./YAMLEventToJSONEventTransformStream.js";

@@ -14,25 +14,25 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`INITextToSAITransformStream`](./src/INITextToSAITransformStream.ts) | `TransformStream` | INI text (`string` chunks) | [`SAIEventInterface`](./src/event-interface/SAIEventInterface.ts) objects |
-| [`INITextToSAIEventWritableStream`](./src/INITextToSAIEventWritableStream.ts) | `WritableStream` | INI text (`string` chunks) | Calls a [`SAIHandler`](./src/interface/SAIHandler.ts) |
-| [`SAIToObjectTransformStream<T>`](./src/SAIToObjectTransformStream.ts) | `TransformStream` | SAI events | JavaScript objects of type `T` |
-| [`ObjectToSAITransformStream<T>`](./src/ObjectToSAITransformStream.ts) | `TransformStream` | JavaScript plain objects | SAI events |
-| [`SAIToINITextTransformStream`](./src/SAIToINITextTransformStream.ts) | `TransformStream` | SAI events | INI text |
-| [`ResolveToSAIReadableStream`](./src/ResolveToSAIReadableStream.ts) | `ReadableStream` | Method calls ([`SAIResolver`](./src/interface/SAIResolver.ts)) | SAI events |
-| [`parseINIResponse<T>`](./src/parseINIResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed INI objects) |
-| [`SAIToSATTransformStream`](./src/toml/SAIToSATTransformStream.ts) (`@simple-api-stream/ini/toml`) | `TransformStream` | SAI events | SAT events (`@simple-api-stream/toml` optional peer) |
-| [`SATToSAITransformStream`](./src/toml/SATToSAITransformStream.ts) (`@simple-api-stream/ini/toml`) | `TransformStream` | SAT events | SAI events (`@simple-api-stream/toml` optional peer) |
-| [`SAIToSAJTransformStream`](./src/json/SAIToSAJTransformStream.ts) (`@simple-api-stream/ini/json`) | `TransformStream` | SAI events | SAJ events (`@simple-api-stream/json` optional peer) |
-| [`SAJToSAITransformStream`](./src/json/SAJToSAITransformStream.ts) (`@simple-api-stream/ini/json`) | `TransformStream` | SAJ events | SAI events (`@simple-api-stream/json` optional peer) |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | INI text (`string` chunks) | [`StreamEvent`](./src/event-interface/SAIEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | INI text (`string` chunks) | Calls an [`EventHandler`](./src/interface/SAIHandler.ts) |
+| [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SAI events | JavaScript objects of type `T` |
+| [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | JavaScript plain objects | SAI events |
+| [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | SAI events | INI text |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SAIResolver.ts)) | SAI events |
+| [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (reconstructed INI objects) |
+| [`INIEventToTOMLEventTransformStream`](./src/toml/INIEventToTOMLEventTransformStream.ts) (`@simple-api-stream/ini/toml`) | `TransformStream` | SAI events | SAT events (`@simple-api-stream/toml` optional peer) |
+| [`TOMLEventToINIEventTransformStream`](./src/toml/TOMLEventToINIEventTransformStream.ts) (`@simple-api-stream/ini/toml`) | `TransformStream` | SAT events | SAI events (`@simple-api-stream/toml` optional peer) |
+| [`INIEventToJSONEventTransformStream`](./src/json/INIEventToJSONEventTransformStream.ts) (`@simple-api-stream/ini/json`) | `TransformStream` | SAI events | SAJ events (`@simple-api-stream/json` optional peer) |
+| [`JSONEventToINIEventTransformStream`](./src/json/JSONEventToINIEventTransformStream.ts) (`@simple-api-stream/ini/json`) | `TransformStream` | SAJ events | SAI events (`@simple-api-stream/json` optional peer) |
 
 ## Usage
 
 ```ts
-import { parseINIResponse } from "@simple-api-stream/ini";
+import { parseResponse } from "@simple-api-stream/ini";
 
 const response = await fetch("https://example.com/config.ini");
-for await (const config of parseINIResponse(response)) {
+for await (const config of parseResponse(response)) {
   console.log("Parsed INI:", config);
 }
 ```
@@ -41,13 +41,13 @@ Or compose the underlying Web Streams directly:
 
 ```ts
 import {
-  INITextToSAITransformStream,
-  SAIToObjectTransformStream,
+  TextToEventTransformStream,
+  EventToObjectTransformStream,
 } from "@simple-api-stream/ini";
 
 const objects = iniTextStream
-  .pipeThrough(new INITextToSAITransformStream())
-  .pipeThrough(new SAIToObjectTransformStream());
+  .pipeThrough(new TextToEventTransformStream())
+  .pipeThrough(new EventToObjectTransformStream());
 
 for await (const obj of objects) {
   console.log("Parsed INI:", obj);
@@ -57,27 +57,27 @@ for await (const obj of objects) {
 ### Converting INI to TOML (`@simple-api-stream/ini/toml`)
 
 ```ts
-import { INITextToSAITransformStream } from "@simple-api-stream/ini";
-import { SAIToSATTransformStream } from "@simple-api-stream/ini/toml";
-import { SATToTOMLTextTransformStream } from "@simple-api-stream/toml";
+import { TextToEventTransformStream } from "@simple-api-stream/ini";
+import { INIEventToTOMLEventTransformStream } from "@simple-api-stream/ini/toml";
+import { EventToTextTransformStream } from "@simple-api-stream/toml";
 
 const tomlText = iniTextStream
-  .pipeThrough(new INITextToSAITransformStream({ comments: true }))
-  .pipeThrough(new SAIToSATTransformStream())
-  .pipeThrough(new SATToTOMLTextTransformStream({ comments: true }));
+  .pipeThrough(new TextToEventTransformStream({ comments: true }))
+  .pipeThrough(new INIEventToTOMLEventTransformStream())
+  .pipeThrough(new EventToTextTransformStream({ comments: true }));
 ```
 
 ### Converting INI to JSON (`@simple-api-stream/ini/json`)
 
 ```ts
-import { INITextToSAITransformStream } from "@simple-api-stream/ini";
-import { SAIToSAJTransformStream } from "@simple-api-stream/ini/json";
-import { SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { TextToEventTransformStream } from "@simple-api-stream/ini";
+import { INIEventToJSONEventTransformStream } from "@simple-api-stream/ini/json";
+import { EventToTextTransformStream } from "@simple-api-stream/json";
 
 const jsonText = iniTextStream
-  .pipeThrough(new INITextToSAITransformStream())
-  .pipeThrough(new SAIToSAJTransformStream())
-  .pipeThrough(new SAJToJSONTextTransformStream({ indent: 2 }));
+  .pipeThrough(new TextToEventTransformStream())
+  .pipeThrough(new INIEventToJSONEventTransformStream())
+  .pipeThrough(new EventToTextTransformStream({ indent: 2 }));
 ```
 
 ## SAI Events

@@ -14,17 +14,17 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`SSETextToEventTransformStream`](./src/SSETextToEventTransformStream.ts) | `TransformStream` | SSE text (`string` chunks) | [`SSEEventInterface`](./src/event-interface/SSEEventInterface.ts) objects |
-| [`SSEEventToTextTransformStream`](./src/SSEEventToTextTransformStream.ts) | `TransformStream` | [`SSEEventInterface`](./src/event-interface/SSEEventInterface.ts) objects | SSE text (`text/event-stream`) |
-| [`parseSSEResponse<T>`](./src/parseSSEResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (`SSEMessage` or mapped `T`) |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | SSE text (`string` chunks) | [`StreamEvent`](./src/event-interface/SSEEventInterface.ts) objects |
+| [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | [`StreamEvent`](./src/event-interface/SSEEventInterface.ts) objects | SSE text (`text/event-stream`) |
+| [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (`SSEMessage` or mapped `T`) |
 
 ## Usage
 
 ```ts
-import { parseSSEResponse } from "@simple-api-stream/sse";
+import { parseResponse } from "@simple-api-stream/sse";
 
 const response = await fetch("https://example.com/events");
-for await (const msg of parseSSEResponse(response)) {
+for await (const msg of parseResponse(response)) {
   console.log(msg.event ?? "message", msg.data, msg.id);
 }
 ```
@@ -33,13 +33,13 @@ Or compose the underlying Web Streams directly:
 
 ```ts
 import {
-  SSETextToEventTransformStream,
-  SSEEventToTextTransformStream,
+  TextToEventTransformStream,
+  EventToTextTransformStream,
 } from "@simple-api-stream/sse";
 
 const sseText = inputTextStream
-  .pipeThrough(new SSETextToEventTransformStream({ comments: true }))
-  .pipeThrough(new SSEEventToTextTransformStream({ comments: true }));
+  .pipeThrough(new TextToEventTransformStream({ comments: true }))
+  .pipeThrough(new EventToTextTransformStream({ comments: true }));
 ```
 
 ## SSE Events

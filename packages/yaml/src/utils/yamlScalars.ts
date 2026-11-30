@@ -1,11 +1,11 @@
 import {
   AliasEvent,
-  EndMappingEvent,
-  EndSequenceEvent,
+  EndMapEvent,
+  EndArrayEvent,
   KeyEvent,
   ScalarEvent,
-  StartMappingEvent,
-  StartSequenceEvent,
+  StartMapEvent,
+  StartArrayEvent,
 } from "../event/index.js";
 import type { SAYEventInterface, ScalarSAYEventInterface } from "../event-interface/index.js";
 
@@ -336,7 +336,7 @@ export function parseFlowNode(
     const ch = input[pos];
     if (ch === "[") {
       pos++;
-      events.push(new StartSequenceEvent({ flow: true, ...meta }));
+      events.push(new StartArrayEvent({ flow: true, ...meta }));
       skipWs();
       while (pos < input.length && input[pos] !== "]") {
         parseValue();
@@ -353,12 +353,12 @@ export function parseFlowNode(
         throw new Error("Unterminated flow sequence");
       }
       pos++;
-      events.push(new EndSequenceEvent());
+      events.push(new EndArrayEvent());
       return;
     }
     if (ch === "{") {
       pos++;
-      events.push(new StartMappingEvent({ flow: true, ...meta }));
+      events.push(new StartMapEvent({ flow: true, ...meta }));
       skipWs();
       while (pos < input.length && input[pos] !== "}") {
         const key = parseFlowKey();
@@ -390,7 +390,7 @@ export function parseFlowNode(
         throw new Error("Unterminated flow mapping");
       }
       pos++;
-      events.push(new EndMappingEvent());
+      events.push(new EndMapEvent());
       return;
     }
     if (ch === "\"") {

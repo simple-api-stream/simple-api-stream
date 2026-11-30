@@ -1,10 +1,10 @@
 export {
-  SAIToSATTransformStream,
-  type SAIToSATTransformStreamOptions,
-} from "./SAIToSATTransformStream.js";
+  INIEventToTOMLEventTransformStream,
+  type INIEventToTOMLEventTransformStreamOptions,
+} from "./INIEventToTOMLEventTransformStream.js";
 export {
-  SATToSAITransformStream,
-  SATToSAITransformStreamError,
-  type SATToSAITransformStreamOptions,
-  type SATToSAIUnsupportedHandler,
-} from "./SATToSAITransformStream.js";
+  TOMLEventToINIEventTransformStream,
+  TOMLEventToINIEventTransformStreamError,
+  type TOMLEventToINIEventTransformStreamOptions,
+  type TOMLEventToINIEventUnsupportedHandler,
+} from "./TOMLEventToINIEventTransformStream.js";

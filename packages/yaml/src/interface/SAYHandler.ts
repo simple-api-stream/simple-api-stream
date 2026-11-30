@@ -1,14 +1,14 @@
 import type {
   AliasSAYEventInterface,
   CommentSAYEventInterface,
+  EndArraySAYEventInterface,
   EndDocumentSAYEventInterface,
-  EndMappingSAYEventInterface,
-  EndSequenceSAYEventInterface,
+  EndMapSAYEventInterface,
   KeySAYEventInterface,
   ScalarSAYEventInterface,
+  StartArraySAYEventInterface,
   StartDocumentSAYEventInterface,
-  StartMappingSAYEventInterface,
-  StartSequenceSAYEventInterface,
+  StartMapSAYEventInterface,
 } from "../event-interface/index.js";
 
 /**
@@ -18,10 +18,10 @@ export interface SAYHandler {
   onStartDocument: (arg: StartDocumentSAYEventInterface) => void
   onEndDocument: (arg: EndDocumentSAYEventInterface) => void
   onComment: (arg: CommentSAYEventInterface) => void
-  onStartMapping: (arg: StartMappingSAYEventInterface) => void
-  onEndMapping: (arg: EndMappingSAYEventInterface) => void
-  onStartSequence: (arg: StartSequenceSAYEventInterface) => void
-  onEndSequence: (arg: EndSequenceSAYEventInterface) => void
+  onStartMap: (arg: StartMapSAYEventInterface) => void
+  onEndMap: (arg: EndMapSAYEventInterface) => void
+  onStartArray: (arg: StartArraySAYEventInterface) => void
+  onEndArray: (arg: EndArraySAYEventInterface) => void
   onKey: (arg: KeySAYEventInterface) => void
   onScalar: (arg: ScalarSAYEventInterface) => void
   onAlias: (arg: AliasSAYEventInterface) => void

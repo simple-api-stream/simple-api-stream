@@ -1,7 +1,7 @@
 import type { FloatPrecision } from "../event-interface/index.js";
 
 /**
- * Imperative builder interface implemented by `ResolveToSACBReadableStream`.
+ * Imperative builder interface implemented by `ResolveToEventReadableStream`.
  */
 export interface SACBResolver {
   /** Emits a `startDocument` event. */

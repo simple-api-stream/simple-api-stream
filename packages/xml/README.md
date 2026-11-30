@@ -14,25 +14,25 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
-| [`XMLTextToSAXTransformStream`](./src/XMLTextToSAXTransformStream.ts) | `TransformStream` | XML text (`string` chunks) | [`SAXEventInterface`](./src/event-interface/SAXEventInterface.ts) objects |
-| [`XMLTextToSAXEventWritableStream`](./src/XMLTextToSAXEventWritableStream.ts) | `WritableStream` | XML text (`string` chunks) | Calls a [`SAXHandler`](./src/interface/SAXHandler.ts) |
-| [`SAXToObjectTransformStream<T>`](./src/SAXToObjectTransformStream.ts) | `TransformStream` | SAX events | Lightweight plain-object XML AST (`XMLDocumentNode`) or mapped `T` |
-| [`ObjectToSAXTransformStream<T>`](./src/ObjectToSAXTransformStream.ts) | `TransformStream` | Lightweight XML AST (`XMLNode`) or mapped `T` | SAX events |
-| [`SAXToDOMTransformStream<T>`](./src/SAXToDOMTransformStream.ts) | `TransformStream` | SAX events | DOM `Document` or `DocumentFragment` |
-| [`DOMToSAXTransformStream`](./src/DOMToSAXTransformStream.ts) | `TransformStream` | DOM-like nodes (`DOMNodeLike`) | SAX events |
-| [`SAXToXMLTextTransformStream`](./src/SAXToXMLTextTransformStream.ts) | `TransformStream` | SAX events | XML text |
-| [`ResolveToSAXReadableStream`](./src/ResolveToSAXReadableStream.ts) | `ReadableStream` | Method calls ([`SAXResolver`](./src/interface/SAXResolver.ts)) | SAX events |
-| [`parseXMLResponse<T>`](./src/parseXMLResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (`XMLDocumentNode` or mapped `T`) |
-| [`SAXToSAJTransformStream`](./src/json/SAXToSAJTransformStream.ts) (`@simple-api-stream/xml/json`) | `TransformStream` | SAX events | SAJ events (lossless `XMLDocumentNode` AST JSON, O(depth) streaming) |
-| [`SAJToSAXTransformStream`](./src/json/SAJToSAXTransformStream.ts) (`@simple-api-stream/xml/json`) | `TransformStream` | SAJ events (`XMLNode` AST JSON) | SAX events |
+| [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | XML text (`string` chunks) | [`StreamEvent`](./src/event-interface/SAXEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | XML text (`string` chunks) | Calls an [`EventHandler`](./src/interface/SAXHandler.ts) |
+| [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SAX events | Lightweight plain-object XML AST (`XMLDocumentNode`) or mapped `T` |
+| [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | Lightweight XML AST (`XMLNode`) or mapped `T` | SAX events |
+| [`EventToDOMTransformStream<T>`](./src/EventToDOMTransformStream.ts) | `TransformStream` | SAX events | DOM `Document` or `DocumentFragment` |
+| [`DOMToEventTransformStream`](./src/DOMToEventTransformStream.ts) | `TransformStream` | DOM-like nodes (`DOMNodeLike`) | SAX events |
+| [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | SAX events | XML text |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/SAXResolver.ts)) | SAX events |
+| [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (`XMLDocumentNode` or mapped `T`) |
+| [`XMLEventToJSONEventTransformStream`](./src/json/XMLEventToJSONEventTransformStream.ts) (`@simple-api-stream/xml/json`) | `TransformStream` | SAX events | SAJ events (lossless `XMLDocumentNode` AST JSON, O(depth) streaming) |
+| [`JSONEventToXMLEventTransformStream`](./src/json/JSONEventToXMLEventTransformStream.ts) (`@simple-api-stream/xml/json`) | `TransformStream` | SAJ events (`XMLNode` AST JSON) | SAX events |
 
 ## Usage
 
 ```ts
-import { parseXMLResponse } from "@simple-api-stream/xml";
+import { parseResponse } from "@simple-api-stream/xml";
 
 const response = await fetch("https://example.com/feed.xml");
-for await (const doc of parseXMLResponse(response)) {
+for await (const doc of parseResponse(response)) {
   console.log("Parsed XML:", doc);
 }
 ```
@@ -40,9 +40,9 @@ for await (const doc of parseXMLResponse(response)) {
 Or compose the underlying Web Streams directly:
 
 ```ts
-import { XMLTextToSAXTransformStream } from "@simple-api-stream/xml";
+import { TextToEventTransformStream } from "@simple-api-stream/xml";
 
-const events = xmlTextStream.pipeThrough(new XMLTextToSAXTransformStream());
+const events = xmlTextStream.pipeThrough(new TextToEventTransformStream());
 
 for await (const event of events) {
   if (event.name === "startElement")
@@ -53,14 +53,14 @@ for await (const event of events) {
 ### Converting XML to JSON (`@simple-api-stream/xml/json`)
 
 ```ts
-import { XMLTextToSAXTransformStream } from "@simple-api-stream/xml";
-import { SAXToSAJTransformStream } from "@simple-api-stream/xml/json";
-import { SAJToJSONTextTransformStream } from "@simple-api-stream/json";
+import { TextToEventTransformStream } from "@simple-api-stream/xml";
+import { XMLEventToJSONEventTransformStream } from "@simple-api-stream/xml/json";
+import { EventToTextTransformStream } from "@simple-api-stream/json";
 
 const jsonText = xmlTextStream
-  .pipeThrough(new XMLTextToSAXTransformStream())
-  .pipeThrough(new SAXToSAJTransformStream())
-  .pipeThrough(new SAJToJSONTextTransformStream({ indent: 2 }));
+  .pipeThrough(new TextToEventTransformStream())
+  .pipeThrough(new XMLEventToJSONEventTransformStream())
+  .pipeThrough(new EventToTextTransformStream({ indent: 2 }));
 ```
 
 ## SAX Events

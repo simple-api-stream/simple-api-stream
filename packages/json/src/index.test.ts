@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  JSONTextToSAJEventWritableStream,
-  JSONTextToSAJTransformStream,
-  ResolveToSAJReadableStream,
-  SAJToJSONTextTransformStream,
-  SAJToObjectTransformStream,
-  streams,
+  TextToEventWritableStream,
+  TextToEventTransformStream,
+  ResolveToEventReadableStream,
+  EventToTextTransformStream,
+  EventToObjectTransformStream,
+  TextToEventParserError,
 } from "./index.js";
 
 function fromChunks(chunks: string[]): ReadableStream<string> {
@@ -20,12 +20,12 @@ function fromChunks(chunks: string[]): ReadableStream<string> {
 describe("JSONC options (allowComments / allowTrailingCommas)", () => {
   it("rejects comments and trailing commas by default", async () => {
     await expect(
-      Array.fromAsync(fromChunks(["// comment\n{}"]).pipeThrough(new JSONTextToSAJTransformStream())),
-    ).rejects.toThrow(streams.JSONTextToSAJParserError);
+      Array.fromAsync(fromChunks(["// comment\n{}"]).pipeThrough(new TextToEventTransformStream())),
+    ).rejects.toThrow(TextToEventParserError);
 
     await expect(
-      Array.fromAsync(fromChunks(["[1, 2,]"]).pipeThrough(new JSONTextToSAJTransformStream())),
-    ).rejects.toThrow(streams.JSONTextToSAJParserError);
+      Array.fromAsync(fromChunks(["[1, 2,]"]).pipeThrough(new TextToEventTransformStream())),
+    ).rejects.toThrow(TextToEventParserError);
   });
 
   it("parses line and block comments across chunks when allowComments: true", async () => {
@@ -37,13 +37,13 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
       " // trailing",
     ];
     const events = await Array.fromAsync(
-      fromChunks(input).pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true })),
+      fromChunks(input).pipeThrough(new TextToEventTransformStream({ allowComments: true })),
     );
 
     expect(events.map(e => ({ ...e }))).toEqual([
       { name: "startDocument", kind: "json" },
       { name: "comment", comment: " leading", style: "line" },
-      { name: "startObject" },
+      { name: "startMap" },
       { name: "comment", comment: " key comment ", style: "block" },
       { name: "key", key: "a" },
       { name: "comment", comment: " val ", style: "block" },
@@ -53,7 +53,7 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
       { name: "comment", comment: " item ", style: "block" },
       { name: "value", type: "boolean", value: true },
       { name: "endArray" },
-      { name: "endObject" },
+      { name: "endMap" },
       { name: "comment", comment: " trailing", style: "line" },
       { name: "endDocument" },
     ]);
@@ -62,41 +62,41 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
   it("parses trailing commas in objects and arrays when allowTrailingCommas: true", async () => {
     const objects = await Array.fromAsync(
       fromChunks(["{\"a\": [1, 2,], \"b\": {\"c\": 3,},}"])
-        .pipeThrough(new JSONTextToSAJTransformStream({ allowTrailingCommas: true }))
-        .pipeThrough(new SAJToObjectTransformStream()),
+        .pipeThrough(new TextToEventTransformStream({ allowTrailingCommas: true }))
+        .pipeThrough(new EventToObjectTransformStream()),
     );
     expect(objects).toEqual([{ a: [1, 2], b: { c: 3 } }]);
   });
 
-  it("ignores comments in SAJToObjectTransformStream", async () => {
+  it("ignores comments in EventToObjectTransformStream", async () => {
     const objects = await Array.fromAsync(
       fromChunks(["/* top */ {\"a\": /* c */ [1, /* d */ 2]}"])
-        .pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))
-        .pipeThrough(new SAJToObjectTransformStream()),
+        .pipeThrough(new TextToEventTransformStream({ allowComments: true }))
+        .pipeThrough(new EventToObjectTransformStream()),
     );
     expect(objects).toEqual([{ a: [1, 2] }]);
   });
 
-  it("omits comments by default in SAJToJSONTextTransformStream and emits them when comments: true", async () => {
+  it("omits comments by default in EventToTextTransformStream and emits them when comments: true", async () => {
     const input = "// head\n{\"a\": /* mid */ 1}";
     const withoutComments = await Array.fromAsync(
       fromChunks([input])
-        .pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document" })),
+        .pipeThrough(new TextToEventTransformStream({ allowComments: true }))
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document" })),
     );
     expect(withoutComments.join("")).toBe("{\"a\":1}");
 
     const withComments = await Array.fromAsync(
       fromChunks([input])
-        .pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document", comments: true, indent: 2 })),
+        .pipeThrough(new TextToEventTransformStream({ allowComments: true }))
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document", comments: true, indent: 2 })),
     );
     expect(withComments.join("")).toBe("// head\n{\n  \"a\": /* mid */1\n}");
   });
 
-  it("supports onComment in JSONTextToSAJEventWritableStream and comment() in ResolveToSAJReadableStream", async () => {
+  it("supports onComment in TextToEventWritableStream and comment() in ResolveToEventReadableStream", async () => {
     const seen: Array<{ comment: string, style?: string }> = [];
-    const writable = new JSONTextToSAJEventWritableStream(
+    const writable = new TextToEventWritableStream(
       {
         onComment: ({ comment, style }) => seen.push({ comment, style }),
       },
@@ -105,12 +105,12 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
     await fromChunks(["// hello\n{}"]).pipeTo(writable);
     expect(seen).toEqual([{ comment: " hello", style: "line" }]);
 
-    const resolver = new ResolveToSAJReadableStream();
+    const resolver = new ResolveToEventReadableStream();
     resolver.startDocument();
     resolver.comment("note", "block");
     resolver.comment("no style");
-    resolver.startObject();
-    resolver.endObject();
+    resolver.startMap();
+    resolver.endMap();
     resolver.endDocument();
     resolver.close();
     const events = await Array.fromAsync(resolver);
@@ -118,8 +118,8 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
       { name: "startDocument", kind: "json" },
       { name: "comment", comment: "note", style: "block" },
       { name: "comment", comment: "no style" },
-      { name: "startObject" },
-      { name: "endObject" },
+      { name: "startMap" },
+      { name: "endMap" },
       { name: "endDocument" },
     ]);
   });
@@ -127,7 +127,7 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
   it("handles edge cases for JSONC comments (comment-only doc, positions, stars, errors, and indentation)", async () => {
     // Comment-only document (with and without skipDocument)
     const commentOnly = await Array.fromAsync(
-      fromChunks(["// only comment"]).pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true })),
+      fromChunks(["// only comment"]).pipeThrough(new TextToEventTransformStream({ allowComments: true })),
     );
     expect(commentOnly.map(e => ({ ...e }))).toEqual([
       { name: "startDocument", kind: "json" },
@@ -135,7 +135,7 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
       { name: "endDocument" },
     ]);
     const commentOnlySkip = await Array.fromAsync(
-      fromChunks(["// only comment"]).pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true, skipDocument: true })),
+      fromChunks(["// only comment"]).pipeThrough(new TextToEventTransformStream({ allowComments: true, skipDocument: true })),
     );
     expect(commentOnlySkip.map(e => ({ ...e }))).toEqual([
       { name: "comment", comment: " only comment", style: "line" },
@@ -145,35 +145,35 @@ describe("JSONC options (allowComments / allowTrailingCommas)", () => {
     const complex = "{ \"a\" /* before colon */ : 1 /* after val */ , /* after comma */ \"b\": [1 /* arr val */ , [2] /* after inner */ , /** star * text **/ 3] }";
     const complexObjs = await Array.fromAsync(
       fromChunks([complex])
-        .pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))
-        .pipeThrough(new SAJToObjectTransformStream()),
+        .pipeThrough(new TextToEventTransformStream({ allowComments: true }))
+        .pipeThrough(new EventToObjectTransformStream()),
     );
     expect(complexObjs).toEqual([{ a: 1, b: [1, [2], 3] }]);
 
     // Comment serialization inside container with indent and without indent (lineBreak fallback)
     const indented = await Array.fromAsync(
       fromChunks(["{/* in obj */ \"a\": 1, // line\n \"b\": 2}"])
-        .pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document", comments: true, indent: 2 })),
+        .pipeThrough(new TextToEventTransformStream({ allowComments: true }))
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document", comments: true, indent: 2 })),
     );
     expect(indented.join("")).toContain("/* in obj */");
 
     const compact = await Array.fromAsync(
       fromChunks(["{// line\n \"a\": 1}"])
-        .pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))
-        .pipeThrough(new SAJToJSONTextTransformStream({ summarize: "document", comments: true })),
+        .pipeThrough(new TextToEventTransformStream({ allowComments: true }))
+        .pipeThrough(new EventToTextTransformStream({ summarize: "document", comments: true })),
     );
     expect(compact.join("")).toBe("{// line\n\"a\":1}");
 
     // Invalid slash and unterminated block comment
     await expect(
-      Array.fromAsync(fromChunks(["/x"]).pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))),
-    ).rejects.toThrow(streams.JSONTextToSAJParserError);
+      Array.fromAsync(fromChunks(["/x"]).pipeThrough(new TextToEventTransformStream({ allowComments: true }))),
+    ).rejects.toThrow(TextToEventParserError);
     await expect(
-      Array.fromAsync(fromChunks(["/"]).pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))),
-    ).rejects.toThrow(streams.JSONTextToSAJParserError);
+      Array.fromAsync(fromChunks(["/"]).pipeThrough(new TextToEventTransformStream({ allowComments: true }))),
+    ).rejects.toThrow(TextToEventParserError);
     await expect(
-      Array.fromAsync(fromChunks(["/* unterminated"]).pipeThrough(new JSONTextToSAJTransformStream({ allowComments: true }))),
-    ).rejects.toThrow(streams.JSONTextToSAJParserError);
+      Array.fromAsync(fromChunks(["/* unterminated"]).pipeThrough(new TextToEventTransformStream({ allowComments: true }))),
+    ).rejects.toThrow(TextToEventParserError);
   });
 });
