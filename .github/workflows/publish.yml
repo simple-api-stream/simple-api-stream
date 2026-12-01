@@ -61,10 +61,10 @@ jobs:
               continue
             fi
             if [ "$DRY_RUN" = "true" ]; then
-              echo "Dry-run staging ${pkg}@${version} (tag: v1)..."
-              npm stage publish -w "$pkg" --provenance --tag v1 --dry-run
+              echo "Dry-run staging ${pkg}@${version} (tag: legacy-v1)..."
+              npm stage publish -w "$pkg" --provenance --tag legacy-v1 --dry-run
             else
-              echo "Staging ${pkg}@${version} (tag: v1)..."
-              npm stage publish -w "$pkg" --provenance --tag v1
+              echo "Staging ${pkg}@${version} (tag: legacy-v1)..."
+              npm stage publish -w "$pkg" --provenance --tag legacy-v1
             fi
           done

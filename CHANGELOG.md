@@ -9,7 +9,7 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 **Security**:
 
-- Enabled npm provenance and staged publishing (`npm stage publish --provenance --tag v1`) via GitHub Actions using npm Trusted Publishing (OIDC) in `.github/workflows/publish.yml`.
+- Enabled npm provenance and staged publishing (`npm stage publish --provenance --tag legacy-v1`) via GitHub Actions using npm Trusted Publishing (OIDC) in `.github/workflows/publish.yml`.
 
 ## [1.3.0] - 2026-11-30
 
