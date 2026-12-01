@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Run npm publish with --dry-run'
+        description: 'Run npm stage publish with --dry-run'
         type: boolean
         default: false
 
 jobs:
   publish:
-    name: Build, test, and publish packages
+    name: Build, test, and stage packages
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -26,8 +26,8 @@ jobs:
           node-version-file: package.json
           cache: 'npm'
           cache-dependency-path: '**/package-lock.json'
-      - name: Show versions
-        run: node -v && npm -v
+      - name: Ensure latest npm (>= 11.15.0 for staged publishing)
+        run: npm install -g npm@latest && node -v && npm -v
       - name: Install dependencies
         run: npm ci
       - name: Lint
@@ -40,7 +40,7 @@ jobs:
         run: npm run test:smoke
       - name: Run tests
         run: npm test
-      - name: Publish packages
+      - name: Stage packages to npm
         env:
           DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
@@ -63,10 +63,10 @@ jobs:
               continue
             fi
             if [ "$DRY_RUN" = "true" ]; then
-              echo "Dry-run publishing ${pkg}@${version}..."
-              npm publish -w "$pkg" --provenance --dry-run
+              echo "Dry-run staging ${pkg}@${version}..."
+              npm stage publish -w "$pkg" --provenance --dry-run
             else
-              echo "Publishing ${pkg}@${version}..."
-              npm publish -w "$pkg" --provenance
+              echo "Staging ${pkg}@${version}..."
+              npm stage publish -w "$pkg" --provenance
             fi
           done
