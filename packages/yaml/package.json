@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/yaml",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Streaming YAML (SAY) parser, serializer, and optional JSON (SAJ) bridge built on the Web Streams API",
   "publishConfig": {
     "access": "public"
