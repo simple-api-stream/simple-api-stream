@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/xml",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Streaming XML (SAX) parser and serializer built on the Web Streams API",
   "publishConfig": {
     "access": "public"

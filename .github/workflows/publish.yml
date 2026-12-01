@@ -1,0 +1,70 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run npm stage publish with --dry-run'
+        type: boolean
+        default: false
+
+jobs:
+  publish:
+    name: Build, test, and stage packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: 'npm'
+          cache-dependency-path: '**/package-lock.json'
+      - name: Ensure latest npm (>= 11.15.0 for staged publishing)
+        run: npm install -g npm@latest && node -v && npm -v
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+      - name: Run tests
+        run: npm test
+      - name: Stage packages to npm
+        env:
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          packages=(
+            @simple-api-stream/core
+            @simple-api-stream/json
+            @simple-api-stream/xml
+            @simple-api-stream/csv
+            @simple-api-stream/toml
+            @simple-api-stream/ini
+            @simple-api-stream/yaml
+            @simple-api-stream/sse
+            @simple-api-stream/cbor
+            @simple-api-stream/msgpack
+          )
+          for pkg in "${packages[@]}"; do
+            version=$(node -p "require('./packages/${pkg#*/}/package.json').version")
+            if npm view "${pkg}@${version}" version >/dev/null 2>&1; then
+              echo "Skipping ${pkg}@${version} (already published)"
+              continue
+            fi
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "Dry-run staging ${pkg}@${version} (tag: v1)..."
+              npm stage publish -w "$pkg" --provenance --tag v1 --dry-run
+            else
+              echo "Staging ${pkg}@${version} (tag: v1)..."
+              npm stage publish -w "$pkg" --provenance --tag v1
+            fi
+          done

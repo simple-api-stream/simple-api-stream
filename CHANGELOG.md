@@ -5,6 +5,12 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-01
+
+**Security**:
+
+- Enabled npm provenance and staged publishing (`npm stage publish --provenance --tag v1`) via GitHub Actions using npm Trusted Publishing (OIDC) in `.github/workflows/publish.yml`.
+
 ## [1.3.0] - 2026-11-30
 
 **Added**:
@@ -99,7 +105,8 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 - Documentation:
   - Architecture overview, feature matrix, usage examples, option tables, event format references, error classes, and subpath export guide in `README.md`.
 
-[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/simple-api-stream/simple-api-stream/compare/v1.1.0...v1.1.1
