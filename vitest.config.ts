@@ -76,6 +76,10 @@ export default defineConfig({
         find: "@simple-api-stream/msgpack",
         replacement: resolve(import.meta.dirname, "packages/msgpack/src/index.ts"),
       },
+      {
+        find: "@simple-api-stream/multipart",
+        replacement: resolve(import.meta.dirname, "packages/multipart/src/index.ts"),
+      },
     ],
   },
   test: {
