@@ -76,6 +76,22 @@ export default defineConfig({
         find: "@simple-api-stream/msgpack",
         replacement: resolve(import.meta.dirname, "packages/msgpack/src/index.ts"),
       },
+      {
+        find: "@simple-api-stream/multipart",
+        replacement: resolve(import.meta.dirname, "packages/multipart/src/index.ts"),
+      },
+      {
+        find: "@simple-api-stream/bson/json",
+        replacement: resolve(import.meta.dirname, "packages/bson/src/json/index.ts"),
+      },
+      {
+        find: "@simple-api-stream/bson",
+        replacement: resolve(import.meta.dirname, "packages/bson/src/index.ts"),
+      },
+      {
+        find: "@simple-api-stream/protobuf",
+        replacement: resolve(import.meta.dirname, "packages/protobuf/src/index.ts"),
+      },
     ],
   },
   test: {

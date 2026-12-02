@@ -1,5 +1,6 @@
 import {
   responseToTextStream,
+  type ResponseLike,
   type ResponseToTextStreamOptions,
 } from "@simple-api-stream/core";
 import type { XMLDocumentNode } from "./node.js";
@@ -29,7 +30,7 @@ function isXMLMediaType(mediaType: string | null): boolean {
  * Validates a Fetch `Response` (checking `Content-Type` by default) and streams reconstructed `XMLDocumentNode` trees (or mapped `T` values).
  */
 export function parseResponse<T = XMLDocumentNode>(
-  response: Response,
+  response: ResponseLike,
   options?: ParseResponseOptions<T>,
 ): ReadableStream<T> {
   return responseToTextStream(response, options, isXMLMediaType)

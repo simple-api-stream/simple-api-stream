@@ -3,7 +3,9 @@ import { ResponseStreamError } from "@simple-api-stream/core";
 import * as eventsNamespace from "./event/index.js";
 import {
   EventToTextTransformStream,
+  ResolveToEventReadableStream,
   TextToEventTransformStream,
+  TextToEventWritableStream,
   parseResponse,
   type StreamEvent,
   type SSEMessage,
@@ -115,5 +117,63 @@ describe("@simple-api-stream/sse", () => {
     expect(() => parseResponse(
       new Response("data: x\n\n", { headers: { "content-type": "text/plain" } }),
     )).toThrow(ResponseStreamError);
+  });
+
+  it("dispatches all SSEHandler callbacks via TextToEventWritableStream and handles abort", async () => {
+    const seen: string[] = [];
+    await fromIterable([": ping\n", "event: update\ndata: hello\n\n"]).pipeTo(
+      new TextToEventWritableStream(
+        {
+          onStartDocument: e => void seen.push(e.name),
+          onComment: e => void seen.push(`${e.name}:${e.comment}`),
+          onMessage: e => void seen.push(`${e.name}:${e.event}:${e.data}`),
+          onEndDocument: e => void seen.push(e.name),
+        },
+        { comments: true },
+      ),
+    );
+    expect(seen).toEqual(["startDocument", "comment: ping", "message:update:hello", "endDocument"]);
+
+    const ws = new TextToEventWritableStream({});
+    await ws.abort(new Error("aborted"));
+  });
+
+  it("builds SSE streams via ResolveToEventReadableStream (callback, using, cancel, errors)", async () => {
+    const sseText = (await Array.fromAsync(
+      new ResolveToEventReadableStream((r) => {
+        r.startDocument();
+        r.comment("hello");
+        r.message("plain");
+        r.message({ event: "custom", id: "1", data: "payload", retry: 3000 });
+        r.endDocument();
+        r.close();
+        r.close();
+      }).pipeThrough(new EventToTextTransformStream({ comments: true })),
+    )).join("");
+
+    expect(sseText).toContain(":hello\n");
+    expect(sseText).toContain("data: plain\n\n");
+    expect(sseText).toContain("event: custom\n");
+
+    let textStream!: ReadableStream<string>;
+    {
+      using builder = new ResolveToEventReadableStream();
+      textStream = builder.pipeThrough(new EventToTextTransformStream());
+      builder.message("via-using");
+    }
+    expect((await Array.fromAsync(textStream)).join("")).toBe("data: via-using\n\n");
+
+    const errStream = new ResolveToEventReadableStream(() => {
+      throw new Error("sse-boom");
+    });
+    await expect(Array.fromAsync(errStream)).rejects.toThrow("sse-boom");
+
+    let rejectFn!: (err: Error) => void;
+    const cancelStream = new ResolveToEventReadableStream(() => new Promise<void>((_, reject) => {
+      rejectFn = reject;
+    }));
+    await cancelStream.cancel();
+    rejectFn(new Error("ignored"));
+    await Promise.resolve();
   });
 });

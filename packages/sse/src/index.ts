@@ -7,14 +7,26 @@ export type {
   StartDocumentSSEEventInterface as StartDocumentEvent,
 } from "./event-interface/index.js";
 
+export type {
+  SSEHandler as EventHandler,
+  SSEResolver as EventResolver,
+} from "./interface/index.js";
+
 export {
   EventToTextTransformStream,
   type EventToTextTransformStreamOptions,
 } from "./EventToTextTransformStream.js";
 export {
+  ResolveToEventReadableStream,
+} from "./ResolveToEventReadableStream.js";
+export {
   TextToEventTransformStream,
   type TextToEventTransformStreamOptions,
 } from "./TextToEventTransformStream.js";
+export {
+  TextToEventWritableStream,
+  type TextToEventWritableStreamOptions,
+} from "./TextToEventWritableStream.js";
 export {
   parseResponse,
   type ParseResponseOptions,

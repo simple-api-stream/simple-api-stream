@@ -1,6 +1,7 @@
 import {
   parseMediaType,
   responseToTextStream,
+  type ResponseLike,
   type ResponseToTextStreamOptions,
 } from "@simple-api-stream/core";
 import { TextToEventTransformStream } from "./TextToEventTransformStream.js";
@@ -52,7 +53,7 @@ function isJSONMediaType(mediaType: string | null): boolean {
  * NDJSON/JSONL media types unless overridden via `options.parser.multiple`.
  */
 export function parseResponse<T = unknown>(
-  response: Response,
+  response: ResponseLike,
   options?: ParseResponseOptions,
 ): ReadableStream<T> {
   const textStream = responseToTextStream(response, options, isJSONMediaType);

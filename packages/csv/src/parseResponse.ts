@@ -1,6 +1,7 @@
 import {
   parseMediaType,
   responseToTextStream,
+  type ResponseLike,
   type ResponseToTextStreamOptions,
 } from "@simple-api-stream/core";
 import { TextToEventTransformStream } from "./TextToEventTransformStream.js";
@@ -30,7 +31,7 @@ function isCSVMediaType(mediaType: string | null): boolean {
  * Automatically uses `delimiter: "\t"` for `text/tab-separated-values` unless overridden via `options.parser.delimiter`.
  */
 export function parseResponse<T = Record<string, string>>(
-  response: Response,
+  response: ResponseLike,
   options?: ParseResponseOptions<T>,
 ): ReadableStream<T> {
   const textStream = responseToTextStream(response, options, isCSVMediaType);

@@ -1,6 +1,7 @@
 import {
   parseMediaType,
   responseToByteStream,
+  type ResponseLike,
   type ResponseToByteStreamOptions,
 } from "@simple-api-stream/core";
 import {
@@ -35,7 +36,7 @@ function isCBORMediaType(mediaType: string | null): boolean {
  * Automatically enables `multiple: true` for `application/cbor-seq` responses unless explicitly overridden.
  */
 export function parseResponse<T = unknown>(
-  response: Response,
+  response: ResponseLike,
   options?: ParseResponseOptions,
 ): ReadableStream<T> {
   const byteStream = responseToByteStream(response, options, isCBORMediaType);

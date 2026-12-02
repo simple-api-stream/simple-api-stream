@@ -1,5 +1,6 @@
 import {
   responseToTextStream,
+  type ResponseLike,
   type ResponseToTextStreamOptions,
 } from "@simple-api-stream/core";
 import { EventToObjectTransformStream, type EventToObjectTransformStreamOptions } from "./EventToObjectTransformStream.js";
@@ -31,7 +32,7 @@ function isYAMLMediaType(mediaType: string | null): boolean {
  * Validates a Fetch `Response` (checking `Content-Type` by default) and streams reconstructed YAML values of type `T`.
  */
 export function parseResponse<T = unknown>(
-  response: Response,
+  response: ResponseLike,
   options?: ParseResponseOptions,
 ): ReadableStream<T> {
   return responseToTextStream(response, options, isYAMLMediaType)

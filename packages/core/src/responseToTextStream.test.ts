@@ -120,4 +120,30 @@ describe("responseToTextStream", () => {
     }
     expect(merged).toEqual(payload);
   });
+
+  it("accepts Fetch Request and plain { headers, body } ResponseLike objects", async () => {
+    const req = new Request("https://example.com/data", {
+      method: "POST",
+      headers: { "content-type": "text/plain; charset=utf-8" },
+      body: "from-request",
+    });
+    const reqChunks = await Array.fromAsync(
+      responseToTextStream(req, { checkOk: true }, mt => mt === "text/plain"),
+    );
+    expect(reqChunks.join("")).toBe("from-request");
+
+    const customBody = new ReadableStream<Uint8Array<ArrayBuffer>>({
+      start(c) {
+        c.enqueue(new TextEncoder().encode("from-custom"));
+        c.close();
+      },
+    });
+    const customChunks = await Array.fromAsync(
+      responseToTextStream({
+        headers: new Headers({ "content-type": "text/plain" }),
+        body: customBody,
+      }),
+    );
+    expect(customChunks.join("")).toBe("from-custom");
+  });
 });

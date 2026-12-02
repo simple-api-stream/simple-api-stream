@@ -15,8 +15,10 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 | Export | Type | Input | Output |
 |--------|------|-------|--------|
 | [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | SSE text (`string` chunks) | [`StreamEvent`](./src/event-interface/SSEEventInterface.ts) objects |
+| [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | SSE text (`string` chunks) | Calls an [`EventHandler`](./src/interface/index.ts) |
 | [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | [`StreamEvent`](./src/event-interface/SSEEventInterface.ts) objects | SSE text (`text/event-stream`) |
-| [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` | `ReadableStream<T>` (`SSEMessage` or mapped `T`) |
+| [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/index.ts)) | SSE events |
+| [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`SSEMessage` or mapped `T`) |
 
 ## Usage
 

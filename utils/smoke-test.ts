@@ -19,6 +19,9 @@ const packages = [
   "sse",
   "cbor",
   "msgpack",
+  "multipart",
+  "bson",
+  "protobuf",
 ];
 
 function runNpm(args: string[], cwd: string, cacheDir: string): string {
@@ -58,7 +61,7 @@ try {
   mkdirSync(cacheDir, { recursive: true });
   mkdirSync(consumerDir, { recursive: true });
 
-  console.log("1. Packing all 10 workspace packages...");
+  console.log(`1. Packing all ${packages.length} workspace packages...`);
   const tarballs: string[] = [];
   for (const pkg of packages) {
     const pkgDir = join(rootDir, "packages", pkg);
@@ -88,7 +91,11 @@ import * as yaml from "@simple-api-stream/yaml";
 import * as sse from "@simple-api-stream/sse";
 import * as cbor from "@simple-api-stream/cbor";
 import * as msgpack from "@simple-api-stream/msgpack";
+import * as multipart from "@simple-api-stream/multipart";
+import * as bson from "@simple-api-stream/bson";
+import * as protobuf from "@simple-api-stream/protobuf";
 
+import * as bsonJson from "@simple-api-stream/bson/json";
 import * as cborJson from "@simple-api-stream/cbor/json";
 import * as csvJson from "@simple-api-stream/csv/json";
 import * as iniJson from "@simple-api-stream/ini/json";
@@ -112,7 +119,7 @@ for (const [name, mod] of Object.entries({ json, xml, csv, toml, ini, yaml })) {
   assert.equal("streams" in mod, false, name + " must not export streams");
 }
 
-for (const [name, mod] of Object.entries({ cbor, msgpack })) {
+for (const [name, mod] of Object.entries({ cbor, msgpack, bson, protobuf })) {
   assert.equal(typeof mod.BinaryToEventTransformStream, "function", name + ".BinaryToEventTransformStream");
   assert.equal(typeof mod.EventToBinaryTransformStream, "function", name + ".EventToBinaryTransformStream");
   assert.equal(typeof mod.EventToObjectTransformStream, "function", name + ".EventToObjectTransformStream");
@@ -120,9 +127,22 @@ for (const [name, mod] of Object.entries({ cbor, msgpack })) {
   assert.equal(typeof mod.parseResponse, "function", name + ".parseResponse");
 }
 
+assert.equal(typeof multipart.BinaryToEventTransformStream, "function");
+assert.equal(typeof multipart.BinaryToEventWritableStream, "function");
+assert.equal(typeof multipart.EventToBinaryTransformStream, "function");
+assert.equal(typeof multipart.EventToResponseTransformStream, "function");
+assert.equal(typeof multipart.ResponseToEventTransformStream, "function");
+assert.equal(typeof multipart.ResolveToEventReadableStream, "function");
+assert.equal(typeof multipart.parseResponse, "function");
+
 assert.equal(typeof sse.TextToEventTransformStream, "function");
+assert.equal(typeof sse.TextToEventWritableStream, "function");
 assert.equal(typeof sse.EventToTextTransformStream, "function");
+assert.equal(typeof sse.ResolveToEventReadableStream, "function");
 assert.equal(typeof sse.parseResponse, "function");
+
+assert.equal(typeof bsonJson.BSONEventToJSONEventTransformStream, "function");
+assert.equal(typeof bsonJson.JSONEventToBSONEventTransformStream, "function");
 
 assert.equal(typeof cborJson.CBOREventToJSONEventTransformStream, "function");
 assert.equal(typeof cborJson.JSONEventToCBOREventTransformStream, "function");
@@ -182,6 +202,10 @@ const specifiers = [
   "@simple-api-stream/sse",
   "@simple-api-stream/cbor",
   "@simple-api-stream/msgpack",
+  "@simple-api-stream/multipart",
+  "@simple-api-stream/bson",
+  "@simple-api-stream/protobuf",
+  "@simple-api-stream/bson/json",
   "@simple-api-stream/cbor/json",
   "@simple-api-stream/csv/json",
   "@simple-api-stream/ini/json",
@@ -226,6 +250,10 @@ import * as yaml from "@simple-api-stream/yaml";
 import * as sse from "@simple-api-stream/sse";
 import * as cbor from "@simple-api-stream/cbor";
 import * as msgpack from "@simple-api-stream/msgpack";
+import * as multipart from "@simple-api-stream/multipart";
+import * as bson from "@simple-api-stream/bson";
+import * as protobuf from "@simple-api-stream/protobuf";
+import { BSONEventToJSONEventTransformStream } from "@simple-api-stream/bson/json";
 import { CBOREventToJSONEventTransformStream } from "@simple-api-stream/cbor/json";
 import { CSVEventToJSONEventTransformStream } from "@simple-api-stream/csv/json";
 import { INIEventToJSONEventTransformStream } from "@simple-api-stream/ini/json";
@@ -240,13 +268,17 @@ const yamlEv: yaml.StreamEvent = { name: "startArray" };
 const sseEv: sse.StreamEvent = { name: "message", data: "hi" };
 const cborEv: cbor.StreamEvent = { name: "startMap" };
 const mpEv: msgpack.StreamEvent = { name: "startMap" };
+const bsonEv: bson.StreamEvent = { name: "startMap" };
+const pbEv: protobuf.StreamEvent = { name: "startMessage" };
+const multipartEv: multipart.StreamEvent = { name: "startPart", async [Symbol.asyncDispose]() {} };
 const xmlEv: xml.StreamEvent = { name: "text", text: "x" };
 const csvEv: csv.StreamEvent = { name: "column", value: "v", index: 0 };
 const tomlEv: toml.StreamEvent = { name: "table", path: ["a"] };
 const iniEv: ini.StreamEvent = { name: "entry", key: "k", value: "v" };
 
 void [
-  jsonEv, yamlEv, sseEv, cborEv, mpEv, xmlEv, csvEv, tomlEv, iniEv,
+  jsonEv, yamlEv, sseEv, cborEv, mpEv, bsonEv, pbEv, multipartEv, xmlEv, csvEv, tomlEv, iniEv,
+  BSONEventToJSONEventTransformStream,
   CBOREventToJSONEventTransformStream,
   CSVEventToJSONEventTransformStream,
   INIEventToJSONEventTransformStream,

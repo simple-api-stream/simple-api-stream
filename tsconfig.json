@@ -33,6 +33,15 @@
     },
     {
       "path": "./packages/msgpack/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/multipart/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/bson/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/protobuf/tsconfig.build.json"
     }
   ]
 }
