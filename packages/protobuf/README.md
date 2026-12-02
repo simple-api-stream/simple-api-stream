@@ -38,3 +38,15 @@ const body = new ResolveToEventReadableStream((r) => {
   r.endDocument();
 }).pipeThrough(new EventToBinaryTransformStream({ delimited: true }));
 ```
+
+For full options and usage examples, see the [root README](../../README.md).
+
+## See Also
+
+- [Protocol Buffers Encoding (Binary Wire Format)](https://protobuf.dev/programming-guides/encoding/)
+- [Protocol Buffers Techniques — Streaming Multiple Messages (Length-Delimited)](https://protobuf.dev/programming-guides/techniques/#streaming)
+- [WHATWG Streams Standard](https://streams.spec.whatwg.org/)
+
+## License
+
+[MIT](./LICENSE)

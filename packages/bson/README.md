@@ -30,3 +30,16 @@ const jsonStream = bsonByteStream
   .pipeThrough(new BSONEventToJSONEventTransformStream({ mode: "relaxed" }))
   .pipeThrough(new EventToTextTransformStream());
 ```
+
+For full options and usage examples, see the [root README](../../README.md).
+
+## See Also
+
+- [BSON Specification 1.1](https://bsonspec.org/spec.html)
+- [MongoDB Extended JSON v2 Specification](https://github.com/mongodb/specifications/blob/master/source/extended-json/extended-json.md)
+- [MongoDB BSON Decimal128 Specification (IEEE 754-2008 BID)](https://github.com/mongodb/specifications/blob/master/source/bson-decimal128/decimal128.md)
+- [WHATWG Streams Standard](https://streams.spec.whatwg.org/)
+
+## License
+
+[MIT](./LICENSE)
