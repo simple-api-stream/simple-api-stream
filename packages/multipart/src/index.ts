@@ -24,6 +24,8 @@ export {
 
 export type {
   MultipartBodyInput,
+  MultipartHandler as EventHandler,
+  MultipartResolver as EventResolver,
   MultipartResolver,
 } from "./interface/index.js";
 
@@ -35,6 +37,10 @@ export {
   BinaryToEventTransformStream,
   type BinaryToEventTransformStreamOptions,
 } from "./BinaryToEventTransformStream.js";
+export {
+  BinaryToEventWritableStream,
+  type BinaryToEventWritableStreamOptions,
+} from "./BinaryToEventWritableStream.js";
 export {
   EventToResponseTransformStream,
   type EventToResponseTransformStreamOptions,

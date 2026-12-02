@@ -128,6 +128,7 @@ for (const [name, mod] of Object.entries({ cbor, msgpack, bson, protobuf })) {
 }
 
 assert.equal(typeof multipart.BinaryToEventTransformStream, "function");
+assert.equal(typeof multipart.BinaryToEventWritableStream, "function");
 assert.equal(typeof multipart.EventToBinaryTransformStream, "function");
 assert.equal(typeof multipart.EventToResponseTransformStream, "function");
 assert.equal(typeof multipart.ResponseToEventTransformStream, "function");
@@ -135,7 +136,9 @@ assert.equal(typeof multipart.ResolveToEventReadableStream, "function");
 assert.equal(typeof multipart.parseResponse, "function");
 
 assert.equal(typeof sse.TextToEventTransformStream, "function");
+assert.equal(typeof sse.TextToEventWritableStream, "function");
 assert.equal(typeof sse.EventToTextTransformStream, "function");
+assert.equal(typeof sse.ResolveToEventReadableStream, "function");
 assert.equal(typeof sse.parseResponse, "function");
 
 assert.equal(typeof bsonJson.BSONEventToJSONEventTransformStream, "function");

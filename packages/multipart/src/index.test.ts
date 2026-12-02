@@ -3,6 +3,7 @@ import { ResponseStreamError } from "@simple-api-stream/core";
 import * as json from "@simple-api-stream/json";
 import {
   BinaryToEventTransformStream,
+  BinaryToEventWritableStream,
   EndDocumentEventClass,
   EventToBinaryTransformStream,
   EventToResponseTransformStream,
@@ -1095,5 +1096,60 @@ describe("edge cases and full branch coverage", () => {
       new Request("https://example.com", { method: "POST", body: new Uint8Array([1]) }),
       { checkContentType: false },
     )).toThrow(ResponseStreamError);
+  });
+
+  it("dispatches all MultipartHandler callbacks via BinaryToEventWritableStream (including skipped body & abort)", async () => {
+    const raw = [
+      "--W",
+      "Content-Disposition: form-data; name=\"skip\"",
+      "",
+      "ignored",
+      "--W",
+      "Content-Disposition: form-data; name=\"keep\"",
+      "",
+      "kept",
+      "--W--",
+    ].join("\r\n");
+
+    const seen: string[] = [];
+    const bodies: string[] = [];
+    let partIndex = 0;
+
+    await streamFromBytes(encoder.encode(raw), 5).pipeTo(
+      new BinaryToEventWritableStream(
+        {
+          onStartDocument: e => void seen.push(e.name),
+          onEndDocument: e => void seen.push(e.name),
+          onStartPart: e => void seen.push(e.name),
+          onPartHeader: e => void seen.push(`${e.name}:${e.key}`),
+          onPartBody: async (e) => {
+            seen.push(e.name);
+            partIndex++;
+            if (partIndex === 1) return; // skip -> auto-disposed by await using
+            bodies.push(await new Response(e.body).text());
+          },
+          onEndPart: e => void seen.push(e.name),
+        },
+        { boundary: "W" },
+      ),
+    );
+
+    expect(bodies).toEqual(["kept"]);
+    expect(seen).toEqual([
+      "startDocument",
+      "startPart",
+      "partHeader:Content-Disposition",
+      "partBody",
+      "endPart",
+      "startPart",
+      "partHeader:Content-Disposition",
+      "partBody",
+      "endPart",
+      "endDocument",
+    ]);
+
+    // Abort propagates cleanly without unhandled rejection
+    const ws = new BinaryToEventWritableStream({}, { boundary: "W" });
+    await ws.abort(new Error("aborted"));
   });
 });
