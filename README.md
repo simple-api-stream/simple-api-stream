@@ -1,8 +1,8 @@
 # simple-api-stream
 
-Streaming utilities for **incremental JSON, XML, CSV, TOML, INI, YAML, SSE, CBOR, MessagePack, Multipart, and BSON processing** built on the [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Streams_API).
+Streaming utilities for **incremental JSON, XML, CSV, TOML, INI, YAML, SSE, CBOR, MessagePack, Multipart, BSON, and Protobuf wire-format processing** built on the [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Streams_API).
 
-Text and binary streams are parsed chunk by chunk into a flat sequence of **events**: SAJ (Simple API for JSON) for JSON, SAX (Simple API for XML) for XML, SAC (Simple API for CSV) for CSV, SAT (Simple API for TOML) for TOML, SAI (Simple API for INI) for INI, SAY (Simple API for YAML) for YAML, SSE events for Server-Sent Events (`text/event-stream`), SACB (Simple API for CBOR) for CBOR / CBOR Sequences, SAMP (Simple API for MessagePack) for MessagePack, multipart events for RFC 2046 / RFC 7578 multipart streams, and SAB (Simple API for BSON) for BSON 1.1. You can consume the events directly, rebuild JavaScript objects from them, or turn them back into text/binary. Because every component is a standard `ReadableStream` / `WritableStream` / `TransformStream`, the pieces compose with `pipeThrough()` / `pipeTo()` and respect backpressure.
+Text and binary streams are parsed chunk by chunk into a flat sequence of **events**: SAJ (Simple API for JSON) for JSON, SAX (Simple API for XML) for XML, SAC (Simple API for CSV) for CSV, SAT (Simple API for TOML) for TOML, SAI (Simple API for INI) for INI, SAY (Simple API for YAML) for YAML, SSE events for Server-Sent Events (`text/event-stream`), SACB (Simple API for CBOR) for CBOR / CBOR Sequences, SAMP (Simple API for MessagePack) for MessagePack, multipart events for RFC 2046 / RFC 7578 multipart streams, SAB (Simple API for BSON) for BSON 1.1, and SAPB (Simple API for Protobuf) for Protocol Buffers wire-format streams. You can consume the events directly, rebuild JavaScript objects from them, or turn them back into text/binary. Because every component is a standard `ReadableStream` / `WritableStream` / `TransformStream`, the pieces compose with `pipeThrough()` / `pipeTo()` and respect backpressure.
 
 - Zero external runtime dependencies
 - Works anywhere Web Streams are available (Node.js, browsers, Deno, Bun, …)
@@ -56,6 +56,7 @@ for await (const obj of objects) {
 | [`@simple-api-stream/msgpack`](./packages/msgpack) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/msgpack)](https://www.npmjs.com/package/@simple-api-stream/msgpack) | Streaming MessagePack (SAMP) binary parser, object converters (with Timestamp ext & Map support), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/msgpack/json`) |
 | [`@simple-api-stream/multipart`](./packages/multipart) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/multipart)](https://www.npmjs.com/package/@simple-api-stream/multipart) | Streaming multipart (RFC 2046 / RFC 7578) binary parser with pull-driven per-part `ReadableStream` bodies, `EventToResponse` / `ResponseToEvent` converters, `await using` (`AsyncDisposable`) support, serializer, imperative builder, and Fetch `Response`/`Request` helper (`parseResponse`) |
 | [`@simple-api-stream/bson`](./packages/bson) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/bson)](https://www.npmjs.com/package/@simple-api-stream/bson) | Streaming BSON 1.1 (SAB) binary parser (with `multiple: true` for `.bson` dumps), object converters (with `BSONObjectId`, `BSONDecimal128`, `BSONBinary`, `BSONTimestamp`, etc.), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional Extended JSON v2 bridge (`@simple-api-stream/bson/json`) |
+| [`@simple-api-stream/protobuf`](./packages/protobuf) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/protobuf)](https://www.npmjs.com/package/@simple-api-stream/protobuf) | Streaming Protocol Buffers wire-format (SAPB) binary parser (with `delimited: true` for varint length-prefixed streams), schema-less wire object converters, serializer, imperative builder, wire helpers (ZigZag, fixed32/64, packed), and Fetch `Response` helper (`parseResponse`) |
 
 All packages are published under the [@simple-api-stream](https://www.npmjs.com/org/simple-api-stream) npm organization.
 
@@ -178,6 +179,14 @@ flowchart LR
     SAB -- BSONEventToJSONEventTransformStream --> SAJ
     SAJ -- JSONEventToBSONEventTransformStream --> SAB
     BB -- BinaryToEventWritableStream --> HB["EventHandler callbacks"]
+  end
+  subgraph Protobuf
+    PB["Protobuf wire binary"] -- BinaryToEventTransformStream --> SAPB["SAPB events"]
+    POBJ0["ProtobufMessage"] -- ObjectToEventTransformStream --> SAPB
+    RPB["ResolveToEventReadableStream (imperative)"] --> SAPB
+    SAPB -- EventToObjectTransformStream --> POBJ2["ProtobufMessage"]
+    SAPB -- EventToBinaryTransformStream --> PB2["Protobuf wire binary"]
+    PB -- BinaryToEventWritableStream --> HPB["EventHandler callbacks"]
   end
 ```
 

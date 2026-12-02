@@ -14,6 +14,8 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 - `@simple-api-stream/bson`:
   - Added new streaming BSON 1.1 (SAB = Simple API for BSON) package with `BinaryToEventParser`, `BinaryToEventTransformStream`, `BinaryToEventWritableStream` (supporting `multiple: true` for concatenated `.bson` dumps), `EventToBinaryTransformStream`, `EventToObjectTransformStream`, `ObjectToEventTransformStream`, `ResolveToEventReadableStream`, `parseResponse`, and BSON value wrappers (`BSONObjectId`, `BSONBinary`, `BSONTimestamp`, `BSONDecimal128` with IEEE 754-2008 BID encode/decode, `BSONRegExp`, `BSONCode`, `BSONMinKey`, `BSONMaxKey`, `BSONSymbol`, `BSONDBPointer`).
   - Added `@simple-api-stream/bson/json` subpath exporting `BSONEventToJSONEventTransformStream` (MongoDB Extended JSON v2 `"relaxed"` / `"canonical"` modes) and `JSONEventToBSONEventTransformStream` (`@simple-api-stream/json` declared as an optional peer dependency).
+- `@simple-api-stream/protobuf`:
+  - Added new streaming Protocol Buffers wire-format (SAPB = Simple API for Protobuf) package with `BinaryToEventParser`, `BinaryToEventTransformStream`, `BinaryToEventWritableStream` (supporting `delimited: true` for varint length-prefixed message streams), `EventToBinaryTransformStream`, `EventToObjectTransformStream`, `ObjectToEventTransformStream`, `ResolveToEventReadableStream`, `parseResponse`, and wire-type helpers (varint, ZigZag, fixed32/fixed64 int/uint/float/double, and packed repeated field decoders).
 
 ## [2.0.1] - 2026-12-01
 

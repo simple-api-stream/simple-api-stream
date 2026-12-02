@@ -39,6 +39,9 @@
     },
     {
       "path": "./packages/bson/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/protobuf/tsconfig.build.json"
     }
   ]
 }
