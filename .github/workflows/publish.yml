@@ -56,6 +56,7 @@ jobs:
             @simple-api-stream/cbor
             @simple-api-stream/msgpack
           )
+          failed=()
           for pkg in "${packages[@]}"; do
             version=$(node -p "require('./packages/${pkg#*/}/package.json').version")
             if npm view "${pkg}@${version}" version >/dev/null 2>&1; then
@@ -64,9 +65,23 @@ jobs:
             fi
             if [ "$DRY_RUN" = "true" ]; then
               echo "Dry-run staging ${pkg}@${version}..."
-              npm stage publish -w "$pkg" --provenance --dry-run
+              if ! npm stage publish -w "$pkg" --provenance --dry-run; then
+                echo "::error::Failed to dry-run stage ${pkg}@${version}"
+                failed+=("${pkg}@${version}")
+              fi
             else
               echo "Staging ${pkg}@${version}..."
-              npm stage publish -w "$pkg" --provenance
+              if ! npm stage publish -w "$pkg" --provenance; then
+                if ! npm view "${pkg}" name >/dev/null 2>&1; then
+                  echo "::error::Failed to stage ${pkg}@${version}. ${pkg} does not exist on npm yet; run an initial publish and configure Trusted Publisher on npmjs.com first."
+                else
+                  echo "::error::Failed to stage ${pkg}@${version}"
+                fi
+                failed+=("${pkg}@${version}")
+              fi
             fi
           done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "::error::Failed packages: ${failed[*]}"
+            exit 1
+          fi
