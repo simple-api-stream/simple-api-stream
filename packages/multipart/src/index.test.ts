@@ -14,7 +14,6 @@ import {
   StartDocumentEventClass,
   extractBoundary,
   parseContentDisposition,
-  parseRequest,
   parseResponse,
 } from "./index.js";
 
@@ -410,13 +409,13 @@ describe("EventToResponseTransformStream (Type 2) & parseResponse / parseRequest
       },
     });
 
-    // Also test parseRequest with a real Request
+    // Also test parseResponse with a real Request
     const req = new Request("https://example.com/upload", {
       method: "POST",
       body: formData,
     });
     const fields: string[] = [];
-    for await (await using part of parseRequest(req)) {
+    for await (await using part of parseResponse(req)) {
       if (part.fieldName) fields.push(part.fieldName);
     }
     expect(fields).toEqual(["title", "payload"]);
@@ -470,9 +469,9 @@ describe("EventToResponseTransformStream (Type 2) & parseResponse / parseRequest
       .toThrow(ResponseStreamError);
     expect(() => parseResponse(new Response(null, { status: 204, headers: { "Content-Type": "multipart/form-data; boundary=a" } })))
       .toThrow(ResponseStreamError);
-    expect(() => parseRequest(new Request("https://example.com", { method: "POST", headers: { "Content-Type": "text/plain" }, body: "hi" })))
+    expect(() => parseResponse(new Request("https://example.com", { method: "POST", headers: { "Content-Type": "text/plain" }, body: "hi" })))
       .toThrow(ResponseStreamError);
-    expect(() => parseRequest(new Request("https://example.com", { method: "GET", headers: { "Content-Type": "multipart/form-data; boundary=a" } })))
+    expect(() => parseResponse(new Request("https://example.com", { method: "GET", headers: { "Content-Type": "multipart/form-data; boundary=a" } })))
       .toThrow(ResponseStreamError);
   });
 });
@@ -1066,73 +1065,35 @@ describe("edge cases and full branch coverage", () => {
     await Promise.resolve();
   });
 
-  it("covers parseRequest and parseResponse Content-Type matchers and boundary override", async () => {
+  it("covers parseResponse with Request, plain { headers, body }, and boundary override", async () => {
     const raw = "--OVR\r\nContent-Disposition: form-data; name=\"ok\"\r\n\r\nyes\r\n--OVR--";
 
-    // parseRequest with checkContentType: false + boundary override
+    // Request with checkContentType: false + boundary override
     const req1 = new Request("https://example.com", {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream" },
       body: raw,
     });
     const out1: string[] = [];
-    for await (await using p of parseRequest(req1, { checkContentType: false, boundary: "OVR" })) {
+    for await (await using p of parseResponse(req1, { checkContentType: false, boundary: "OVR" })) {
       out1.push(await p.response.text());
     }
     expect(out1).toEqual(["yes"]);
 
-    // parseRequest with RegExp matcher (pass & fail)
-    const req2 = new Request("https://example.com", {
-      method: "POST",
-      headers: { "Content-Type": "multipart/mixed; boundary=OVR" },
-      body: raw,
-    });
+    // Plain { headers, body } ResponseLike object
     const out2: string[] = [];
-    for await (await using p of parseRequest(req2, { checkContentType: /^multipart\/mixed/ })) {
+    for await (await using p of parseResponse({
+      headers: new Headers({ "Content-Type": "multipart/mixed; boundary=OVR" }),
+      body: streamFromBytes(encoder.encode(raw)),
+    })) {
       out2.push(await p.response.text());
     }
     expect(out2).toEqual(["yes"]);
 
-    expect(() => parseRequest(
-      new Request("https://example.com", { method: "POST", body: new Uint8Array([1]) }),
-      { checkContentType: /^multipart\/mixed/ },
-    )).toThrow(ResponseStreamError);
-
-    // parseRequest with function matcher (pass & fail)
-    const req3 = new Request("https://example.com", {
-      method: "POST",
-      headers: { "Content-Type": "multipart/form-data; boundary=OVR" },
-      body: raw,
-    });
-    const out3: string[] = [];
-    for await (await using p of parseRequest(req3, { checkContentType: ct => ct !== null && ct.includes("OVR") })) {
-      out3.push(await p.response.text());
-    }
-    expect(out3).toEqual(["yes"]);
-
-    expect(() => parseRequest(
-      new Request("https://example.com", { method: "POST", body: new Uint8Array([1]) }),
-      { checkContentType: () => false },
-    )).toThrow(ResponseStreamError);
-
-    // parseRequest with checkContentType: false and missing Content-Type & boundary
-    expect(() => parseRequest(
+    // Missing Content-Type & boundary when checkContentType: false
+    expect(() => parseResponse(
       new Request("https://example.com", { method: "POST", body: new Uint8Array([1]) }),
       { checkContentType: false },
-    )).toThrow(ResponseStreamError);
-
-    // parseRequest missing Content-Type header entirely
-    expect(() => parseRequest(
-      new Request("https://example.com", { method: "POST", body: new Uint8Array([1]) }),
-    )).toThrow(ResponseStreamError);
-
-    // parseRequest missing boundary in multipart Content-Type
-    expect(() => parseRequest(
-      new Request("https://example.com", {
-        method: "POST",
-        headers: { "Content-Type": "multipart/form-data" },
-        body: raw,
-      }),
     )).toThrow(ResponseStreamError);
   });
 });

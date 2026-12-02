@@ -1,5 +1,6 @@
 import {
   responseToByteStream,
+  type ResponseLike,
   type ResponseToByteStreamOptions,
 } from "@simple-api-stream/core";
 import {
@@ -37,7 +38,7 @@ function isMsgPackMediaType(mediaType: string | null): boolean {
  * reconstructed JavaScript values of type `T`.
  */
 export function parseResponse<T = unknown>(
-  response: Response,
+  response: ResponseLike,
   options?: ParseResponseOptions,
 ): ReadableStream<T> {
   const objectOptions: EventToObjectTransformStreamOptions = {

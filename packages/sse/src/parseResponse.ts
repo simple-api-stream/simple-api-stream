@@ -1,5 +1,6 @@
 import {
   responseToTextStream,
+  type ResponseLike,
   type ResponseToTextStreamOptions,
 } from "@simple-api-stream/core";
 import type { SSEEventInterface, SSEMessage } from "./event-interface/index.js";
@@ -36,7 +37,7 @@ function isSSEMediaType(mediaType: string | null): boolean {
  * Validates a Fetch `Response` (checking `Content-Type: text/event-stream` by default) and streams dispatched `SSEMessage` objects (or mapped `T` values).
  */
 export function parseResponse<T = SSEMessage>(
-  response: Response,
+  response: ResponseLike,
   options?: ParseResponseOptions<T>,
 ): ReadableStream<T> {
   const mapMessage = options?.mapMessage;

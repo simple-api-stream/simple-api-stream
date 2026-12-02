@@ -1,4 +1,16 @@
 /**
+ * Structural input accepted by `responseToByteStream`, `responseToTextStream`, and `parseResponse`.
+ * Satisfied by Fetch `Response`, Fetch `Request`, and any object providing `headers` and `body`.
+ */
+export type ResponseLike = {
+  readonly headers: Pick<Headers, "get">
+  readonly body: ReadableStream<Uint8Array<ArrayBuffer>> | null
+  readonly ok?: boolean
+  readonly status?: number
+  readonly statusText?: string
+};
+
+/**
  * Matcher controlling how `Content-Type` headers are validated:
  * - `true`: use the format's default `Content-Type` matcher (no-op when no default matcher is supplied)
  * - `false`: disable `Content-Type` validation
@@ -69,19 +81,21 @@ export function extractCharset(contentType: string | null): string | undefined {
 }
 
 /**
- * Validates a Fetch `Response` and returns its binary body as a `ReadableStream<Uint8Array>`.
+ * Validates a Fetch `Response`, `Request`, or compatible `{ headers, body }` object
+ * and returns its binary body as a `ReadableStream<Uint8Array>`.
  */
 export function responseToByteStream(
-  response: Response,
+  response: ResponseLike,
   options?: ResponseToByteStreamOptions,
   defaultContentTypeMatcher?: (mediaType: string | null) => boolean,
 ): ReadableStream<Uint8Array<ArrayBuffer>> {
   const contentType = response.headers.get("content-type");
-  const info = { status: response.status, contentType };
+  const status = response.status ?? 0;
+  const info = { status, contentType };
 
-  if (options?.checkOk && !response.ok) {
+  if (options?.checkOk && response.ok === false) {
     const statusText = response.statusText ? ` ${response.statusText}` : "";
-    throw new ResponseStreamError(`Response is not ok: ${response.status}${statusText}`, info);
+    throw new ResponseStreamError(`Response is not ok: ${status}${statusText}`, info);
   }
 
   const check = options?.checkContentType ?? (defaultContentTypeMatcher !== undefined);
@@ -109,10 +123,11 @@ export function responseToByteStream(
 }
 
 /**
- * Validates a Fetch `Response` and decodes its body stream into a `ReadableStream<string>` using `TextDecoderStream`.
+ * Validates a Fetch `Response`, `Request`, or compatible `{ headers, body }` object
+ * and decodes its body stream into a `ReadableStream<string>` using `TextDecoderStream`.
  */
 export function responseToTextStream(
-  response: Response,
+  response: ResponseLike,
   options?: ResponseToTextStreamOptions,
   defaultContentTypeMatcher?: (mediaType: string | null) => boolean,
 ): ReadableStream<string> {

@@ -13,9 +13,10 @@ Streaming multipart (`multipart/form-data`, `multipart/mixed`, `multipart/bytera
 ## Quick Start
 
 ```ts
-import { parseRequest } from "@simple-api-stream/multipart";
+import { parseResponse } from "@simple-api-stream/multipart";
 
-for await (await using part of parseRequest(request)) {
+// Accepts Fetch Response, Fetch Request, or any { headers, body } object
+for await (await using part of parseResponse(request)) {
   if (part.fieldName !== "file") continue; // unread bytes are drained automatically
   console.log(part.filename, part.contentType);
   const text = await part.response.text();

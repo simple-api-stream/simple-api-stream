@@ -1,5 +1,6 @@
 import {
   responseToTextStream,
+  type ResponseLike,
   type ResponseToTextStreamOptions,
 } from "@simple-api-stream/core";
 import { TextToEventTransformStream } from "./TextToEventTransformStream.js";
@@ -30,7 +31,7 @@ function isINIMediaType(mediaType: string | null): boolean {
  * Validates a Fetch `Response` (checking `Content-Type` by default) and streams reconstructed INI objects of type `T`.
  */
 export function parseResponse<T = INIObject>(
-  response: Response,
+  response: ResponseLike,
   options?: ParseResponseOptions,
 ): ReadableStream<T> {
   return responseToTextStream(response, options, isINIMediaType)

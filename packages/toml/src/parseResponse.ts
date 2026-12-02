@@ -1,5 +1,6 @@
 import {
   responseToTextStream,
+  type ResponseLike,
   type ResponseToTextStreamOptions,
 } from "@simple-api-stream/core";
 import { EventToObjectTransformStream } from "./EventToObjectTransformStream.js";
@@ -22,7 +23,7 @@ function isTOMLMediaType(mediaType: string | null): boolean {
  * Validates a Fetch `Response` (checking `Content-Type` by default) and streams reconstructed TOML table objects of type `T`.
  */
 export function parseResponse<T = Record<string, unknown>>(
-  response: Response,
+  response: ResponseLike,
   options?: ParseResponseOptions,
 ): ReadableStream<T> {
   return responseToTextStream(response, options, isTOMLMediaType)

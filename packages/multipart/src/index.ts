@@ -50,9 +50,7 @@ export {
   type SerializableMultipartEvent,
 } from "./EventToBinaryTransformStream.js";
 export {
-  parseRequest,
   parseResponse,
-  type ParseRequestOptions,
   type ParseResponseOptions,
 } from "./parseResponse.js";
 export {
