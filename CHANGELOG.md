@@ -11,6 +11,9 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 - `@simple-api-stream/multipart`:
   - Added new streaming multipart (RFC 2046 / RFC 7578: `multipart/form-data`, `multipart/mixed`, `multipart/byteranges`, …) package with `BinaryToEventTransformStream` (Type 1: `StartDocument`, `StartPart`, `PartHeader`, `PartBody` with pull-driven `ReadableStream`, `EndPart`, `EndDocument`), `EventToResponseTransformStream` / `ResponseToEventTransformStream` (Type 2: `PartResponse` wrapping each part as a Fetch `Response`, with `ResponseToEventTransformStream` also accepting plain `Response` streams), `EventToBinaryTransformStream`, `ResolveToEventReadableStream`, `parseResponse`, `extractBoundary`, and `parseContentDisposition` (including RFC 5987 `filename*`).
   - All multipart stream events implement `AsyncDisposable` (`[Symbol.asyncDispose]()`), supporting `for await (await using event of stream)` for deterministic draining of unread/skipped part bodies with end-to-end backpressure.
+- `@simple-api-stream/bson`:
+  - Added new streaming BSON 1.1 (SAB = Simple API for BSON) package with `BinaryToEventParser`, `BinaryToEventTransformStream`, `BinaryToEventWritableStream` (supporting `multiple: true` for concatenated `.bson` dumps), `EventToBinaryTransformStream`, `EventToObjectTransformStream`, `ObjectToEventTransformStream`, `ResolveToEventReadableStream`, `parseResponse`, and BSON value wrappers (`BSONObjectId`, `BSONBinary`, `BSONTimestamp`, `BSONDecimal128` with IEEE 754-2008 BID encode/decode, `BSONRegExp`, `BSONCode`, `BSONMinKey`, `BSONMaxKey`, `BSONSymbol`, `BSONDBPointer`).
+  - Added `@simple-api-stream/bson/json` subpath exporting `BSONEventToJSONEventTransformStream` (MongoDB Extended JSON v2 `"relaxed"` / `"canonical"` modes) and `JSONEventToBSONEventTransformStream` (`@simple-api-stream/json` declared as an optional peer dependency).
 
 ## [2.0.1] - 2026-12-01
 

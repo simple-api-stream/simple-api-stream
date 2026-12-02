@@ -36,6 +36,9 @@
     },
     {
       "path": "./packages/multipart/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/bson/tsconfig.build.json"
     }
   ]
 }
