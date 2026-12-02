@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/bson",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Streaming BSON (SAB, BSON 1.1) parser, serializer, object converters, and optional Extended JSON v2 (SAJ) bridge built on the Web Streams API",
   "publishConfig": {
     "access": "public"
@@ -26,7 +26,7 @@
     }
   },
   "dependencies": {
-    "@simple-api-stream/core": "^2.0.0"
+    "@simple-api-stream/core": "^2.1.0"
   },
   "peerDependencies": {
     "@simple-api-stream/json": "^2.0.0"

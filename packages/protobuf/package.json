@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/protobuf",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Streaming Protocol Buffers (Protobuf) wire-format parser, serializer, object converters, and Fetch Response/Request helper built on the Web Streams API",
   "publishConfig": {
     "access": "public"
@@ -22,7 +22,7 @@
     }
   },
   "dependencies": {
-    "@simple-api-stream/core": "^2.0.0"
+    "@simple-api-stream/core": "^2.1.0"
   },
   "scripts": {
     "build": "vite build && tsc --build tsconfig.build.json --force",
