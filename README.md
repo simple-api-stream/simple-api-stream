@@ -325,6 +325,21 @@ npm install @simple-api-stream/yaml
 
 # Install Server-Sent Events (SSE) streaming utilities
 npm install @simple-api-stream/sse
+
+# Install CBOR / CBOR-seq streaming utilities
+npm install @simple-api-stream/cbor
+
+# Install MessagePack streaming utilities
+npm install @simple-api-stream/msgpack
+
+# Install Multipart (multipart/form-data, multipart/mixed, ...) streaming utilities
+npm install @simple-api-stream/multipart
+
+# Install BSON 1.1 streaming utilities
+npm install @simple-api-stream/bson
+
+# Install Protobuf wire-format streaming utilities
+npm install @simple-api-stream/protobuf
 ```
 
 > `@simple-api-stream/core` is listed under `dependencies` of each format package and is installed automatically — you only need to install `@simple-api-stream/core` directly if you are building a custom format parser or importing the shared base event classes directly.

@@ -4,7 +4,7 @@
   "icon": "images/simple-api-stream_256x256.png",
   "private": true,
   "version": "2.1.0",
-  "description": "Streaming JSON, XML, CSV, TOML, INI, YAML, SSE, CBOR, and MessagePack parsers and serializers built on the Web Streams API",
+  "description": "Streaming JSON, XML, CSV, TOML, INI, YAML, SSE, CBOR, MessagePack, Multipart, BSON, and Protobuf wire-format parsers and serializers built on the Web Streams API",
   "type": "module",
   "workspaces": [
     "packages/*"
