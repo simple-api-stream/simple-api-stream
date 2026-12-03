@@ -2,6 +2,9 @@
     "folders": [
         {
             "path": "."
+        },
+        {
+            "path": "examples"
         }
     ],
     "settings": {
@@ -32,6 +35,15 @@
             "*.ts": "${capture}.test.ts",
             "tsconfig.json": "tsconfig.*.json",
             "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb, bun.lock"
+        },
+        "files.exclude": {
+            "**/.git": true,
+            "**/.svn": true,
+            "**/.hg": true,
+            "**/.jj": true,
+            "**/.DS_Store": true,
+            "**/Thumbs.db": true,
+            "examples": true,
         }
     },
     "tasks": {
