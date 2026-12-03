@@ -53,6 +53,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAJEventInterfa
 
   /**
    * Enqueues a `KeyEvent` for an object property name.
+   * @param key The JSON object property key.
    */
   key(key: string): void {
     this.#controller.enqueue(new KeyEvent(key));
@@ -60,6 +61,8 @@ export class ResolveToEventReadableStream extends ReadableStream<SAJEventInterfa
 
   /**
    * Enqueues a typed JSON primitive value event (`boolean`, `string`, `number`, or `null`).
+   * @param type The JSON primitive value type.
+   * @param value The primitive value matching `type`.
    */
   value<T extends "string" | "number" | "null" | "boolean">(type: T, value: { number: number, string: string, null: null, boolean: boolean }[T]): void {
     if (type === "boolean") {
@@ -79,6 +82,8 @@ export class ResolveToEventReadableStream extends ReadableStream<SAJEventInterfa
 
   /**
    * Enqueues a `CommentEvent`.
+   * @param comment The comment text.
+   * @param style Optional comment style (`"line"` or `"block"`).
    */
   comment(comment: string, style?: "line" | "block"): void {
     this.#controller.enqueue(new CommentEvent(comment, style));

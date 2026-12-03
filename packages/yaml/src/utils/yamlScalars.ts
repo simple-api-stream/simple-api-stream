@@ -19,6 +19,8 @@ const NAN_RE = /^\.(nan|NaN|NAN)$/;
 
 /**
  * Resolves an unquoted YAML 1.2 Core Schema plain scalar into a typed `ScalarEvent`.
+ * @param raw Raw unquoted scalar text to resolve.
+ * @param meta Optional anchor and tag metadata attached to the scalar.
  */
 export function resolvePlainScalar(
   raw: string,
@@ -70,6 +72,8 @@ function parseHexEscape(text: string, start: number, digits: number): string {
 
 /**
  * Parses a YAML double-quoted string starting at `start` (pointing to `"`).
+ * @param text Source YAML text containing the double-quoted string.
+ * @param start Index of the opening `"` character (default: `0`).
  */
 export function parseDoubleQuoted(text: string, start = 0): { value: string, endIndex: number } {
   let out = "";
@@ -152,6 +156,8 @@ export function parseDoubleQuoted(text: string, start = 0): { value: string, end
 
 /**
  * Parses a YAML single-quoted string starting at `start` (pointing to `'`).
+ * @param text Source YAML text containing the single-quoted string.
+ * @param start Index of the opening `'` character (default: `0`).
  */
 export function parseSingleQuoted(text: string, start = 0): { value: string, endIndex: number } {
   let out = "";
@@ -174,6 +180,7 @@ export function parseSingleQuoted(text: string, start = 0): { value: string, end
 
 /**
  * Strips an unquoted trailing `# ...` comment (preceded by whitespace or at index 0) from a YAML line.
+ * @param text YAML line text to process.
  */
 export function stripTrailingComment(text: string): { content: string, comment?: string } {
   let quote: "\"" | "'" | null = null;
@@ -214,6 +221,7 @@ export function stripTrailingComment(text: string): { content: string, comment?:
 
 /**
  * Extracts optional leading `&anchor` and `!tag` properties from a YAML node string.
+ * @param text Raw YAML node text that may begin with `&anchor` and/or `!tag`.
  */
 export function extractNodeProperties(text: string): {
   rest: string
@@ -250,6 +258,7 @@ export function extractNodeProperties(text: string): {
 
 /**
  * Computes net flow bracket/brace nesting balance (`[`/`{` minus `]`/`}`) outside quotes.
+ * @param text YAML text segment to inspect.
  */
 export function computeFlowDepthDelta(text: string): number {
   let delta = 0;
@@ -283,6 +292,8 @@ export function computeFlowDepthDelta(text: string): number {
 
 /**
  * Parses a YAML flow node (`{ ... }`, `[ ... ]`, quoted scalar, alias, or plain scalar) into SAY events.
+ * @param input Flow node text to parse.
+ * @param initialMeta Optional anchor and tag metadata inherited from the enclosing context.
  */
 export function parseFlowNode(
   input: string,

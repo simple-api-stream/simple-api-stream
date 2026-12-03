@@ -12,6 +12,9 @@ export const SAMP_VALUE_STRING_TYPE = "string";
 export class ValueStringEvent extends ValueEvent<typeof SAMP_VALUE_STRING_TYPE> implements ValueStringSAMPEventInterface {
   value: string;
 
+  /**
+   * @param value UTF-8 string value.
+   */
   constructor(value: string) {
     super(SAMP_VALUE_STRING_TYPE);
     this.value = value;

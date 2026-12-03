@@ -26,6 +26,10 @@ export type JSONEventToYAMLEventTransformStreamOptions = {
  * A `TransformStream` that streams SAJ (Simple API for JSON) events directly into SAY (Simple API for YAML) events without buffering.
  */
 export class JSONEventToYAMLEventTransformStream extends TransformStream<SAJEventInterface, SAYEventInterface> {
+  /**
+   * Creates a new `JSONEventToYAMLEventTransformStream`.
+   * @param options Configuration options for document event conversion and comment forwarding.
+   */
   constructor(options?: JSONEventToYAMLEventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
     const comments = options?.comments ?? true;

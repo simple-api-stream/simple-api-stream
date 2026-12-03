@@ -11,6 +11,10 @@ export const SAX_END_ELEMENT_EVENT_TYPE = "endElement";
  */
 export class EndElementEvent extends SAXEvent<typeof SAX_END_ELEMENT_EVENT_TYPE> implements EndElementSAXEventInterface {
   tagName: string;
+  /**
+   * Creates a new `EndElementEvent`.
+   * @param tagName The closing XML element tag name.
+   */
   constructor(tagName: string) {
     super(SAX_END_ELEMENT_EVENT_TYPE);
     this.tagName = tagName;

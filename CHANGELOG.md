@@ -5,6 +5,10 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 ## [Unreleased]
 
+**Changed**:
+
+- Added comprehensive English JSDoc comments (including `@param` tags and `*Options` property descriptions) to all public exports across all packages for improved IDE IntelliSense in `.d.ts` declarations.
+
 ## [2.1.0] - 2026-12-02
 
 **Added**:

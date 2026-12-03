@@ -7,6 +7,11 @@ import { DoctypeBaseEvent } from "./DoctypeBaseEvent.js";
 export class DoctypeSystemEvent extends DoctypeBaseEvent implements DoctypeSAXEventSystemInterface {
   dtdType: "SYSTEM";
   uri: string;
+  /**
+   * Creates a new `DoctypeSystemEvent`.
+   * @param root The root element name declared in the DOCTYPE.
+   * @param options SYSTEM DTD options including `dtdType`, `uri`, and optional internal declarations.
+   */
   constructor(root: string, options: {
     dtdType: "SYSTEM"
     uri: string

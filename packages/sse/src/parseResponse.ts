@@ -35,6 +35,8 @@ function isSSEMediaType(mediaType: string | null): boolean {
 
 /**
  * Validates a Fetch `Response` (checking `Content-Type: text/event-stream` by default) and streams dispatched `SSEMessage` objects (or mapped `T` values).
+ * @param response Fetch `Response` (or compatible response-like object) containing an SSE body.
+ * @param options Configuration options for response validation, SSE parsing, and message mapping.
  */
 export function parseResponse<T = SSEMessage>(
   response: ResponseLike,

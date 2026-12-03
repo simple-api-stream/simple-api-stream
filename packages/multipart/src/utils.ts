@@ -2,6 +2,7 @@ const BOUNDARY_REGEX = /;\s*boundary\s*=\s*(?:"([^"]*)"|([^\s;]+))/i;
 
 /**
  * Extracts the `boundary` parameter from a `Content-Type` header value, if present.
+ * @param contentType Raw `Content-Type` header value, or `null`.
  */
 export function extractBoundary(contentType: string | null): string | undefined {
   if (!contentType) return undefined;
@@ -51,6 +52,7 @@ function decodeRFC5987(raw: string): string {
 /**
  * Parses a `Content-Disposition` header value (supporting quoted values, escaped quotes,
  * and RFC 5987 `filename*` extended parameters, which take precedence over `filename`).
+ * @param value Raw `Content-Disposition` header value, or `null`.
  */
 export function parseContentDisposition(value: string | null): ContentDisposition | undefined {
   if (!value) return undefined;

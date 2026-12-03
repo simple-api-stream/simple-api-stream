@@ -14,6 +14,12 @@ export type BinaryToEventWritableStreamOptions = BinaryToEventParserOptions;
  * `WritableStream` that parses incoming BSON binary chunks and invokes callbacks on a `SABHandler`.
  */
 export class BinaryToEventWritableStream extends WritableStream<Uint8Array> {
+  /**
+   * Creates a new `BinaryToEventWritableStream`.
+   *
+   * @param handler Callback handler receiving parsed SAB events.
+   * @param options Optional parser configuration.
+   */
   constructor(handler: SABHandler, options?: BinaryToEventWritableStreamOptions) {
     const dispatch = (event: SABEventInterface): void => {
       switch (event.name) {

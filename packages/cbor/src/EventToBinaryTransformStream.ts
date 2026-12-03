@@ -5,6 +5,10 @@ import { concatBytes, encodeFloat, encodeHead } from "./utils/index.js";
  * Error thrown by `EventToBinaryTransformStream` when an invalid SACB event sequence is encountered.
  */
 export class EventToBinaryTransformStreamError extends Error {
+  /**
+   * @param message Human-readable error description.
+   * @param options Standard `ErrorOptions` (e.g. `cause`).
+   */
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToBinaryTransformStreamError";
@@ -40,6 +44,9 @@ const textEncoder = new TextEncoder();
  * A `TransformStream` that serializes SACB events into CBOR binary chunks (`Uint8Array`).
  */
 export class EventToBinaryTransformStream extends TransformStream<SACBEventInterface, Uint8Array> {
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options: EventToBinaryTransformStreamOptions = {}) {
     const forceIndefinite = options.indefinite ?? false;
     const summarize = options.summarize ?? false;

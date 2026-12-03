@@ -12,6 +12,10 @@ export const SAT_TABLE_EVENT_TYPE = "table";
 export class TableEvent extends SATEvent<typeof SAT_TABLE_EVENT_TYPE> implements TableSATEventInterface {
   path: string[];
 
+  /**
+   * Creates a new `TableEvent`.
+   * @param path Key segments identifying the table header.
+   */
   constructor(path: string[]) {
     super(SAT_TABLE_EVENT_TYPE);
     this.path = path;

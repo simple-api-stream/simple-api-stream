@@ -12,6 +12,9 @@ export const SAMP_VALUE_BOOLEAN_TYPE = "boolean";
 export class ValueBooleanEvent extends ValueEvent<typeof SAMP_VALUE_BOOLEAN_TYPE> implements ValueBooleanSAMPEventInterface {
   value: boolean;
 
+  /**
+   * @param value Boolean value.
+   */
   constructor(value: boolean) {
     super(SAMP_VALUE_BOOLEAN_TYPE);
     this.value = value;

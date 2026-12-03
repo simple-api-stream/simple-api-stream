@@ -12,6 +12,9 @@ export const SAMP_VALUE_INTEGER_TYPE = "integer";
 export class ValueIntegerEvent extends ValueEvent<typeof SAMP_VALUE_INTEGER_TYPE> implements ValueIntegerSAMPEventInterface {
   value: number | bigint;
 
+  /**
+   * @param value Integer value.
+   */
   constructor(value: number | bigint) {
     super(SAMP_VALUE_INTEGER_TYPE);
     this.value = value;

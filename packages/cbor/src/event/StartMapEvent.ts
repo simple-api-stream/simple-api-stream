@@ -13,6 +13,10 @@ export class StartMapEvent extends SACBEvent<typeof SACB_START_MAP_EVENT_TYPE> i
   length?: number;
   indefinite?: boolean;
 
+  /**
+   * @param length Optional definite number of key-value pairs in the map.
+   * @param indefinite Whether the map uses indefinite-length encoding.
+   */
   constructor(length?: number, indefinite?: boolean) {
     super(SACB_START_MAP_EVENT_TYPE);
     if (length !== undefined) this.length = length;

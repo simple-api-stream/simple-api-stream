@@ -21,6 +21,10 @@ import { encodeTimestamp } from "./utils/index.js";
  * Error thrown by `ObjectToEventTransformStream` when encountering unsupported or circular values.
  */
 export class ObjectToEventTransformStreamError extends Error {
+  /**
+   * @param message Human-readable error description.
+   * @param options Standard `ErrorOptions` (e.g. `cause`).
+   */
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "ObjectToEventTransformStreamError";
@@ -64,6 +68,9 @@ const MIN_INT64 = -0x8000000000000000n;
  * A `TransformStream` that converts JavaScript values of type `T` into SAMP events.
  */
 export class ObjectToEventTransformStream<T = unknown> extends TransformStream<T, SAMPEventInterface> {
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options: ObjectToEventTransformStreamOptions = {}) {
     const makeDocument = options.makeDocument ?? true;
     const ignoreUndefined = options.ignoreUndefined ?? true;

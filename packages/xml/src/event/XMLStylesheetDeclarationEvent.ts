@@ -12,6 +12,10 @@ export const SAX_XML_DECLARATION_STYLESHEET_TARGET_TYPE = "xml-stylesheet";
 export class XMLStylesheetDeclarationEvent extends ProcessingInstructionEvent<typeof SAX_XML_DECLARATION_STYLESHEET_TARGET_TYPE> implements XMLStylesheetDeclarationSAXEventInterface {
   type: string;
   href: string;
+  /**
+   * Creates a new `XMLStylesheetDeclarationEvent`.
+   * @param options XML stylesheet declaration properties (`target`, `contentType`, and `href`).
+   */
   constructor({ target, contentType, href }: { target: typeof SAX_XML_DECLARATION_STYLESHEET_TARGET_TYPE, contentType: string, href: string }) {
     super(target, XMLStylesheetDeclarationEvent.#makeData(contentType, href));
     this.type = contentType;

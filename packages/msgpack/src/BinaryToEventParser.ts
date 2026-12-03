@@ -24,6 +24,11 @@ export class BinaryToEventParserError extends Error {
   /** Byte offset in the input stream where the error occurred. */
   offset: number;
 
+  /**
+   * @param message Human-readable error description.
+   * @param offset Byte offset in the input stream where the error occurred.
+   * @param options Standard `ErrorOptions` (e.g. `cause`).
+   */
   constructor(message: string, offset: number, options?: ErrorOptions) {
     super(message, options);
     this.name = "BinaryToEventParserError";
@@ -99,6 +104,9 @@ export class BinaryToEventParser implements SimpleApiParser<Uint8Array> {
 
   #utf8Decoder = new TextDecoder("utf-8", { fatal: true });
 
+  /**
+   * @param options Configuration options for the parser.
+   */
   constructor(options: BinaryToEventParserOptions = {}) {
     this.#handler = options.handler ?? {};
     this.#skipDocument = options.skipDocument ?? false;
@@ -121,6 +129,7 @@ export class BinaryToEventParser implements SimpleApiParser<Uint8Array> {
 
   /**
    * Feeds a `Uint8Array` chunk of MessagePack bytes into the parser.
+   * @param chunk Incoming MessagePack byte chunk to parse.
    */
   enqueue(chunk: Uint8Array): void {
     if (this.#state === "error" || this.#state === "ended") return;

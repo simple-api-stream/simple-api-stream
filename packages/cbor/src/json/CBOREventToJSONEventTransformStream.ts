@@ -5,6 +5,10 @@ import type { SACBEventInterface } from "../event-interface/index.js";
  * Error thrown by `CBOREventToJSONEventTransformStream` when encountering CBOR constructs that cannot be converted under the active options.
  */
 export class CBOREventToJSONEventTransformStreamError extends Error {
+  /**
+   * @param message Human-readable error description.
+   * @param options Standard `ErrorOptions` (e.g. `cause`).
+   */
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "CBOREventToJSONEventTransformStreamError";
@@ -94,6 +98,9 @@ type BridgeFrame =
  * SAJ (Simple API for JSON) events in O(depth) memory.
  */
 export class CBOREventToJSONEventTransformStream extends TransformStream<SACBEventInterface, SAJEventInterface> {
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options?: CBOREventToJSONEventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
     const bytesEncoding = options?.bytesEncoding ?? "base64url";

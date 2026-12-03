@@ -50,6 +50,11 @@ const HEX_RE = /^[0-9a-fA-F]{24}$/;
 export class BSONObjectId {
   readonly bytes: Uint8Array<ArrayBuffer>;
 
+  /**
+   * Creates a new `BSONObjectId` from 12 raw bytes or a 24-character hex string.
+   *
+   * @param value 12-byte `Uint8Array` or 24-character hexadecimal string.
+   */
   constructor(value: Uint8Array | string) {
     if (typeof value === "string") {
       if (!HEX_RE.test(value)) {
@@ -91,6 +96,12 @@ export class BSONBinary {
   readonly bytes: Uint8Array<ArrayBuffer>;
   readonly subtype: number;
 
+  /**
+   * Creates a new `BSONBinary`.
+   *
+   * @param bytes Raw binary payload bytes.
+   * @param subtype BSON binary subtype byte (default: `BSON_BINARY_SUBTYPE.GENERIC`).
+   */
   constructor(bytes: Uint8Array, subtype: number = BSON_BINARY_SUBTYPE.GENERIC) {
     if (!Number.isInteger(subtype) || subtype < 0 || subtype > 0xff) {
       throw new Error(`Invalid BSON Binary subtype: ${subtype}`);
@@ -109,6 +120,12 @@ export class BSONTimestamp {
   readonly t: number;
   readonly i: number;
 
+  /**
+   * Creates a new `BSONTimestamp`.
+   *
+   * @param t Unsigned 32-bit Unix timestamp in seconds.
+   * @param i Unsigned 32-bit incrementing ordinal.
+   */
   constructor(t: number, i: number) {
     if (!Number.isInteger(t) || t < 0 || t > 0xffffffff) {
       throw new Error(`Invalid BSON Timestamp t: ${t}`);
@@ -131,6 +148,11 @@ const DEC128_RE = /^([+-])?(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/;
 export class BSONDecimal128 {
   readonly bytes: Uint8Array<ArrayBuffer>;
 
+  /**
+   * Creates a new `BSONDecimal128` from 16 little-endian BID bytes.
+   *
+   * @param bytes 16-byte IEEE 754-2008 Decimal128 buffer.
+   */
   constructor(bytes: Uint8Array) {
     if (bytes.byteLength !== 16) {
       throw new Error(`Invalid BSON Decimal128 byte length: expected 16, got ${bytes.byteLength}`);
@@ -140,6 +162,11 @@ export class BSONDecimal128 {
     this.bytes = copy;
   }
 
+  /**
+   * Parses a decimal string (including `"NaN"`, `"Infinity"`, and `"-Infinity"`) into a `BSONDecimal128`.
+   *
+   * @param input Decimal string representation to parse.
+   */
   static fromString(input: string): BSONDecimal128 {
     const s = input.trim();
     const out = new Uint8Array(new ArrayBuffer(16));
@@ -263,6 +290,12 @@ export class BSONRegExp {
   readonly pattern: string;
   readonly options: string;
 
+  /**
+   * Creates a new `BSONRegExp`.
+   *
+   * @param pattern Regular expression pattern string.
+   * @param options Optional regular expression flags string.
+   */
   constructor(pattern: string, options = "") {
     this.pattern = pattern;
     this.options = [...options].sort().join("");
@@ -280,6 +313,12 @@ export class BSONCode {
   readonly code: string;
   readonly scope?: Record<string, unknown>;
 
+  /**
+   * Creates a new `BSONCode`.
+   *
+   * @param code JavaScript source string.
+   * @param scope Optional scope document for JavaScript Code with Scope.
+   */
   constructor(code: string, scope?: Record<string, unknown>) {
     this.code = code;
     if (scope !== undefined) {
@@ -304,6 +343,11 @@ export class BSONMaxKey {}
 export class BSONSymbol {
   readonly value: string;
 
+  /**
+   * Creates a new `BSONSymbol`.
+   *
+   * @param value Symbol string value.
+   */
   constructor(value: string) {
     this.value = value;
   }
@@ -316,6 +360,12 @@ export class BSONDBPointer {
   readonly namespace: string;
   readonly oid: BSONObjectId;
 
+  /**
+   * Creates a new `BSONDBPointer`.
+   *
+   * @param namespace Target namespace string.
+   * @param oid Referenced `BSONObjectId`.
+   */
   constructor(namespace: string, oid: BSONObjectId) {
     this.namespace = namespace;
     this.oid = oid;

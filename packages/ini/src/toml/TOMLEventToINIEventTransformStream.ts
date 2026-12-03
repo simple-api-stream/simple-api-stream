@@ -71,6 +71,12 @@ export class TOMLEventToINIEventTransformStreamError extends Error implements St
   commentPrefix: string;
   unSupported: ReturnType<typeof toUnsupported>;
 
+  /**
+   * Creates a new `TOMLEventToINIEventTransformStreamError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the converter state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "TOMLEventToINIEventTransformStreamError";
@@ -112,6 +118,10 @@ export class TOMLEventToINIEventTransformStream extends TransformStream<SATEvent
   #skippingArrayTable = false;
   #skipContainerDepth = 0;
 
+  /**
+   * Creates a new `TOMLEventToINIEventTransformStream`.
+   * @param options Optional configuration for TOML-to-INI event conversion.
+   */
   constructor(options?: TOMLEventToINIEventTransformStreamOptions) {
     super({
       transform: (event, controller) => {

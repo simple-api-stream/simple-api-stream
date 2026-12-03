@@ -28,6 +28,9 @@ export type JSONEventToMsgPackEventTransformStreamOptions = {
  * SAMP (Simple API for MessagePack) events in O(1) memory.
  */
 export class JSONEventToMsgPackEventTransformStream extends TransformStream<SAJEventInterface, SAMPEventInterface> {
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options?: JSONEventToMsgPackEventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
 

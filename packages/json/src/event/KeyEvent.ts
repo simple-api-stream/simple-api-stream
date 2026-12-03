@@ -11,6 +11,10 @@ export const SAJ_KEY_EVENT_TYPE = "key";
  */
 export class KeyEvent extends SAJEvent<typeof SAJ_KEY_EVENT_TYPE> implements KeySAJEventInterface {
   key: string;
+  /**
+   * Creates a new `KeyEvent`.
+   * @param key The JSON object property key.
+   */
   constructor(key: string) {
     super(SAJ_KEY_EVENT_TYPE);
     this.key = key;

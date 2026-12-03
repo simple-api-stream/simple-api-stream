@@ -23,6 +23,9 @@ export class ResolveToEventReadableStream extends ReadableStream<SAMPEventInterf
   #controller: ReadableStreamDefaultController<SAMPEventInterface>;
   #closed = false;
 
+  /**
+   * @param resolver Optional callback invoked with this resolver; the stream closes automatically when it completes.
+   */
   constructor(resolver?: (resolve: SAMPResolver) => void | Promise<void>) {
     let controller_!: ReadableStreamDefaultController<SAMPEventInterface>;
     super({
@@ -54,6 +57,9 @@ export class ResolveToEventReadableStream extends ReadableStream<SAMPEventInterf
     this.#controller.enqueue(new EndDocumentEvent());
   }
 
+  /**
+   * @param length Optional definite number of elements in the array.
+   */
   startArray(length?: number): void {
     this.#controller.enqueue(new StartArrayEvent(length));
   }
@@ -62,6 +68,9 @@ export class ResolveToEventReadableStream extends ReadableStream<SAMPEventInterf
     this.#controller.enqueue(new EndArrayEvent());
   }
 
+  /**
+   * @param length Optional definite number of key-value pairs in the map.
+   */
   startMap(length?: number): void {
     this.#controller.enqueue(new StartMapEvent(length));
   }
@@ -70,22 +79,38 @@ export class ResolveToEventReadableStream extends ReadableStream<SAMPEventInterf
     this.#controller.enqueue(new EndMapEvent());
   }
 
+  /**
+   * @param value Integer value to emit.
+   */
   valueInteger(value: number | bigint): void {
     this.#controller.enqueue(new ValueIntegerEvent(value));
   }
 
+  /**
+   * @param value Floating-point value to emit.
+   * @param precision Optional IEEE 754 floating-point encoding precision.
+   */
   valueFloat(value: number, precision?: FloatPrecision): void {
     this.#controller.enqueue(new ValueFloatEvent(value, precision));
   }
 
+  /**
+   * @param value UTF-8 string value to emit.
+   */
   valueString(value: string): void {
     this.#controller.enqueue(new ValueStringEvent(value));
   }
 
+  /**
+   * @param value Binary byte array value to emit.
+   */
   valueBytes(value: Uint8Array): void {
     this.#controller.enqueue(new ValueBytesEvent(value));
   }
 
+  /**
+   * @param value Boolean value to emit.
+   */
   valueBoolean(value: boolean): void {
     this.#controller.enqueue(new ValueBooleanEvent(value));
   }
@@ -94,6 +119,10 @@ export class ResolveToEventReadableStream extends ReadableStream<SAMPEventInterf
     this.#controller.enqueue(new ValueNullEvent());
   }
 
+  /**
+   * @param extType MessagePack extension type code (`-128..127`).
+   * @param value Raw extension payload bytes.
+   */
   valueExt(extType: number, value: Uint8Array): void {
     this.#controller.enqueue(new ValueExtEvent(extType, value));
   }

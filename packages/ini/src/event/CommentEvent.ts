@@ -11,6 +11,11 @@ export const SAI_COMMENT_EVENT_TYPE = "comment";
  */
 export class CommentEvent extends BaseEvent implements CommentSAIEventInterface {
   declare prefix?: string;
+  /**
+   * Creates a new `CommentEvent`.
+   * @param comment Comment text content.
+   * @param prefix Optional comment prefix character (e.g., `";"` or `"#"`).
+   */
   constructor(comment: string, prefix?: string) {
     super(comment);
     if (prefix !== undefined) this.prefix = prefix;

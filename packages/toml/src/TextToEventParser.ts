@@ -40,6 +40,12 @@ export class TextToEventParserError extends Error implements Status {
   state: string;
   containerStack: ContainerFrame[];
 
+  /**
+   * Creates a new `TextToEventParserError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the parser state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "TextToEventParserError";
@@ -66,7 +72,9 @@ export type TextToEventParserAdditionalHandler = {
  * Configuration options for `TextToEventParser`.
  */
 export type TextToEventParserOptions = {
+  /** Omit `startDocument` and `endDocument` events when `true`. Defaults to `false`. */
   skipDocument?: boolean
+  /** Emit `comment` events when `true`. Defaults to `false`. */
   comments?: boolean
 };
 
@@ -95,6 +103,10 @@ export class TextToEventParser implements SimpleApiParser<string> {
   #documentStarted = false;
   #flushed = false;
 
+  /**
+   * Creates a new `TextToEventParser`.
+   * @param options Parser configuration and event handler callbacks.
+   */
   constructor(
     { handler, skipDocument, comments }: { handler: Partial<SATHandler & TextToEventParserAdditionalHandler> } & TextToEventParserOptions,
   ) {
@@ -141,6 +153,7 @@ export class TextToEventParser implements SimpleApiParser<string> {
 
   /**
    * Appends a TOML text chunk and parses available tokens, emitting SAT events.
+   * @param chunk TOML text chunk to parse.
    */
   enqueue(chunk: string): void {
     if (this.#flushed) {

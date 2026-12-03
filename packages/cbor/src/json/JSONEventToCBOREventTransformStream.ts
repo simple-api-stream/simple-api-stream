@@ -28,6 +28,9 @@ export type JSONEventToCBOREventTransformStreamOptions = {
  * SACB (Simple API for CBOR) events in O(1) memory using indefinite-length containers.
  */
 export class JSONEventToCBOREventTransformStream extends TransformStream<SAJEventInterface, SACBEventInterface> {
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options?: JSONEventToCBOREventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
 

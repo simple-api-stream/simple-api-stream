@@ -13,6 +13,12 @@ export class TextToEventParserError extends Error implements Status {
   acc: string;
   key: string | null;
   typeStack: ("map" | "array")[];
+  /**
+   * Creates a new `TextToEventParserError`.
+   * @param message The error message.
+   * @param status Snapshot of the parser state at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "TextToEventParserError";
@@ -59,8 +65,18 @@ type Ch = string | typeof EOL;
  * Options controlling multi-document and JSON Text Sequence (`json-seq`) parsing in `TextToEventParser`.
  */
 export type TextToEventParserMultipleOptions =
-  | { multiple?: boolean, errorToEvent?: never }
-  | { multiple: "json-seq", errorToEvent?: boolean };
+  | {
+    /** Allow multiple top-level JSON documents in sequence (e.g. NDJSON/JSONL) when `true` (default: `false`). */
+    multiple?: boolean
+    /** Not supported unless `multiple` is `"json-seq"`. */
+    errorToEvent?: never
+  }
+  | {
+    /** Enable RFC 7464 JSON Text Sequence (`application/json-seq`) parsing mode. */
+    multiple: "json-seq"
+    /** When `true`, emit malformed `json-seq` records as `ErrorEvent` instead of throwing (default: `false`). */
+    errorToEvent?: boolean
+  };
 
 /**
  * Streaming JSON parser that emits SAJ events to a handler as text chunks are enqueued.
@@ -120,6 +136,10 @@ export class TextToEventParser implements SimpleApiParser<string> {
     return new TextToEventParserError(message, this.#status(), options);
   }
 
+  /**
+   * Creates a new `TextToEventParser`.
+   * @param options Parser configuration including the event handler and parsing flags.
+   */
   constructor({ handler, skipDocument, multiple, errorToEvent, allowComments, allowTrailingCommas }: { handler: Partial<SAJHandler & TextToEventParserAdditionalHandler>, skipDocument?: boolean, allowComments?: boolean, allowTrailingCommas?: boolean } & TextToEventParserMultipleOptions) {
     this.#handler = handler;
     this.#skipDocument = skipDocument ?? false;
@@ -151,6 +171,7 @@ export class TextToEventParser implements SimpleApiParser<string> {
 
   /**
    * Appends a JSON text chunk and parses available characters, emitting SAJ events.
+   * @param chunk The JSON text chunk to parse.
    */
   enqueue(chunk: string): void {
     this.#buffer += chunk;

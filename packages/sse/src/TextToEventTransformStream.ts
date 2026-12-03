@@ -42,6 +42,10 @@ export class TextToEventTransformStream extends TransformStream<string, SSEEvent
   #retry: number | undefined = undefined;
   #controller!: TransformStreamDefaultController<SSEEventInterface>;
 
+  /**
+   * Creates a new `TextToEventTransformStream`.
+   * @param options Configuration options for SSE parsing behavior.
+   */
   constructor(options?: TextToEventTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<SSEEventInterface>;
     super({

@@ -20,10 +20,15 @@ export type QuotePolicy = "minimal" | "all";
  * Configuration options for `EventToTextTransformStream`.
  */
 export type EventToTextTransformStreamOptions = {
+  /** Single-character field delimiter. Defaults to `","`. */
   delimiter?: string
+  /** Single-character quote character used to enclose fields. Defaults to `"\""`. */
   quote?: string
+  /** Line break sequence appended after each row. Defaults to `"\r\n"`. */
   lineBreak?: string
+  /** Quoting policy controlling when fields are wrapped in quotes (`"minimal"` or `"all"`). Defaults to `"minimal"`. */
   quotePolicy?: QuotePolicy
+  /** Controls output chunk buffering (`"default"`, `"row"`, `"document"`, or a boolean where `true` maps to `"document"`). */
   summarize?: boolean | Summarize
 };
 
@@ -46,6 +51,12 @@ export class EventToTextTransformStreamError extends Error implements Status {
   isFirstColumn: boolean;
   summarize: Summarize;
   parts: string[];
+  /**
+   * Creates a new `EventToTextTransformStreamError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the serializer state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToTextTransformStreamError";
@@ -77,6 +88,10 @@ export class EventToTextTransformStream extends TransformStream<SACEventInterfac
   #parts: string[] = [];
   #controller!: TransformStreamDefaultController<string>;
 
+  /**
+   * Creates a new `EventToTextTransformStream`.
+   * @param options Optional CSV serialization settings.
+   */
   constructor(options?: EventToTextTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<string>;
     super({

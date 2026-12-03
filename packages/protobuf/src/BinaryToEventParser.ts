@@ -17,6 +17,11 @@ import { PROTOBUF_WIRE_TYPE } from "./wire.js";
  * Error thrown by `BinaryToEventParser` when invalid or truncated Protobuf wire-format data is encountered.
  */
 export class BinaryToEventParserError extends Error {
+  /**
+   * Creates a new `BinaryToEventParserError`.
+   *
+   * @param message Human-readable description of the Protobuf parse error.
+   */
   constructor(message: string) {
     super(message);
     this.name = "BinaryToEventParserError";
@@ -61,6 +66,12 @@ export class BinaryToEventParser {
   #messageEndOffset: number | null = null;
   #groupStack: number[] = [];
 
+  /**
+   * Creates a new `BinaryToEventParser`.
+   *
+   * @param onEvent Callback invoked for each parsed SAPB event.
+   * @param options Optional parser configuration.
+   */
   constructor(onEvent: (event: SAPBEventInterface) => void, options?: BinaryToEventParserOptions) {
     this.#onEvent = onEvent;
     this.#delimited = options?.delimited ?? false;
@@ -68,6 +79,11 @@ export class BinaryToEventParser {
     this.#state = this.#delimited ? { kind: "delimited-len" } : { kind: "tag" };
   }
 
+  /**
+   * Feeds a chunk of Protobuf wire-format bytes into the incremental parser.
+   *
+   * @param chunk Incoming byte chunk to parse.
+   */
   write(chunk: Uint8Array): void {
     if (chunk.byteLength === 0) return;
     if (!this.#delimited && !this.#startedSingle) {

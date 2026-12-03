@@ -30,6 +30,8 @@ function isMultipartMediaType(mediaType: string | null): boolean {
  * Validates a Fetch `Response`, `Request`, or compatible `{ headers, body }` object
  * (checking `multipart/*` `Content-Type` and extracting `boundary` by default) and streams
  * each part as a `PartResponseEvent` (with `.response` and `await using` support).
+ * @param response Fetch `Response`, `Request`, or compatible response-like object containing a multipart body.
+ * @param options Configuration options for response validation, boundary override, and parser settings.
  */
 export function parseResponse(
   response: ResponseLike,

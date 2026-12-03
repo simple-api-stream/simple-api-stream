@@ -20,6 +20,10 @@ export class EventToTextTransformStream extends TransformStream<SSEEventInterfac
   #comments: boolean;
   #controller!: TransformStreamDefaultController<string>;
 
+  /**
+   * Creates a new `EventToTextTransformStream`.
+   * @param options Configuration options for line breaks and comment serialization.
+   */
   constructor(options?: EventToTextTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<string>;
     super({

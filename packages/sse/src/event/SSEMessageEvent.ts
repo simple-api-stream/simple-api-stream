@@ -15,6 +15,10 @@ export class SSEMessageEvent extends SSEEvent<typeof SSE_MESSAGE_EVENT_TYPE> imp
   declare id?: string;
   declare retry?: number;
 
+  /**
+   * Creates a new `SSEMessageEvent`.
+   * @param message SSE message payload containing `data` and optional `event`, `id`, and `retry` fields.
+   */
   constructor(message: SSEMessage) {
     super(SSE_MESSAGE_EVENT_TYPE);
     this.data = message.data;

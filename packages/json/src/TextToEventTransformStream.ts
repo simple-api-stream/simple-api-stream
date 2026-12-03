@@ -9,6 +9,10 @@ type SAJHandler = Required<ConstructorParameters<typeof TextToEventParser>[0]["h
  */
 export class TextToEventTransformStream extends TransformStream<string, SAJEventInterface> {
   #parser: TextToEventParser;
+  /**
+   * Creates a new `TextToEventTransformStream`.
+   * @param options Optional parser flags and lifecycle hook callbacks.
+   */
   constructor({ skipDocument, multiple, errorToEvent, allowComments, allowTrailingCommas, ...handler_ }: { skipDocument?: boolean, allowComments?: boolean, allowTrailingCommas?: boolean } & TextToEventParserMultipleOptions & Partial<Pick<SAJHandler, "onParseBefore" | "onParseAfter" | "onParseLoopAfter" | "onParseLoopBefore">> = {}) {
     let buffer!: TextToEventParser;
     super({

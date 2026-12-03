@@ -30,6 +30,9 @@ function isBSONMediaType(mediaType: string | null): boolean {
 /**
  * Validates a Fetch `Response`, `Request`, or compatible `{ headers, body }` object
  * (checking `application/bson` `Content-Type` by default) and streams reconstructed JavaScript objects of type `T`.
+ *
+ * @param response Fetch `Response`, `Request`, or compatible `{ headers, body }` object.
+ * @param options Optional response validation, parser, and object reconstruction options.
  */
 export function parseResponse<T = Record<string, unknown>>(
   response: ResponseLike,

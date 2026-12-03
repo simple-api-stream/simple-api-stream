@@ -50,6 +50,12 @@ export class EventToObjectTransformStreamError extends Error implements Status {
   inDocument: boolean;
   openTags: string[];
 
+  /**
+   * Creates a new `EventToObjectTransformStreamError`.
+   * @param message The error message.
+   * @param status Snapshot of the AST builder state at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToObjectTransformStreamError";
@@ -88,6 +94,10 @@ export class EventToObjectTransformStream<T = XMLDocumentNode> extends Transform
   #stack: XMLElementNode[] = [];
   #controller!: TransformStreamDefaultController<T>;
 
+  /**
+   * Creates a new `EventToObjectTransformStream`.
+   * @param options Optional AST reconstruction options.
+   */
   constructor(options?: EventToObjectTransformStreamOptions<T>) {
     let controller_!: TransformStreamDefaultController<T>;
     super({

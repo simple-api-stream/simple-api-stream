@@ -26,6 +26,12 @@ export class XMLEventToJSONEventTransformStreamError extends Error implements St
   inDocument: boolean;
   openTags: string[];
 
+  /**
+   * Creates a new `XMLEventToJSONEventTransformStreamError`.
+   * @param message The error message.
+   * @param status Snapshot of the converter state at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "XMLEventToJSONEventTransformStreamError";
@@ -49,6 +55,10 @@ export class XMLEventToJSONEventTransformStream extends TransformStream<SAXEvent
   #openTags: string[] = [];
   #controller!: TransformStreamDefaultController<SAJEventInterface>;
 
+  /**
+   * Creates a new `XMLEventToJSONEventTransformStream`.
+   * @param options Optional conversion options.
+   */
   constructor(options?: XMLEventToJSONEventTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<SAJEventInterface>;
     super({

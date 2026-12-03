@@ -36,6 +36,8 @@ function isMsgPackMediaType(mediaType: string | null): boolean {
 /**
  * Validates a Fetch `Response` (checking MessagePack `Content-Type` by default) and streams
  * reconstructed JavaScript values of type `T`.
+ * @param response Fetch `Response` (or compatible object) containing a MessagePack body.
+ * @param options Optional response validation, parser, and object reconstruction options.
  */
 export function parseResponse<T = unknown>(
   response: ResponseLike,

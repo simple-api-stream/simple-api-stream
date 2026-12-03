@@ -13,6 +13,10 @@ export class ValueExtEvent extends ValueEvent<typeof SAMP_VALUE_EXT_TYPE> implem
   extType: number;
   value: Uint8Array;
 
+  /**
+   * @param extType MessagePack extension type code (`-128..127`).
+   * @param value Raw extension payload bytes.
+   */
   constructor(extType: number, value: Uint8Array) {
     super(SAMP_VALUE_EXT_TYPE);
     this.extType = extType;

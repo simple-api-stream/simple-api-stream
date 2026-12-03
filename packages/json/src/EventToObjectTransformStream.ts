@@ -16,6 +16,12 @@ type Status = {
  * Error thrown by `EventToObjectTransformStream` when an invalid or incomplete SAJ event sequence is encountered.
  */
 export class EventToObjectTransformStreamError extends Error implements Status {
+  /**
+   * Creates a new `EventToObjectTransformStreamError`.
+   * @param message The error message.
+   * @param status Snapshot of the reconstructor state at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToObjectTransformStreamError";
@@ -33,6 +39,7 @@ export class EventToObjectTransformStreamError extends Error implements Status {
  * Configuration options for `EventToObjectTransformStream`.
  */
 export type EventToObjectTransformStreamOptions = {
+  /** Whether to allow and emit multiple top-level JSON documents/values in sequence (default: `false`). */
   multiple: boolean
 };
 
@@ -44,6 +51,10 @@ export class EventToObjectTransformStream<T> extends TransformStream<SAJEventInt
   #multiple: boolean;
   #inDocument: boolean = false;
 
+  /**
+   * Creates a new `EventToObjectTransformStream`.
+   * @param options Optional stream configuration.
+   */
   constructor(options?: Partial<EventToObjectTransformStreamOptions>) {
     let controller_!: TransformStreamDefaultController<T>;
     super({

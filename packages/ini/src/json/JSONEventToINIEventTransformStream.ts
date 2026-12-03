@@ -14,6 +14,10 @@ export type JSONEventToINIEventTransformStreamOptions = ObjectToEventTransformSt
  * A `TransformStream` that converts SAJ (Simple API for JSON) events into SAI (Simple API for INI) events.
  */
 export class JSONEventToINIEventTransformStream extends TransformStream<SAJEventInterface, SAIEventInterface> {
+  /**
+   * Creates a new `JSONEventToINIEventTransformStream`.
+   * @param options Optional configuration for JSON-to-INI event conversion.
+   */
   constructor(options?: JSONEventToINIEventTransformStreamOptions) {
     const { multiple = false, ...saiOptions } = options ?? {};
     const sajToObj = new JSONEventToObjectTransformStream<unknown>({ multiple });

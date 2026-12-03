@@ -34,6 +34,11 @@ import { BSON_TYPE } from "./values.js";
  * Error thrown by `BinaryToEventParser` when invalid or truncated BSON input is encountered.
  */
 export class BinaryToEventParserError extends Error {
+  /**
+   * Creates a new `BinaryToEventParserError`.
+   *
+   * @param message Human-readable description of the BSON parse error.
+   */
   constructor(message: string) {
     super(message);
     this.name = "BinaryToEventParserError";
@@ -91,12 +96,23 @@ export class BinaryToEventParser {
   #state: State = { kind: "doc-size" };
   #completedDocs = 0;
 
+  /**
+   * Creates a new `BinaryToEventParser`.
+   *
+   * @param onEvent Callback invoked for each parsed SAB event.
+   * @param options Optional parser configuration.
+   */
   constructor(onEvent: (event: SABEventInterface) => void, options?: BinaryToEventParserOptions) {
     this.#onEvent = onEvent;
     this.#multiple = options?.multiple ?? false;
     this.#maxDepth = options?.maxDepth ?? 128;
   }
 
+  /**
+   * Feeds a chunk of BSON bytes into the incremental parser.
+   *
+   * @param chunk Incoming byte chunk to parse.
+   */
   write(chunk: Uint8Array): void {
     if (chunk.byteLength === 0) return;
     this.#append(chunk);

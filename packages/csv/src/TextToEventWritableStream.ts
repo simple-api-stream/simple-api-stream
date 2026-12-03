@@ -8,6 +8,11 @@ import type { SACHandler } from "./interface/index.js";
 export class TextToEventWritableStream extends WritableStream<string> {
   #parser: TextToEventParser;
 
+  /**
+   * Creates a new `TextToEventWritableStream`.
+   * @param handler Callback handler receiving parsed SAC events and optional parser hooks.
+   * @param options Optional CSV parser settings.
+   */
   constructor(
     handler: Partial<SACHandler & TextToEventParserAdditionalHandler>,
     options: TextToEventParserOptions = {},

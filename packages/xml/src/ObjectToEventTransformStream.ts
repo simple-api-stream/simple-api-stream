@@ -57,6 +57,12 @@ type Status = {
 export class ObjectToEventTransformStreamError extends Error implements Status {
   makeDocument: boolean;
 
+  /**
+   * Creates a new `ObjectToEventTransformStreamError`.
+   * @param message The error message.
+   * @param status Snapshot of the serializer configuration at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "ObjectToEventTransformStreamError";
@@ -74,6 +80,10 @@ export class ObjectToEventTransformStream<T = XMLNode> extends TransformStream<T
   #mapNode: ObjectToEventNodeMapper<T> | undefined;
   #controller!: TransformStreamDefaultController<SAXEventInterface>;
 
+  /**
+   * Creates a new `ObjectToEventTransformStream`.
+   * @param options Optional XML AST-to-event conversion options.
+   */
   constructor(options?: ObjectToEventTransformStreamOptions<T>) {
     let controller_!: TransformStreamDefaultController<SAXEventInterface>;
     super({

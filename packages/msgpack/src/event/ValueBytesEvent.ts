@@ -12,6 +12,9 @@ export const SAMP_VALUE_BYTES_TYPE = "bytes";
 export class ValueBytesEvent extends ValueEvent<typeof SAMP_VALUE_BYTES_TYPE> implements ValueBytesSAMPEventInterface {
   value: Uint8Array;
 
+  /**
+   * @param value Binary byte array payload.
+   */
   constructor(value: Uint8Array) {
     super(SAMP_VALUE_BYTES_TYPE);
     this.value = value;

@@ -13,6 +13,10 @@ export class ValueFloatEvent extends ValueEvent<typeof SACB_VALUE_FLOAT_TYPE> im
   value: number;
   precision?: FloatPrecision;
 
+  /**
+   * @param value Floating-point value.
+   * @param precision Optional IEEE 754 floating-point encoding precision.
+   */
   constructor(value: number, precision?: FloatPrecision) {
     super(SACB_VALUE_FLOAT_TYPE);
     this.value = value;

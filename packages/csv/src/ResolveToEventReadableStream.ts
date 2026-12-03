@@ -23,6 +23,12 @@ type Status = {
 export class ResolveToEventReadableStreamError extends Error implements Status {
   rowMode: "header" | "record" | null;
   colIndex: number;
+  /**
+   * Creates a new `ResolveToEventReadableStreamError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the stream state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "ResolveToEventReadableStreamError";
@@ -129,6 +135,8 @@ export class ResolveToEventReadableStream extends ReadableStream<SACEventInterfa
 
   /**
    * Enqueues a `ColumnEvent` for the current row, resolving `index` and `header` automatically when applicable.
+   * @param value Column string value.
+   * @param options Optional column metadata overriding automatic index/header resolution.
    */
   column(value: string, options?: ColumnEventOptions): void {
     const index = options?.index ?? (this.#rowMode !== null ? this.#colIndex++ : undefined);

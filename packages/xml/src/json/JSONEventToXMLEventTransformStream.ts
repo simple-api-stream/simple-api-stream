@@ -18,6 +18,10 @@ export type JSONEventToXMLEventTransformStreamOptions = {
  * into SAX (Simple API for XML) events.
  */
 export class JSONEventToXMLEventTransformStream extends TransformStream<SAJEventInterface, SAXEventInterface> {
+  /**
+   * Creates a new `JSONEventToXMLEventTransformStream`.
+   * @param options Optional conversion options.
+   */
   constructor(options?: JSONEventToXMLEventTransformStreamOptions) {
     const { multiple = false, makeDocument = true } = options ?? {};
     const sajToObj = new JSONEventToObjectTransformStream<XMLNode>({ multiple });

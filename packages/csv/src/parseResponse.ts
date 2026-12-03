@@ -29,6 +29,8 @@ function isCSVMediaType(mediaType: string | null): boolean {
 /**
  * Validates a Fetch `Response` (checking `Content-Type` by default) and streams reconstructed CSV row objects (or mapped `T` values).
  * Automatically uses `delimiter: "\t"` for `text/tab-separated-values` unless overridden via `options.parser.delimiter`.
+ * @param response Fetch `Response` (or compatible response-like object) to read and parse.
+ * @param options Optional response validation, parser, and object reconstruction options.
  */
 export function parseResponse<T = Record<string, string>>(
   response: ResponseLike,

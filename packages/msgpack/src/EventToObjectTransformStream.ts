@@ -5,6 +5,10 @@ import { decodeTimestamp } from "./utils/index.js";
  * Error thrown by `EventToObjectTransformStream` when encountering an invalid SAMP event sequence.
  */
 export class EventToObjectTransformStreamError extends Error {
+  /**
+   * @param message Human-readable error description.
+   * @param options Standard `ErrorOptions` (e.g. `cause`).
+   */
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToObjectTransformStreamError";
@@ -18,6 +22,10 @@ export class MsgPackExtValue {
   extType: number;
   data: Uint8Array;
 
+  /**
+   * @param extType MessagePack extension type code (`-128..127`).
+   * @param data Raw extension payload bytes.
+   */
   constructor(extType: number, data: Uint8Array) {
     this.extType = extType;
     this.data = data;
@@ -72,6 +80,9 @@ type BuildFrame =
  * A `TransformStream` that reconstructs JavaScript values of type `T` from a stream of SAMP events.
  */
 export class EventToObjectTransformStream<T = unknown> extends TransformStream<SAMPEventInterface, T> {
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options: EventToObjectTransformStreamOptions = {}) {
     const mapMode = options.mapMode ?? "auto";
     const multiple = options.multiple ?? false;

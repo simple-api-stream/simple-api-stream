@@ -51,6 +51,8 @@ function isJSONMediaType(mediaType: string | null): boolean {
  * Validates a Fetch `Response` (checking `Content-Type` by default) and streams parsed JavaScript values of type `T`.
  * Automatically enables `multiple: "json-seq"` for `application/json-seq` / `*+json-seq` and `multiple: true` for
  * NDJSON/JSONL media types unless overridden via `options.parser.multiple`.
+ * @param response The response-like object to validate and parse.
+ * @param options Optional response validation, decoding, parser, and object reconstruction options.
  */
 export function parseResponse<T = unknown>(
   response: ResponseLike,

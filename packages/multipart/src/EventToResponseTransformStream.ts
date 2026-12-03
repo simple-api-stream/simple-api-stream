@@ -33,6 +33,10 @@ implements ReadableWritablePair<MultipartResponseEventInterface, MultipartEventI
   readonly readable: ReadableStream<MultipartResponseEventInterface>;
   readonly writable: WritableStream<MultipartEventInterface>;
 
+  /**
+   * Creates a new `EventToResponseTransformStream`.
+   * @param options Configuration options for document event handling.
+   */
   constructor(options?: EventToResponseTransformStreamOptions) {
     const skipDocument = options?.skipDocument ?? false;
 

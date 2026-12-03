@@ -8,6 +8,11 @@ import { TextToEventParser } from "./TextToEventParser.js";
 export class TextToEventWritableStream extends WritableStream<string> {
   #parser: TextToEventParser;
 
+  /**
+   * Creates a new `TextToEventWritableStream`.
+   * @param handler Callback handler receiving parsed SAI events and optional parser hooks.
+   * @param options Optional INI parser settings.
+   */
   constructor(
     handler: Partial<SAIHandler & TextToEventParserAdditionalHandler>,
     options: TextToEventParserOptions = {},

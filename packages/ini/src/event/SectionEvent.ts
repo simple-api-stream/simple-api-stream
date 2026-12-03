@@ -11,6 +11,10 @@ export const SAI_SECTION_EVENT_TYPE = "section";
  */
 export class SectionEvent extends SAIEvent<typeof SAI_SECTION_EVENT_TYPE> implements SectionSAIEventInterface {
   section: string;
+  /**
+   * Creates a new `SectionEvent`.
+   * @param section Section name.
+   */
   constructor(section: string) {
     super(SAI_SECTION_EVENT_TYPE);
     this.section = section;

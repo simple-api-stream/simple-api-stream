@@ -17,6 +17,10 @@ export class ResolveToEventReadableStream
   #controller: ReadableStreamDefaultController<SSEEventInterface>;
   #closed = false;
 
+  /**
+   * Creates a new `ResolveToEventReadableStream`.
+   * @param resolver Optional callback invoked with this stream's `SSEResolver` interface to emit events; the stream closes when it completes.
+   */
   constructor(resolver?: (resolve: SSEResolver) => void | Promise<void>) {
     let controller_!: ReadableStreamDefaultController<SSEEventInterface>;
     super({
@@ -54,11 +58,19 @@ export class ResolveToEventReadableStream
     this.#controller.enqueue(new EndDocumentEvent());
   }
 
+  /**
+   * Enqueues an `SSEMessageEvent`.
+   * @param message Message payload object or raw `data` string.
+   */
   message(message: SSEMessage | string): void {
     const msg: SSEMessage = typeof message === "string" ? { data: message } : message;
     this.#controller.enqueue(new SSEMessageEvent(msg));
   }
 
+  /**
+   * Enqueues a `CommentEvent`.
+   * @param comment Comment text (without the leading `:`).
+   */
   comment(comment: string): void {
     this.#controller.enqueue(new CommentEvent(comment));
   }

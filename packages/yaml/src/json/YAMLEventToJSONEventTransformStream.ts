@@ -6,6 +6,11 @@ import { EventToObjectTransformStream } from "../EventToObjectTransformStream.js
  * Error thrown by `YAMLEventToJSONEventTransformStream` when a YAML value (such as a circular anchor reference) cannot be represented in JSON.
  */
 export class YAMLEventToJSONEventTransformStreamError extends Error {
+  /**
+   * Creates a new `YAMLEventToJSONEventTransformStreamError`.
+   * @param message Human-readable error message.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "YAMLEventToJSONEventTransformStreamError";
@@ -74,6 +79,10 @@ export type YAMLEventToJSONEventTransformStreamOptions = {
  * A `TransformStream` that converts SAY (Simple API for YAML) events into SAJ (Simple API for JSON) events.
  */
 export class YAMLEventToJSONEventTransformStream extends TransformStream<SAYEventInterface, SAJEventInterface> {
+  /**
+   * Creates a new `YAMLEventToJSONEventTransformStream`.
+   * @param options Configuration options for document wrapping and multi-document support.
+   */
   constructor(options?: YAMLEventToJSONEventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
     const multiple = options?.multiple ?? true;
