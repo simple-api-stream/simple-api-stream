@@ -1,26 +1,21 @@
-// @ts-check
 import { parseResponse } from "@simple-api-stream/json";
-/** @import { JobEvent } from "./types.d.ts" */
+import type { JobEvent } from "./types.ts";
 
-const startBtn = /** @type {HTMLButtonElement} */ (document.getElementById("startBtn"));
-const cancelBtn = /** @type {HTMLButtonElement} */ (document.getElementById("cancelBtn"));
-const bar = /** @type {HTMLProgressElement} */ (document.getElementById("bar"));
-const percent = /** @type {HTMLSpanElement} */ (document.getElementById("percent"));
-const status = /** @type {HTMLDivElement} */ (document.getElementById("status"));
-const log = /** @type {HTMLPreElement} */ (document.getElementById("log"));
+const startBtn = document.getElementById("startBtn") as HTMLButtonElement;
+const cancelBtn = document.getElementById("cancelBtn") as HTMLButtonElement;
+const bar = document.getElementById("bar") as HTMLProgressElement;
+const percent = document.getElementById("percent") as HTMLSpanElement;
+const status = document.getElementById("status") as HTMLDivElement;
+const log = document.getElementById("log") as HTMLPreElement;
 
-/** @type {AbortController | null} */
-let abortController = null;
+let abortController: AbortController | null = null;
 
-/**
- * @param {JobEvent} obj
- */
-function appendLog(obj) {
+function appendLog(obj: JobEvent): void {
   const line = `[${new Date().toLocaleTimeString()}] ${JSON.stringify(obj)}\n`;
   log.textContent += line;
 }
 
-async function runJob() {
+async function runJob(): Promise<void> {
   abortController = new AbortController();
   startBtn.disabled = true;
   cancelBtn.disabled = false;
@@ -36,8 +31,7 @@ async function runJob() {
     });
 
     // Content-Type: application/json-seq を自動判定して 1 オブジェクトずつストリーム返却
-    const events = /** @type {ReadableStream<JobEvent>} */ (parseResponse(response));
-    for await (const event of events) {
+    for await (const event of parseResponse<JobEvent>(response)) {
       appendLog(event);
 
       if (event.type === "progress") {

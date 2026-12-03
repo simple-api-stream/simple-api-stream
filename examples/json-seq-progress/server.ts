@@ -1,11 +1,10 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { readFile } from "node:fs/promises";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
 import {
   EventToTextTransformStream,
   ObjectToEventTransformStream,
 } from "@simple-api-stream/json";
-import type { JobEvent } from "./types.d.ts";
+import type { JobEvent } from "./types.ts";
 
 const RS = "\u001E"; // RFC 7464 Record Separator
 
@@ -71,7 +70,7 @@ function createJobProgressStream(signal: AbortSignal): ReadableStream<JobEvent> 
   });
 }
 
-async function handleJobRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+export async function handleJobRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const abortController = new AbortController();
   req.on("close", () => {
     if (!res.writableEnded) {
@@ -101,39 +100,3 @@ async function handleJobRequest(req: IncomingMessage, res: ServerResponse): Prom
     res.end();
   }
 }
-
-const indexHtmlPath = new URL("./index.html", import.meta.url);
-const clientJsPath = new URL("./client.js", import.meta.url);
-const port = Number(process.env.PORT ?? 3000);
-
-async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  if (req.method === "GET" && (req.url === "/" || req.url === "/index.html")) {
-    const html = await readFile(indexHtmlPath, "utf-8");
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    res.end(html);
-    return;
-  }
-
-  if (req.method === "GET" && req.url === "/client.js") {
-    const js = await readFile(clientJsPath, "utf-8");
-    res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8" });
-    res.end(js);
-    return;
-  }
-
-  if (req.method === "POST" && req.url === "/api/job") {
-    await handleJobRequest(req, res);
-    return;
-  }
-
-  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-  res.end("Not Found");
-}
-
-const server = createServer((req, res) => {
-  void handleRequest(req, res);
-});
-
-server.listen(port, () => {
-  console.log(`Server listening on http://localhost:${port}`);
-});
