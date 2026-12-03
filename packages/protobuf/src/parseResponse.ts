@@ -34,6 +34,9 @@ function isProtobufMediaType(mediaType: string | null): boolean {
 /**
  * Validates a Fetch `Response`, `Request`, or compatible `{ headers, body }` object
  * (checking Protobuf `Content-Type` by default) and streams reconstructed `ProtobufMessage` objects.
+ *
+ * @param response Fetch `Response`, `Request`, or compatible `{ headers, body }` object.
+ * @param options Optional response validation and parser options.
  */
 export function parseResponse<T = ProtobufMessage>(
   response: ResponseLike,

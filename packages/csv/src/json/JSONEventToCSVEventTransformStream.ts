@@ -35,6 +35,10 @@ export type JSONEventToCSVEventTransformStreamOptions = {
  * streaming top-level arrays one row at a time.
  */
 export class JSONEventToCSVEventTransformStream extends TransformStream<SAJEventInterface, SACEventInterface> {
+  /**
+   * Creates a new `JSONEventToCSVEventTransformStream`.
+   * @param options Optional configuration for CSV event conversion.
+   */
   constructor(options?: JSONEventToCSVEventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
     const headerOption = options?.header ?? "auto";

@@ -8,6 +8,11 @@ export class DoctypePublicEvent extends DoctypeBaseEvent implements DoctypeSAXEv
   dtdType: "PUBLIC";
   uri?: string;
   identifier: string;
+  /**
+   * Creates a new `DoctypePublicEvent`.
+   * @param root The root element name declared in the DOCTYPE.
+   * @param options PUBLIC DTD options including `dtdType`, `identifier`, optional `uri`, and optional internal declarations.
+   */
   constructor(root: string, options: {
     dtdType: "PUBLIC"
     uri?: string

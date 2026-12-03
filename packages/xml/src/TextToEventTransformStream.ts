@@ -43,6 +43,8 @@ import type { SAXEventInterface } from "./event-interface/index.js";
 export class TextToEventTransformStream extends TransformStream<string, SAXEventInterface> {
   #buffer: TextToEventParser;
   /**
+   * Creates a new `TextToEventTransformStream`.
+   * @param options Optional parser configuration flags.
    * @param options.skipDocument Whether to omit `startDocument` and `endDocument` events.
    * @param options.multiple Whether to allow multiple root elements (defaults to `true`; will change to `false` in a future version).
    */

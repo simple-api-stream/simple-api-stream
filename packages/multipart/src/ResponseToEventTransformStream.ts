@@ -53,6 +53,10 @@ implements ReadableWritablePair<MultipartEventInterface, ResponseToEventInput> {
   readonly readable: ReadableStream<MultipartEventInterface>;
   readonly writable: WritableStream<ResponseToEventInput>;
 
+  /**
+   * Creates a new `ResponseToEventTransformStream`.
+   * @param options Configuration options for document event handling.
+   */
   constructor(options?: ResponseToEventTransformStreamOptions) {
     const skipDocument = options?.skipDocument ?? false;
 

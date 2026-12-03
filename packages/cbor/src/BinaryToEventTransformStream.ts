@@ -20,6 +20,9 @@ export type BinaryToEventTransformStreamOptions = Omit<BinaryToEventParserOption
 export class BinaryToEventTransformStream extends TransformStream<Uint8Array, SACBEventInterface> {
   #parser: BinaryToEventParser;
 
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options: BinaryToEventTransformStreamOptions = {}) {
     let parser!: BinaryToEventParser;
     super({

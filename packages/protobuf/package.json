@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/protobuf",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Streaming Protocol Buffers (Protobuf) wire-format parser, serializer, object converters, and Fetch Response/Request helper built on the Web Streams API",
   "publishConfig": {
     "access": "public"

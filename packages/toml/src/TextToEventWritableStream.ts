@@ -8,6 +8,11 @@ import { TextToEventParser } from "./TextToEventParser.js";
 export class TextToEventWritableStream extends WritableStream<string> {
   #parser: TextToEventParser;
 
+  /**
+   * Creates a new `TextToEventWritableStream`.
+   * @param handler Callback handler receiving parsed SAT events and optional parser hooks.
+   * @param options Optional TOML parser settings.
+   */
   constructor(
     handler: Partial<SATHandler & TextToEventParserAdditionalHandler>,
     options: TextToEventParserOptions = {},

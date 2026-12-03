@@ -30,6 +30,8 @@ function isYAMLMediaType(mediaType: string | null): boolean {
 
 /**
  * Validates a Fetch `Response` (checking `Content-Type` by default) and streams reconstructed YAML values of type `T`.
+ * @param response Fetch `Response` (or compatible response-like object) containing a YAML body.
+ * @param options Configuration options for response validation, parsing, and object reconstruction.
  */
 export function parseResponse<T = unknown>(
   response: ResponseLike,

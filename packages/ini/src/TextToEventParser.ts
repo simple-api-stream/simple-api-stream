@@ -53,6 +53,12 @@ export class TextToEventParserError extends Error implements Status {
   line: number;
   eof: boolean;
 
+  /**
+   * Creates a new `TextToEventParserError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the parser state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "TextToEventParserError";
@@ -159,6 +165,10 @@ export class TextToEventParser implements SimpleApiParser<string> {
   #bomChecked = false;
   #errored = false;
 
+  /**
+   * Creates a new `TextToEventParser`.
+   * @param options Optional parser configuration and event handler callbacks.
+   */
   constructor(
     options: TextToEventParserOptions & {
       handler?: Partial<SAIHandler & TextToEventParserAdditionalHandler>
@@ -217,6 +227,7 @@ export class TextToEventParser implements SimpleApiParser<string> {
 
   /**
    * Feeds a chunk of INI text into the parser.
+   * @param chunk INI text chunk to parse.
    */
   enqueue(chunk: string): void {
     if (this.#errored) return;

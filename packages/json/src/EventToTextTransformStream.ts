@@ -29,6 +29,12 @@ type Status = {
  * Error thrown by `EventToTextTransformStream` when an invalid SAJ event sequence is encountered during serialization.
  */
 export class EventToTextTransformStreamError extends Error implements Status {
+  /**
+   * Creates a new `EventToTextTransformStreamError`.
+   * @param message The error message.
+   * @param status Snapshot of the serializer state at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToTextTransformStreamError";
@@ -120,6 +126,10 @@ export class EventToTextTransformStream extends TransformStream<SAJEventInterfac
     return this.#status();
   }
 
+  /**
+   * Creates a new `EventToTextTransformStream`.
+   * @param options Optional JSON serialization options.
+   */
   constructor({ summarize, indent, lineBreak, comments }: Partial<EventToTextTransformStreamOptions> = {}) {
     let controller_!: TransformStreamDefaultController<string>;
     super({

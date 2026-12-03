@@ -11,6 +11,10 @@ export const SAX_TEXT_EVENT_TYPE = "text";
  */
 export class TextEvent extends SAXEvent<typeof SAX_TEXT_EVENT_TYPE> implements TextSAXEventInterface {
   text: string;
+  /**
+   * Creates a new `TextEvent`.
+   * @param text The XML text node content.
+   */
   constructor(text: string) {
     super(SAX_TEXT_EVENT_TYPE);
     this.text = text;

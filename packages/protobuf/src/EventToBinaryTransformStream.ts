@@ -32,6 +32,11 @@ function encodeTag(fieldNumber: number, wireType: number): Uint8Array<ArrayBuffe
  */
 export class EventToBinaryTransformStream
   extends TransformStream<SAPBEventInterface, Uint8Array<ArrayBuffer>> {
+  /**
+   * Creates a new `EventToBinaryTransformStream`.
+   *
+   * @param options Optional serialization configuration.
+   */
   constructor(options?: EventToBinaryTransformStreamOptions) {
     const delimited = options?.delimited ?? false;
     let messageChunks: Uint8Array[] = [];

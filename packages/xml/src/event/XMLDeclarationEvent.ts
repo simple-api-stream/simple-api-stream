@@ -13,6 +13,10 @@ export class XMLDeclarationEvent extends ProcessingInstructionEvent<typeof SAX_X
   version: string;
   encoding: string;
   standalone: "yes" | "no";
+  /**
+   * Creates a new `XMLDeclarationEvent`.
+   * @param options XML declaration properties (`target`, `version`, `encoding`, and `standalone`).
+   */
   constructor({ target, version = "1.0", encoding = "UTF-8", standalone = "yes" }: { target: typeof SAX_XML_DECLARATION_TARGET_TYPE, version?: string, encoding?: string, standalone?: "yes" | "no" }) {
     super(target, XMLDeclarationEvent.#makeData(version, encoding, standalone));
     this.version = version;

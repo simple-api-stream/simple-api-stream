@@ -12,6 +12,9 @@ export const SAMP_START_ARRAY_EVENT_TYPE = "startArray";
 export class StartArrayEvent extends SAMPEvent<typeof SAMP_START_ARRAY_EVENT_TYPE> implements StartArraySAMPEventInterface {
   length?: number;
 
+  /**
+   * @param length Optional definite number of elements in the array.
+   */
   constructor(length?: number) {
     super(SAMP_START_ARRAY_EVENT_TYPE);
     if (length !== undefined) this.length = length;

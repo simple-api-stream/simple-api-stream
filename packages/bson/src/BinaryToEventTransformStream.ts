@@ -13,6 +13,11 @@ export type BinaryToEventTransformStreamOptions = BinaryToEventParserOptions;
  * Streaming BSON binary parser `TransformStream` converting `Uint8Array` chunks into SAB events.
  */
 export class BinaryToEventTransformStream extends TransformStream<Uint8Array, SABEventInterface> {
+  /**
+   * Creates a new `BinaryToEventTransformStream`.
+   *
+   * @param options Optional parser configuration.
+   */
   constructor(options?: BinaryToEventTransformStreamOptions) {
     let parser!: BinaryToEventParser;
     super({

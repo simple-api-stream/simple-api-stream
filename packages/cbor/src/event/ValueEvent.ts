@@ -11,6 +11,9 @@ export const SACB_VALUE_EVENT_TYPE = "value";
 export class ValueEvent<VT extends string> extends SACBEvent<typeof SACB_VALUE_EVENT_TYPE> {
   readonly type: VT;
 
+  /**
+   * @param type Primitive value type discriminant.
+   */
   constructor(type: VT) {
     super(SACB_VALUE_EVENT_TYPE);
     this.type = type;

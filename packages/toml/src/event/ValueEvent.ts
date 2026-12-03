@@ -13,6 +13,11 @@ export class ValueEvent<VT extends ValueType = ValueType> extends SATEvent<typeo
   type: VT;
   value: ValueDictionary[VT];
 
+  /**
+   * Creates a new `ValueEvent`.
+   * @param type TOML primitive value type discriminator.
+   * @param value Primitive value payload matching `type`.
+   */
   constructor(type: VT, value: ValueDictionary[VT]) {
     super(SAT_VALUE_EVENT_TYPE);
     this.type = type;

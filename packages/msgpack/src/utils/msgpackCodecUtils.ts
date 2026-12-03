@@ -5,6 +5,7 @@ const textEncoder = new TextEncoder();
 
 /**
  * Concatenates multiple `Uint8Array` chunks into a single `Uint8Array<ArrayBuffer>`.
+ * @param chunks Ordered list of byte chunks to concatenate.
  */
 export function concatBytes(chunks: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
   if (chunks.length === 0) return new Uint8Array(0);
@@ -22,6 +23,7 @@ export function concatBytes(chunks: readonly Uint8Array[]): Uint8Array<ArrayBuff
 
 /**
  * Encodes an integer (`number` or `bigint`) into its minimal MessagePack representation.
+ * @param value Integer value to encode.
  */
 export function encodeInteger(value: number | bigint): Uint8Array {
   if (typeof value === "number") {
@@ -85,6 +87,8 @@ export function encodeInteger(value: number | bigint): Uint8Array {
 
 /**
  * Encodes a floating-point number into MessagePack `float 32` (`0xca`) or `float 64` (`0xcb`).
+ * @param value Floating-point value to encode.
+ * @param precision Optional IEEE 754 bit width (`32` or `64`; defaults to `64`).
  */
 export function encodeFloat(value: number, precision?: 32 | 64): Uint8Array {
   if (precision === 32) {
@@ -101,6 +105,7 @@ export function encodeFloat(value: number, precision?: 32 | 64): Uint8Array {
 
 /**
  * Encodes a UTF-8 string into MessagePack `fixstr` / `str 8` / `str 16` / `str 32`.
+ * @param value UTF-8 string to encode.
  */
 export function encodeString(value: string): Uint8Array {
   const utf8 = textEncoder.encode(value);
@@ -132,6 +137,7 @@ export function encodeString(value: string): Uint8Array {
 
 /**
  * Encodes a `Uint8Array` into MessagePack `bin 8` / `bin 16` / `bin 32`.
+ * @param value Binary byte array to encode.
  */
 export function encodeBytes(value: Uint8Array): Uint8Array {
   const len = value.byteLength;
@@ -159,6 +165,7 @@ export function encodeBytes(value: Uint8Array): Uint8Array {
 
 /**
  * Encodes a MessagePack array header (`fixarray` / `array 16` / `array 32`).
+ * @param length Number of elements in the array.
  */
 export function encodeArrayHeader(length: number): Uint8Array {
   if (length <= 15) return new Uint8Array([0x90 | length]);
@@ -177,6 +184,7 @@ export function encodeArrayHeader(length: number): Uint8Array {
 
 /**
  * Encodes a MessagePack map header (`fixmap` / `map 16` / `map 32`).
+ * @param length Number of key-value pairs in the map.
  */
 export function encodeMapHeader(length: number): Uint8Array {
   if (length <= 15) return new Uint8Array([0x80 | length]);
@@ -195,6 +203,8 @@ export function encodeMapHeader(length: number): Uint8Array {
 
 /**
  * Encodes a MessagePack extension (`fixext 1/2/4/8/16` or `ext 8/16/32`).
+ * @param extType Signed 8-bit MessagePack extension type code (`-128..127`).
+ * @param data Raw extension payload bytes.
  */
 export function encodeExt(extType: number, data: Uint8Array): Uint8Array {
   const len = data.byteLength;
@@ -228,6 +238,7 @@ export function encodeExt(extType: number, data: Uint8Array): Uint8Array {
 
 /**
  * Encodes a JS `Date` into MessagePack Timestamp extension payload (4, 8, or 12 bytes).
+ * @param date JavaScript `Date` instance to encode.
  */
 export function encodeTimestamp(date: Date): Uint8Array {
   const ms = date.getTime();
@@ -262,6 +273,7 @@ const MAX_DATE_MS = 8_640_000_000_000_000n;
  * Decodes a MessagePack Timestamp extension payload (4, 8, or 12 bytes) into a JS `Date`.
  * Returns `null` if the payload length is invalid, nanoseconds exceed `999_999_999`,
  * or the resulting timestamp is outside the valid JavaScript `Date` range.
+ * @param data Raw MessagePack Timestamp extension payload bytes.
  */
 export function decodeTimestamp(data: Uint8Array): Date | null {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);

@@ -12,6 +12,9 @@ export const SACB_TAG_EVENT_TYPE = "tag";
 export class TagEvent extends SACBEvent<typeof SACB_TAG_EVENT_TYPE> implements TagSACBEventInterface {
   tag: number | bigint;
 
+  /**
+   * @param tag CBOR semantic tag number.
+   */
   constructor(tag: number | bigint) {
     super(SACB_TAG_EVENT_TYPE);
     this.tag = tag;

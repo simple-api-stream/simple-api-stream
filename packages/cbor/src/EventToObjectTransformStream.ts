@@ -5,6 +5,10 @@ import { bytesToBigint } from "./utils/index.js";
  * Error thrown by `EventToObjectTransformStream` when encountering an invalid SACB event sequence.
  */
 export class EventToObjectTransformStreamError extends Error {
+  /**
+   * @param message Human-readable error description.
+   * @param options Standard `ErrorOptions` (e.g. `cause`).
+   */
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToObjectTransformStreamError";
@@ -18,6 +22,10 @@ export class CBORTaggedValue<T = unknown> {
   tag: number | bigint;
   value: T;
 
+  /**
+   * @param tag CBOR semantic tag number.
+   * @param value Decoded value associated with the tag.
+   */
   constructor(tag: number | bigint, value: T) {
     this.tag = tag;
     this.value = value;
@@ -30,6 +38,9 @@ export class CBORTaggedValue<T = unknown> {
 export class CBORSimpleValue {
   value: number;
 
+  /**
+   * @param value CBOR simple value code (0..19 or 32..255).
+   */
   constructor(value: number) {
     this.value = value;
   }
@@ -105,6 +116,9 @@ type BuildFrame =
  * A `TransformStream` that reconstructs JavaScript values of type `T` from a stream of SACB events.
  */
 export class EventToObjectTransformStream<T = unknown> extends TransformStream<SACBEventInterface, T> {
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options: EventToObjectTransformStreamOptions = {}) {
     const mapMode = options.mapMode ?? "auto";
     const preserveUnknownTags = options.preserveUnknownTags ?? false;

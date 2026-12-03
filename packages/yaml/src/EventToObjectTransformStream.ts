@@ -31,6 +31,12 @@ export class EventToObjectTransformStreamError extends Error implements Status {
   inDocument: boolean;
   depth: number;
 
+  /**
+   * Creates a new `EventToObjectTransformStreamError`.
+   * @param message Human-readable error message.
+   * @param status Stream state snapshot at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToObjectTransformStreamError";
@@ -96,6 +102,10 @@ export class EventToObjectTransformStream<T = unknown> extends TransformStream<S
   #anchors = new Map<string, unknown>();
   #controller!: TransformStreamDefaultController<T>;
 
+  /**
+   * Creates a new `EventToObjectTransformStream`.
+   * @param options Configuration options for document handling and merge key resolution.
+   */
   constructor(options?: EventToObjectTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<T>;
     super({

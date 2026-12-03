@@ -34,6 +34,12 @@ export class TextToEventParserError extends Error implements Status {
   acc: string;
   rowIndex: number;
   colIndex: number;
+  /**
+   * Creates a new `TextToEventParserError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the parser state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "TextToEventParserError";
@@ -62,11 +68,17 @@ export type TextToEventParserAdditionalHandler = {
  * Configuration options for `TextToEventParser`.
  */
 export type TextToEventParserOptions = {
+  /** Omit `startDocument` and `endDocument` events when `true`. Defaults to `false`. */
   skipDocument?: boolean
+  /** Header configuration: `true` treats the first row as headers, `string[]` provides explicit headers, `false` disables headers. Defaults to `false`. */
   header?: boolean | string[]
+  /** Single-character field delimiter. Defaults to `","`. */
   delimiter?: string
+  /** Single-character quote character used to enclose fields. Defaults to `"\""`. */
   quote?: string
+  /** Skip completely empty lines when `true`. Defaults to `false`. */
   skipEmptyLines?: boolean
+  /** Strip a leading UTF-8 BOM (`\uFEFF`) if present. Defaults to `true`. */
   stripBom?: boolean
 };
 
@@ -96,6 +108,10 @@ export class TextToEventParser implements SimpleApiParser<string> {
   #skipEmptyLines: boolean;
   #stripBom: boolean;
 
+  /**
+   * Creates a new `TextToEventParser`.
+   * @param options Parser configuration and event handler callbacks.
+   */
   constructor({
     handler,
     skipDocument = false,
@@ -354,6 +370,7 @@ export class TextToEventParser implements SimpleApiParser<string> {
 
   /**
    * Appends a CSV text chunk and parses available characters, emitting SAC events.
+   * @param chunk CSV text chunk to parse.
    */
   enqueue(chunk: string): void {
     if (this.#flushed) {

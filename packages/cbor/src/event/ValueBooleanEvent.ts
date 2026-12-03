@@ -12,6 +12,9 @@ export const SACB_VALUE_BOOLEAN_TYPE = "boolean";
 export class ValueBooleanEvent extends ValueEvent<typeof SACB_VALUE_BOOLEAN_TYPE> implements ValueBooleanSACBEventInterface {
   value: boolean;
 
+  /**
+   * @param value Boolean value.
+   */
   constructor(value: boolean) {
     super(SACB_VALUE_BOOLEAN_TYPE);
     this.value = value;

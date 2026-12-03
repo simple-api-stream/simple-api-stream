@@ -29,6 +29,8 @@ function isINIMediaType(mediaType: string | null): boolean {
 
 /**
  * Validates a Fetch `Response` (checking `Content-Type` by default) and streams reconstructed INI objects of type `T`.
+ * @param response Fetch `Response` (or compatible response-like object) to read and parse.
+ * @param options Optional response validation and parser options.
  */
 export function parseResponse<T = INIObject>(
   response: ResponseLike,

@@ -12,6 +12,9 @@ export const SACB_VALUE_BYTES_TYPE = "bytes";
 export class ValueBytesEvent extends ValueEvent<typeof SACB_VALUE_BYTES_TYPE> implements ValueBytesSACBEventInterface {
   value: Uint8Array;
 
+  /**
+   * @param value Byte string payload.
+   */
   constructor(value: Uint8Array) {
     super(SACB_VALUE_BYTES_TYPE);
     this.value = value;

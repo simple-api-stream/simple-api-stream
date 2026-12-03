@@ -8,6 +8,11 @@ import { TextToEventParser } from "./TextToEventParser.js";
 export class TextToEventWritableStream extends WritableStream<string> {
   #parser: TextToEventParser;
 
+  /**
+   * Creates a new `TextToEventWritableStream`.
+   * @param handler Callback handlers invoked for emitted SAY events and errors.
+   * @param options Parser configuration options.
+   */
   constructor(
     handler: Partial<SAYHandler & TextToEventParserAdditionalHandler>,
     options: TextToEventParserOptions = {},

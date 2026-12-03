@@ -52,6 +52,10 @@ export type TOMLEventToJSONEventTransformStreamOptions = {
  * A `TransformStream` that converts SAT (Simple API for TOML) events into SAJ (Simple API for JSON) events.
  */
 export class TOMLEventToJSONEventTransformStream extends TransformStream<SATEventInterface, SAJEventInterface> {
+  /**
+   * Creates a new `TOMLEventToJSONEventTransformStream`.
+   * @param options Optional configuration for TOML-to-JSON event conversion.
+   */
   constructor(options?: TOMLEventToJSONEventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
     const reconstructor = new EventToObjectTransformStream<Record<string, unknown>>();

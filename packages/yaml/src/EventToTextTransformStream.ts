@@ -48,6 +48,12 @@ export class EventToTextTransformStreamError extends Error implements Status {
   summarize: Summarize;
   parts: string[];
 
+  /**
+   * Creates a new `EventToTextTransformStreamError`.
+   * @param message Human-readable error message.
+   * @param status Stream state snapshot at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToTextTransformStreamError";
@@ -128,6 +134,10 @@ export class EventToTextTransformStream extends TransformStream<SAYEventInterfac
   #parts: string[] = [];
   #controller!: TransformStreamDefaultController<string>;
 
+  /**
+   * Creates a new `EventToTextTransformStream`.
+   * @param options Configuration options for YAML serialization formatting.
+   */
   constructor(options?: EventToTextTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<string>;
     super({

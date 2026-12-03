@@ -12,6 +12,9 @@ export const SACB_VALUE_STRING_TYPE = "string";
 export class ValueStringEvent extends ValueEvent<typeof SACB_VALUE_STRING_TYPE> implements ValueStringSACBEventInterface {
   value: string;
 
+  /**
+   * @param value UTF-8 string value.
+   */
   constructor(value: string) {
     super(SACB_VALUE_STRING_TYPE);
     this.value = value;

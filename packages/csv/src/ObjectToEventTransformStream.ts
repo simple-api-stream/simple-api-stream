@@ -100,6 +100,12 @@ export class ObjectToEventTransformStreamError extends Error implements Status {
   documentStarted: boolean;
   headerEmitted: boolean;
 
+  /**
+   * Creates a new `ObjectToEventTransformStreamError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the stream state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "ObjectToEventTransformStreamError";
@@ -144,6 +150,10 @@ export class ObjectToEventTransformStream<T = unknown> extends TransformStream<T
   #headerEmitted = false;
   #controller!: TransformStreamDefaultController<SACEventInterface>;
 
+  /**
+   * Creates a new `ObjectToEventTransformStream`.
+   * @param options Optional configuration for header handling, row mapping, and value formatting.
+   */
   constructor(options?: ObjectToEventTransformStreamOptions<T>) {
     let controller_!: TransformStreamDefaultController<SACEventInterface>;
     super({

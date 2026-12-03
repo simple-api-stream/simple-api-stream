@@ -6,6 +6,10 @@ import { decodeTimestamp } from "../utils/index.js";
  * Error thrown by `MsgPackEventToJSONEventTransformStream` when encountering MessagePack constructs that cannot be converted under the active options.
  */
 export class MsgPackEventToJSONEventTransformStreamError extends Error {
+  /**
+   * @param message Human-readable error description.
+   * @param options Standard `ErrorOptions` (e.g. `cause`).
+   */
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "MsgPackEventToJSONEventTransformStreamError";
@@ -96,6 +100,9 @@ type BridgeFrame =
  * SAJ (Simple API for JSON) events in O(depth) memory.
  */
 export class MsgPackEventToJSONEventTransformStream extends TransformStream<SAMPEventInterface, SAJEventInterface> {
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options?: MsgPackEventToJSONEventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
     const bytesEncoding = options?.bytesEncoding ?? "base64url";

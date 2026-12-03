@@ -13,6 +13,12 @@ export class StartElementEvent extends SAXEvent<typeof SAX_START_ELEMENT_EVENT_T
   tagName: string;
   attrs: Record<string, string>;
   selfClosing: boolean;
+  /**
+   * Creates a new `StartElementEvent`.
+   * @param tagName The XML element tag name.
+   * @param attrs Optional map of attribute names to values (default: `{}`).
+   * @param selfClosing Whether the element is self-closing (default: `false`).
+   */
   constructor(tagName: string, attrs: Record<string, string> = {}, selfClosing: boolean = false) {
     super(SAX_START_ELEMENT_EVENT_TYPE);
     this.tagName = tagName;

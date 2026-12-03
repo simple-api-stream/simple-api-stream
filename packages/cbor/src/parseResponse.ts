@@ -34,6 +34,8 @@ function isCBORMediaType(mediaType: string | null): boolean {
  * Validates a Fetch `Response` (checking CBOR `Content-Type` by default) and streams
  * reconstructed JavaScript values of type `T`.
  * Automatically enables `multiple: true` for `application/cbor-seq` responses unless explicitly overridden.
+ * @param response Fetch `Response` (or compatible object) containing a CBOR body.
+ * @param options Optional response validation, parser, and object reconstruction options.
  */
 export function parseResponse<T = unknown>(
   response: ResponseLike,

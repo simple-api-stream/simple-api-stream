@@ -40,6 +40,12 @@ type Status = {
  * Error thrown by `TextToEventParser` when malformed XML syntax or an unexpected state is encountered.
  */
 export class TextToEventParserError extends Error implements Status {
+  /**
+   * Creates a new `TextToEventParserError`.
+   * @param message The error message.
+   * @param status Snapshot of the parser state at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "TextToEventParserError";
@@ -114,6 +120,10 @@ export class TextToEventParser implements SimpleApiParser<string> {
   }
 
   /**
+   * Creates a new `TextToEventParser`.
+   * @param options Parser configuration including the event handler and parsing flags.
+   * @param options.handler SAX event handler callbacks.
+   * @param options.skipDocument Whether to omit `startDocument` and `endDocument` events (defaults to `false`).
    * @param options.multiple Whether to allow multiple root elements (defaults to `false`).
    */
   constructor({ handler, skipDocument, multiple }: { handler: Partial<SAXHandler>, skipDocument?: boolean, multiple?: boolean }) {
@@ -125,6 +135,7 @@ export class TextToEventParser implements SimpleApiParser<string> {
 
   /**
    * Appends an XML text chunk and parses available characters, emitting SAX events.
+   * @param chunk The XML text chunk to parse.
    */
   enqueue(chunk: string) {
     this.#buffer += chunk;
@@ -140,6 +151,7 @@ export class TextToEventParser implements SimpleApiParser<string> {
 
   /**
    * Forwards an error reason to the handler's `onError` callback.
+   * @param reason The error reason to report.
    */
   error(reason: unknown) {
     this.#handler?.onError?.(reason);

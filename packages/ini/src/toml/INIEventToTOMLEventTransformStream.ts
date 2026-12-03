@@ -17,6 +17,10 @@ export type INIEventToTOMLEventTransformStreamOptions = {
  * A `TransformStream` that streams SAI (Simple API for INI) events directly into SAT (Simple API for TOML) events without full-document buffering.
  */
 export class INIEventToTOMLEventTransformStream extends TransformStream<SAIEventInterface, SATEventInterface> {
+  /**
+   * Creates a new `INIEventToTOMLEventTransformStream`.
+   * @param options Optional configuration for INI-to-TOML event conversion.
+   */
   constructor(options?: INIEventToTOMLEventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
     const comments = options?.comments ?? true;

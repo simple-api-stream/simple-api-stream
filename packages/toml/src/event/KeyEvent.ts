@@ -12,6 +12,10 @@ export const SAT_KEY_EVENT_TYPE = "key";
 export class KeyEvent extends SATEvent<typeof SAT_KEY_EVENT_TYPE> implements KeySATEventInterface {
   path: string[];
 
+  /**
+   * Creates a new `KeyEvent`.
+   * @param path Key segments identifying the key or dotted key.
+   */
   constructor(path: string[]) {
     super(SAT_KEY_EVENT_TYPE);
     this.path = path;

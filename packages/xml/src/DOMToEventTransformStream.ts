@@ -62,6 +62,12 @@ export class DOMToEventTransformStreamError extends Error implements Status {
   makeDocument: boolean;
   selfClosingEmptyElements: boolean;
 
+  /**
+   * Creates a new `DOMToEventTransformStreamError`.
+   * @param message The error message.
+   * @param status Snapshot of the serializer configuration at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "DOMToEventTransformStreamError";
@@ -89,6 +95,10 @@ export class DOMToEventTransformStream extends TransformStream<DOMNodeLike, SAXE
   #selfClosingEmptyElements: boolean;
   #controller!: TransformStreamDefaultController<SAXEventInterface>;
 
+  /**
+   * Creates a new `DOMToEventTransformStream`.
+   * @param options Optional conversion options.
+   */
   constructor(options?: DOMToEventTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<SAXEventInterface>;
     super({

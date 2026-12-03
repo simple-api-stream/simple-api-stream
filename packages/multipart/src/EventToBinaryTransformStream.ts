@@ -37,6 +37,10 @@ export class EventToBinaryTransformStream
   extends TransformStream<SerializableMultipartEvent, Uint8Array<ArrayBuffer>> {
   readonly boundary: string;
 
+  /**
+   * Creates a new `EventToBinaryTransformStream`.
+   * @param options Configuration options such as an explicit multipart boundary.
+   */
   constructor(options?: EventToBinaryTransformStreamOptions) {
     const boundary = options?.boundary ?? generateBoundary();
     if (boundary.length === 0) {
@@ -127,6 +131,7 @@ export class EventToBinaryTransformStream
   /**
    * Returns a `Content-Type` header value for this serializer's boundary
    * (e.g. `multipart/form-data; boundary=...`).
+   * @param subtype Multipart subtype (default: `"form-data"`).
    */
   getContentType(subtype = "form-data"): string {
     return `multipart/${subtype}; boundary=${this.boundary}`;

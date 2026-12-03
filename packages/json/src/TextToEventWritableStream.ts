@@ -7,6 +7,11 @@ import { TextToEventParser } from "./TextToEventParser.js";
  */
 export class TextToEventWritableStream extends WritableStream<string> {
   #parser: TextToEventParser;
+  /**
+   * Creates a new `TextToEventWritableStream`.
+   * @param handler SAJ event and optional parser lifecycle handler callbacks.
+   * @param options Optional parser configuration flags.
+   */
   constructor(handler: Partial<SAJHandler & TextToEventParserAdditionalHandler>, options?: { skipDocument?: boolean, allowComments?: boolean, allowTrailingCommas?: boolean } & TextToEventParserMultipleOptions) {
     const buffer = new TextToEventParser({ handler, ...(options ?? {}) });
     super({

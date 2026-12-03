@@ -35,6 +35,11 @@ type ContainerFrame =
  */
 export class EventToObjectTransformStream<T = Record<string, unknown>>
   extends TransformStream<SABEventInterface, T> {
+  /**
+   * Creates a new `EventToObjectTransformStream`.
+   *
+   * @param options Optional reconstruction configuration.
+   */
   constructor(options?: EventToObjectTransformStreamOptions) {
     const multiple = options?.multiple ?? false;
     const promoteRegExp = options?.promoteRegExp ?? true;

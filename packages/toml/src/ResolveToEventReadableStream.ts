@@ -21,6 +21,10 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
   #controller: ReadableStreamDefaultController<SATEventInterface>;
   #closed = false;
 
+  /**
+   * Creates a new `ResolveToEventReadableStream`.
+   * @param resolver Optional callback invoked with this `SATResolver` to emit events before closing the stream.
+   */
   constructor(resolver?: (resolve: SATResolver) => void | Promise<void>) {
     let controller_!: ReadableStreamDefaultController<SATEventInterface>;
     super({
@@ -46,6 +50,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues a `StartDocumentEvent`.
+   * @param args Constructor arguments forwarded to `StartDocumentEvent`.
    */
   startDocument(...args: ConstructorParameters<typeof StartDocumentEvent>): void {
     this.#controller.enqueue(new StartDocumentEvent(...args));
@@ -53,6 +58,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues an `EndDocumentEvent`.
+   * @param args Constructor arguments forwarded to `EndDocumentEvent`.
    */
   endDocument(...args: ConstructorParameters<typeof EndDocumentEvent>): void {
     this.#controller.enqueue(new EndDocumentEvent(...args));
@@ -60,6 +66,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues a `CommentEvent`.
+   * @param args Constructor arguments forwarded to `CommentEvent`.
    */
   comment(...args: ConstructorParameters<typeof CommentEvent>): void {
     this.#controller.enqueue(new CommentEvent(...args));
@@ -67,6 +74,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues a `TableEvent`.
+   * @param args Constructor arguments forwarded to `TableEvent`.
    */
   table(...args: ConstructorParameters<typeof TableEvent>): void {
     this.#controller.enqueue(new TableEvent(...args));
@@ -74,6 +82,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues an `ArrayTableEvent`.
+   * @param args Constructor arguments forwarded to `ArrayTableEvent`.
    */
   arrayTable(...args: ConstructorParameters<typeof ArrayTableEvent>): void {
     this.#controller.enqueue(new ArrayTableEvent(...args));
@@ -81,6 +90,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues a `KeyEvent`.
+   * @param args Constructor arguments forwarded to `KeyEvent`.
    */
   key(...args: ConstructorParameters<typeof KeyEvent>): void {
     this.#controller.enqueue(new KeyEvent(...args));
@@ -88,6 +98,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues a `StartInlineTableEvent`.
+   * @param args Constructor arguments forwarded to `StartInlineTableEvent`.
    */
   startInlineTable(...args: ConstructorParameters<typeof StartInlineTableEvent>): void {
     this.#controller.enqueue(new StartInlineTableEvent(...args));
@@ -95,6 +106,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues an `EndInlineTableEvent`.
+   * @param args Constructor arguments forwarded to `EndInlineTableEvent`.
    */
   endInlineTable(...args: ConstructorParameters<typeof EndInlineTableEvent>): void {
     this.#controller.enqueue(new EndInlineTableEvent(...args));
@@ -102,6 +114,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues a `StartArrayEvent`.
+   * @param args Constructor arguments forwarded to `StartArrayEvent`.
    */
   startArray(...args: ConstructorParameters<typeof StartArrayEvent>): void {
     this.#controller.enqueue(new StartArrayEvent(...args));
@@ -109,6 +122,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues an `EndArrayEvent`.
+   * @param args Constructor arguments forwarded to `EndArrayEvent`.
    */
   endArray(...args: ConstructorParameters<typeof EndArrayEvent>): void {
     this.#controller.enqueue(new EndArrayEvent(...args));
@@ -116,6 +130,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SATEventInterfa
 
   /**
    * Enqueues a `ValueEvent`.
+   * @param args Constructor arguments forwarded to `ValueEvent`.
    */
   value<VT extends ValueType>(...args: ConstructorParameters<typeof ValueEvent<VT>>): void {
     this.#controller.enqueue(new ValueEvent(...args));

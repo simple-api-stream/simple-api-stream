@@ -9,6 +9,10 @@ import { TextToEventParser } from "./TextToEventParser.js";
 export class TextToEventTransformStream extends TransformStream<string, SATEventInterface> {
   #parser: TextToEventParser;
 
+  /**
+   * Creates a new `TextToEventTransformStream`.
+   * @param options Optional parser configuration and additional lifecycle hooks.
+   */
   constructor(
     options: TextToEventParserOptions & { handler?: Partial<TextToEventParserAdditionalHandler> } = {},
   ) {

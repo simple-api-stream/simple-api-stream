@@ -9,6 +9,10 @@ import { TextToEventParser } from "./TextToEventParser.js";
 export class TextToEventTransformStream extends TransformStream<string, SAYEventInterface> {
   #parser: TextToEventParser;
 
+  /**
+   * Creates a new `TextToEventTransformStream`.
+   * @param options Parser configuration options and optional additional event handlers.
+   */
   constructor(
     options: TextToEventParserOptions & { handler?: Partial<TextToEventParserAdditionalHandler> } = {},
   ) {

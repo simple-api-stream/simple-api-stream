@@ -14,6 +14,10 @@ import {
  * Error thrown by `EventToBinaryTransformStream` when an invalid SAMP event sequence is encountered.
  */
 export class EventToBinaryTransformStreamError extends Error {
+  /**
+   * @param message Human-readable error description.
+   * @param options Standard `ErrorOptions` (e.g. `cause`).
+   */
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToBinaryTransformStreamError";
@@ -43,6 +47,9 @@ const MAX_UINT32 = 0xffffffff;
  * (for example when bridging from SAJ), buffers child bytes until `endArray` / `endMap` to emit the required length header.
  */
 export class EventToBinaryTransformStream extends TransformStream<SAMPEventInterface, Uint8Array> {
+  /**
+   * @param options Configuration options for the transform stream.
+   */
   constructor(options: EventToBinaryTransformStreamOptions = {}) {
     const summarize = options.summarize ?? false;
     const stack: EncodeFrame[] = [];

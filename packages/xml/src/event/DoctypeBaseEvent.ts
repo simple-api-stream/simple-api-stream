@@ -12,6 +12,11 @@ export const SAX_DOCTYPE_EVENT_TYPE = "doctype";
 export class DoctypeBaseEvent extends SAXEvent<typeof SAX_DOCTYPE_EVENT_TYPE> implements DoctypeSAXEventBaseInterface {
   root: string;
   declarations?: string[];
+  /**
+   * Creates a new `DoctypeBaseEvent`.
+   * @param root The root element name declared in the DOCTYPE.
+   * @param options Optional DOCTYPE options such as internal subset declarations.
+   */
   constructor(root: string, options?: {
     declarations?: string[]
   }) {

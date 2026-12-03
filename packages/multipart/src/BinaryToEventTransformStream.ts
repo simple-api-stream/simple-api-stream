@@ -116,6 +116,10 @@ implements ReadableWritablePair<MultipartEventInterface, Uint8Array> {
   readonly readable: ReadableStream<MultipartEventInterface>;
   readonly writable: WritableStream<Uint8Array>;
 
+  /**
+   * Creates a new `BinaryToEventTransformStream`.
+   * @param options Configuration options including the multipart boundary.
+   */
   constructor(options: BinaryToEventTransformStreamOptions) {
     const boundary = options.boundary;
     if (!boundary || boundary.length === 0) {

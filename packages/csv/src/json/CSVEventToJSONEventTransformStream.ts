@@ -43,6 +43,12 @@ export class CSVEventToJSONEventTransformStreamError extends Error implements St
   inRow: "header" | "record" | null;
   headers: string[] | undefined;
 
+  /**
+   * Creates a new `CSVEventToJSONEventTransformStreamError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the converter state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "CSVEventToJSONEventTransformStreamError";
@@ -73,6 +79,10 @@ export class CSVEventToJSONEventTransformStream extends TransformStream<SACEvent
   #colIndex = 0;
   #controller!: TransformStreamDefaultController<SAJEventInterface>;
 
+  /**
+   * Creates a new `CSVEventToJSONEventTransformStream`.
+   * @param options Optional configuration for JSON event conversion.
+   */
   constructor(options?: CSVEventToJSONEventTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<SAJEventInterface>;
     super({

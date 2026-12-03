@@ -86,6 +86,12 @@ export class TextToEventParserError extends Error implements Status {
   line: number;
   eof: boolean;
 
+  /**
+   * Creates a new `TextToEventParserError`.
+   * @param message Human-readable error message.
+   * @param status Parser state snapshot at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "TextToEventParserError";
@@ -259,6 +265,10 @@ export class TextToEventParser implements SimpleApiParser<string> {
   #blockScalar: BlockScalarState | null = null;
   #flowBuffer: FlowBufferState | null = null;
 
+  /**
+   * Creates a new `TextToEventParser`.
+   * @param options Parser configuration options and optional event handler callbacks.
+   */
   constructor(
     options: TextToEventParserOptions & {
       handler?: Partial<SAYHandler & TextToEventParserAdditionalHandler>
@@ -414,6 +424,7 @@ export class TextToEventParser implements SimpleApiParser<string> {
 
   /**
    * Feeds a chunk of YAML text into the parser.
+   * @param chunk YAML text chunk to append and parse.
    */
   enqueue(chunk: string): void {
     if (this.#errored) return;

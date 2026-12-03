@@ -13,6 +13,10 @@ export class StartArrayEvent extends SACBEvent<typeof SACB_START_ARRAY_EVENT_TYP
   length?: number;
   indefinite?: boolean;
 
+  /**
+   * @param length Optional definite number of elements in the array.
+   * @param indefinite Whether the array uses indefinite-length encoding.
+   */
   constructor(length?: number, indefinite?: boolean) {
     super(SACB_START_ARRAY_EVENT_TYPE);
     if (length !== undefined) this.length = length;

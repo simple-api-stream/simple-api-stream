@@ -16,11 +16,19 @@ export const PROTOBUF_WIRE_TYPE = {
   I32: 5,
 } as const;
 
+/**
+ * Union of valid Protocol Buffers wire type numeric values (`0` through `5`).
+ */
 export type ProtobufWireType = (typeof PROTOBUF_WIRE_TYPE)[keyof typeof PROTOBUF_WIRE_TYPE];
 
 const UINT64_MASK = 0xffffffffffffffffn;
 const MAX_FIELD_NUMBER = 536870911; // 2^29 - 1
 
+/**
+ * Validates that a Protobuf field number is an integer within the legal range (`1` to `2^29 - 1`).
+ *
+ * @param fieldNumber Field number to validate.
+ */
 export function assertValidFieldNumber(fieldNumber: number): void {
   if (!Number.isInteger(fieldNumber) || fieldNumber < 1 || fieldNumber > MAX_FIELD_NUMBER) {
     throw new Error(`Invalid Protobuf field number: ${fieldNumber} (must be 1..${MAX_FIELD_NUMBER})`);
@@ -29,6 +37,8 @@ export function assertValidFieldNumber(fieldNumber: number): void {
 
 /**
  * Encodes an unsigned 64-bit integer (or non-negative number) as a Protobuf base-128 varint.
+ *
+ * @param value Integer value to encode.
  */
 export function encodeVarint(value: bigint | number): Uint8Array<ArrayBuffer> {
   let v = typeof value === "bigint" ? value : BigInt(value);
@@ -51,109 +61,181 @@ export function encodeVarint(value: bigint | number): Uint8Array<ArrayBuffer> {
   return buf;
 }
 
-/** Encodes a signed 32-bit integer using Protobuf ZigZag encoding (`sint32`). */
+/**
+ * Encodes a signed 32-bit integer using Protobuf ZigZag encoding (`sint32`).
+ *
+ * @param n Signed 32-bit integer to encode.
+ */
 export function encodeZigZag32(n: number): number {
   return ((n << 1) ^ (n >> 31)) >>> 0;
 }
 
-/** Decodes a Protobuf ZigZag-encoded unsigned 32-bit integer (`sint32`). */
+/**
+ * Decodes a Protobuf ZigZag-encoded unsigned 32-bit integer (`sint32`).
+ *
+ * @param n ZigZag-encoded unsigned 32-bit integer.
+ */
 export function decodeZigZag32(n: number | bigint): number {
   const u = typeof n === "bigint" ? Number(n & 0xffffffffn) : (n >>> 0);
   return (u >>> 1) ^ -(u & 1);
 }
 
-/** Encodes a signed 64-bit integer using Protobuf ZigZag encoding (`sint64`). */
+/**
+ * Encodes a signed 64-bit integer using Protobuf ZigZag encoding (`sint64`).
+ *
+ * @param n Signed 64-bit integer to encode.
+ */
 export function encodeZigZag64(n: bigint): bigint {
   return BigInt.asUintN(64, (n << 1n) ^ (n >> 63n));
 }
 
-/** Decodes a Protobuf ZigZag-encoded unsigned 64-bit integer (`sint64`). */
+/**
+ * Decodes a Protobuf ZigZag-encoded unsigned 64-bit integer (`sint64`).
+ *
+ * @param n ZigZag-encoded unsigned 64-bit integer.
+ */
 export function decodeZigZag64(n: bigint): bigint {
   return BigInt.asIntN(64, (n >> 1n) ^ -(n & 1n));
 }
 
-/** Interprets a raw varint `bigint` as a signed 32-bit integer (`int32`). */
+/**
+ * Interprets a raw varint `bigint` as a signed 32-bit integer (`int32`).
+ *
+ * @param v Raw unsigned 64-bit varint value.
+ */
 export function varintToInt32(v: bigint): number {
   return Number(BigInt.asIntN(32, v));
 }
 
-/** Interprets a raw varint `bigint` as a signed 64-bit integer (`int64`). */
+/**
+ * Interprets a raw varint `bigint` as a signed 64-bit integer (`int64`).
+ *
+ * @param v Raw unsigned 64-bit varint value.
+ */
 export function varintToInt64(v: bigint): bigint {
   return BigInt.asIntN(64, v);
 }
 
-/** Interprets 4 fixed32 bytes (little-endian) as an unsigned 32-bit integer (`fixed32`). */
+/**
+ * Interprets 4 fixed32 bytes (little-endian) as an unsigned 32-bit integer (`fixed32`).
+ *
+ * @param bytes 4-byte little-endian buffer.
+ */
 export function fixed32ToUint32(bytes: Uint8Array): number {
   if (bytes.byteLength !== 4) throw new Error(`Expected 4 bytes for fixed32, got ${bytes.byteLength}`);
   return new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, true);
 }
 
-/** Interprets 4 fixed32 bytes (little-endian) as a signed 32-bit integer (`sfixed32`). */
+/**
+ * Interprets 4 fixed32 bytes (little-endian) as a signed 32-bit integer (`sfixed32`).
+ *
+ * @param bytes 4-byte little-endian buffer.
+ */
 export function fixed32ToInt32(bytes: Uint8Array): number {
   if (bytes.byteLength !== 4) throw new Error(`Expected 4 bytes for fixed32, got ${bytes.byteLength}`);
   return new DataView(bytes.buffer, bytes.byteOffset, 4).getInt32(0, true);
 }
 
-/** Interprets 4 fixed32 bytes (little-endian) as an IEEE 754 float32 (`float`). */
+/**
+ * Interprets 4 fixed32 bytes (little-endian) as an IEEE 754 float32 (`float`).
+ *
+ * @param bytes 4-byte little-endian buffer.
+ */
 export function fixed32ToFloat(bytes: Uint8Array): number {
   if (bytes.byteLength !== 4) throw new Error(`Expected 4 bytes for fixed32, got ${bytes.byteLength}`);
   return new DataView(bytes.buffer, bytes.byteOffset, 4).getFloat32(0, true);
 }
 
-/** Encodes a uint32 as 4 little-endian bytes (`fixed32`). */
+/**
+ * Encodes a uint32 as 4 little-endian bytes (`fixed32`).
+ *
+ * @param value Unsigned 32-bit integer value.
+ */
 export function uint32ToFixed32(value: number): Uint8Array<ArrayBuffer> {
   const buf = new Uint8Array(new ArrayBuffer(4));
   new DataView(buf.buffer).setUint32(0, value, true);
   return buf;
 }
 
-/** Encodes an int32 as 4 little-endian bytes (`sfixed32`). */
+/**
+ * Encodes an int32 as 4 little-endian bytes (`sfixed32`).
+ *
+ * @param value Signed 32-bit integer value.
+ */
 export function int32ToFixed32(value: number): Uint8Array<ArrayBuffer> {
   const buf = new Uint8Array(new ArrayBuffer(4));
   new DataView(buf.buffer).setInt32(0, value, true);
   return buf;
 }
 
-/** Encodes a float32 as 4 little-endian bytes (`float`). */
+/**
+ * Encodes a float32 as 4 little-endian bytes (`float`).
+ *
+ * @param value 32-bit floating-point value.
+ */
 export function floatToFixed32(value: number): Uint8Array<ArrayBuffer> {
   const buf = new Uint8Array(new ArrayBuffer(4));
   new DataView(buf.buffer).setFloat32(0, value, true);
   return buf;
 }
 
-/** Interprets 8 fixed64 bytes (little-endian) as an unsigned 64-bit integer (`fixed64`). */
+/**
+ * Interprets 8 fixed64 bytes (little-endian) as an unsigned 64-bit integer (`fixed64`).
+ *
+ * @param bytes 8-byte little-endian buffer.
+ */
 export function fixed64ToBigUint64(bytes: Uint8Array): bigint {
   if (bytes.byteLength !== 8) throw new Error(`Expected 8 bytes for fixed64, got ${bytes.byteLength}`);
   return new DataView(bytes.buffer, bytes.byteOffset, 8).getBigUint64(0, true);
 }
 
-/** Interprets 8 fixed64 bytes (little-endian) as a signed 64-bit integer (`sfixed64`). */
+/**
+ * Interprets 8 fixed64 bytes (little-endian) as a signed 64-bit integer (`sfixed64`).
+ *
+ * @param bytes 8-byte little-endian buffer.
+ */
 export function fixed64ToBigInt64(bytes: Uint8Array): bigint {
   if (bytes.byteLength !== 8) throw new Error(`Expected 8 bytes for fixed64, got ${bytes.byteLength}`);
   return new DataView(bytes.buffer, bytes.byteOffset, 8).getBigInt64(0, true);
 }
 
-/** Interprets 8 fixed64 bytes (little-endian) as an IEEE 754 float64 (`double`). */
+/**
+ * Interprets 8 fixed64 bytes (little-endian) as an IEEE 754 float64 (`double`).
+ *
+ * @param bytes 8-byte little-endian buffer.
+ */
 export function fixed64ToDouble(bytes: Uint8Array): number {
   if (bytes.byteLength !== 8) throw new Error(`Expected 8 bytes for fixed64, got ${bytes.byteLength}`);
   return new DataView(bytes.buffer, bytes.byteOffset, 8).getFloat64(0, true);
 }
 
-/** Encodes a uint64 as 8 little-endian bytes (`fixed64`). */
+/**
+ * Encodes a uint64 as 8 little-endian bytes (`fixed64`).
+ *
+ * @param value Unsigned 64-bit integer value.
+ */
 export function uint64ToFixed64(value: bigint): Uint8Array<ArrayBuffer> {
   const buf = new Uint8Array(new ArrayBuffer(8));
   new DataView(buf.buffer).setBigUint64(0, value, true);
   return buf;
 }
 
-/** Encodes an int64 as 8 little-endian bytes (`sfixed64`). */
+/**
+ * Encodes an int64 as 8 little-endian bytes (`sfixed64`).
+ *
+ * @param value Signed 64-bit integer value.
+ */
 export function int64ToFixed64(value: bigint): Uint8Array<ArrayBuffer> {
   const buf = new Uint8Array(new ArrayBuffer(8));
   new DataView(buf.buffer).setBigInt64(0, value, true);
   return buf;
 }
 
-/** Encodes a float64 as 8 little-endian bytes (`double`). */
+/**
+ * Encodes a float64 as 8 little-endian bytes (`double`).
+ *
+ * @param value 64-bit floating-point value.
+ */
 export function doubleToFixed64(value: number): Uint8Array<ArrayBuffer> {
   const buf = new Uint8Array(new ArrayBuffer(8));
   new DataView(buf.buffer).setFloat64(0, value, true);
@@ -162,6 +244,8 @@ export function doubleToFixed64(value: number): Uint8Array<ArrayBuffer> {
 
 /**
  * Decodes a packed repeated varint field payload (wire type `LEN`) into an array of `bigint` values.
+ *
+ * @param bytes Packed repeated varint payload bytes.
  */
 export function decodePackedVarints(bytes: Uint8Array): bigint[] {
   const out: bigint[] = [];
@@ -190,6 +274,8 @@ export function decodePackedVarints(bytes: Uint8Array): bigint[] {
 
 /**
  * Decodes a packed repeated fixed32 field payload (wire type `LEN`) into 4-byte slices.
+ *
+ * @param bytes Packed repeated fixed32 payload bytes.
  */
 export function decodePackedFixed32(bytes: Uint8Array): Uint8Array<ArrayBuffer>[] {
   if (bytes.byteLength % 4 !== 0) {
@@ -206,6 +292,8 @@ export function decodePackedFixed32(bytes: Uint8Array): Uint8Array<ArrayBuffer>[
 
 /**
  * Decodes a packed repeated fixed64 field payload (wire type `LEN`) into 8-byte slices.
+ *
+ * @param bytes Packed repeated fixed64 payload bytes.
  */
 export function decodePackedFixed64(bytes: Uint8Array): Uint8Array<ArrayBuffer>[] {
   if (bytes.byteLength % 8 !== 0) {

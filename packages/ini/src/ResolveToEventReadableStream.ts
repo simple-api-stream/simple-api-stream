@@ -15,6 +15,10 @@ export class ResolveToEventReadableStream extends ReadableStream<SAIEventInterfa
   #controller: ReadableStreamDefaultController<SAIEventInterface>;
   #closed = false;
 
+  /**
+   * Creates a new `ResolveToEventReadableStream`.
+   * @param resolver Optional callback invoked with this `SAIResolver` to emit events before closing the stream.
+   */
   constructor(resolver?: (resolve: SAIResolver) => void | Promise<void>) {
     let controller_!: ReadableStreamDefaultController<SAIEventInterface>;
     super({
@@ -40,6 +44,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAIEventInterfa
 
   /**
    * Enqueues a `StartDocumentEvent`.
+   * @param args Constructor arguments forwarded to `StartDocumentEvent`.
    */
   startDocument(...args: ConstructorParameters<typeof StartDocumentEvent>): void {
     this.#controller.enqueue(new StartDocumentEvent(...args));
@@ -47,6 +52,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAIEventInterfa
 
   /**
    * Enqueues an `EndDocumentEvent`.
+   * @param args Constructor arguments forwarded to `EndDocumentEvent`.
    */
   endDocument(...args: ConstructorParameters<typeof EndDocumentEvent>): void {
     this.#controller.enqueue(new EndDocumentEvent(...args));
@@ -54,6 +60,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAIEventInterfa
 
   /**
    * Enqueues a `CommentEvent`.
+   * @param args Constructor arguments forwarded to `CommentEvent`.
    */
   comment(...args: ConstructorParameters<typeof CommentEvent>): void {
     this.#controller.enqueue(new CommentEvent(...args));
@@ -61,6 +68,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAIEventInterfa
 
   /**
    * Enqueues a `SectionEvent`.
+   * @param args Constructor arguments forwarded to `SectionEvent`.
    */
   section(...args: ConstructorParameters<typeof SectionEvent>): void {
     this.#controller.enqueue(new SectionEvent(...args));
@@ -68,6 +76,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAIEventInterfa
 
   /**
    * Enqueues an `EntryEvent`.
+   * @param args Constructor arguments forwarded to `EntryEvent`.
    */
   entry(...args: ConstructorParameters<typeof EntryEvent>): void {
     this.#controller.enqueue(new EntryEvent(...args));

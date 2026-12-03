@@ -6,6 +6,11 @@ import { DoctypeBaseEvent } from "./DoctypeBaseEvent.js";
  */
 export class DoctypeSimpleEvent extends DoctypeBaseEvent implements DoctypeSAXEventSimpleInterface {
   dtdType?: undefined = undefined;
+  /**
+   * Creates a new `DoctypeSimpleEvent`.
+   * @param root The root element name declared in the DOCTYPE.
+   * @param options Optional simple DOCTYPE options such as internal subset declarations.
+   */
   constructor(root: string, options?: {
     dtdType?: undefined
   } & ConstructorParameters<typeof DoctypeBaseEvent>[1]) {

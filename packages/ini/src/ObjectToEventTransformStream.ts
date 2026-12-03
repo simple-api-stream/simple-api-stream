@@ -55,6 +55,12 @@ export class ObjectToEventTransformStreamError extends Error implements Status {
   flattenSections: boolean;
   unSupported: ReturnType<typeof toUnsupported>;
 
+  /**
+   * Creates a new `ObjectToEventTransformStreamError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the stream state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "ObjectToEventTransformStreamError";
@@ -95,6 +101,10 @@ export class ObjectToEventTransformStream<T = unknown> extends TransformStream<T
   #unSupported: ObjectToEventUnsupportedHandler | typeof skip;
   #controller!: TransformStreamDefaultController<SAIEventInterface>;
 
+  /**
+   * Creates a new `ObjectToEventTransformStream`.
+   * @param options Optional configuration for document framing, section flattening, and unsupported value handling.
+   */
   constructor(options?: ObjectToEventTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<SAIEventInterface>;
     super({

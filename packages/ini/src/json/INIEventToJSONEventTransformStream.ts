@@ -27,6 +27,10 @@ export type INIEventToJSONEventTransformStreamOptions = {
  * A `TransformStream` that converts SAI (Simple API for INI) events into SAJ (Simple API for JSON) events.
  */
 export class INIEventToJSONEventTransformStream extends TransformStream<SAIEventInterface, SAJEventInterface> {
+  /**
+   * Creates a new `INIEventToJSONEventTransformStream`.
+   * @param options Optional configuration for INI-to-JSON event conversion.
+   */
   constructor(options?: INIEventToJSONEventTransformStreamOptions) {
     const makeDocument = options?.makeDocument ?? true;
     const reconstructor = new EventToObjectTransformStream<Record<string, unknown>>();

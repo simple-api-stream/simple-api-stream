@@ -25,6 +25,11 @@ export class ResolveToEventReadableStream
   #controller: ReadableStreamDefaultController<SAPBEventInterface>;
   #closed = false;
 
+  /**
+   * Creates a new `ResolveToEventReadableStream`.
+   *
+   * @param resolver Optional callback invoked with this resolver to emit events and auto-close the stream.
+   */
   constructor(resolver?: (resolve: SAPBResolver) => void | Promise<void>) {
     let controller_!: ReadableStreamDefaultController<SAPBEventInterface>;
     super({
@@ -70,27 +75,61 @@ export class ResolveToEventReadableStream
     this.#controller.enqueue(new EndMessageEvent());
   }
 
+  /**
+   * Emits a varint field event (wire type 0).
+   *
+   * @param fieldNumber Protobuf field number.
+   * @param value Unsigned 64-bit integer value.
+   */
   fieldVarint(fieldNumber: number, value: bigint | number): void {
     this.#controller.enqueue(new FieldVarintEvent(fieldNumber, typeof value === "bigint" ? value : BigInt(value)));
   }
 
+  /**
+   * Emits a 64-bit fixed-width field event (wire type 1).
+   *
+   * @param fieldNumber Protobuf field number.
+   * @param value 8-byte little-endian payload.
+   */
   fieldFixed64(fieldNumber: number, value: Uint8Array): void {
     this.#controller.enqueue(new FieldFixed64Event(fieldNumber, value));
   }
 
+  /**
+   * Emits a length-delimited field event (wire type 2).
+   *
+   * @param fieldNumber Protobuf field number.
+   * @param value Raw bytes or UTF-8 string payload.
+   */
   fieldLengthDelimited(fieldNumber: number, value: Uint8Array | string): void {
     const bytes = typeof value === "string" ? textEncoder.encode(value) : value;
     this.#controller.enqueue(new FieldLengthDelimitedEvent(fieldNumber, bytes));
   }
 
+  /**
+   * Emits a 32-bit fixed-width field event (wire type 5).
+   *
+   * @param fieldNumber Protobuf field number.
+   * @param value 4-byte little-endian payload.
+   */
   fieldFixed32(fieldNumber: number, value: Uint8Array): void {
     this.#controller.enqueue(new FieldFixed32Event(fieldNumber, value));
   }
 
+  /**
+   * Emits a deprecated group start event (wire type 3).
+   *
+   * @param fieldNumber Protobuf field number of the group.
+   */
   startGroup(fieldNumber: number): void {
     this.#controller.enqueue(new StartGroupEvent(fieldNumber));
   }
 
+  /**
+   * Emits a deprecated group end event (wire type 4).
+   *
+   * @param fieldNumber Protobuf field number of the group.
+   */
   endGroup(fieldNumber: number): void {
     this.#controller.enqueue(new EndGroupEvent(fieldNumber));
   }

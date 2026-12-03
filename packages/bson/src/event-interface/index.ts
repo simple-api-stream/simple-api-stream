@@ -1,154 +1,28 @@
-import type {
-  EndDocumentSAEventInterface,
-  StartDocumentSAEventInterface,
-} from "@simple-api-stream/core";
-
-export type StartDocumentSABEventInterface = StartDocumentSAEventInterface<"bson">;
-export type EndDocumentSABEventInterface = EndDocumentSAEventInterface;
-
-export interface StartMapSABEventInterface {
-  name: "startMap"
-}
-export interface EndMapSABEventInterface {
-  name: "endMap"
-}
-
-export interface StartArraySABEventInterface {
-  name: "startArray"
-}
-export interface EndArraySABEventInterface {
-  name: "endArray"
-}
-
-export interface KeySABEventInterface {
-  name: "key"
-  value: string
-}
-
-export interface ValueDoubleSABEventInterface {
-  name: "valueDouble"
-  value: number
-}
-
-export interface ValueStringSABEventInterface {
-  name: "valueString"
-  value: string
-}
-
-export interface ValueBinarySABEventInterface {
-  name: "valueBinary"
-  value: Uint8Array<ArrayBuffer>
-  subtype: number
-}
-
-export interface ValueUndefinedSABEventInterface {
-  name: "valueUndefined"
-}
-
-export interface ValueObjectIdSABEventInterface {
-  name: "valueObjectId"
-  value: Uint8Array<ArrayBuffer>
-}
-
-export interface ValueBooleanSABEventInterface {
-  name: "valueBoolean"
-  value: boolean
-}
-
-export interface ValueDateTimeSABEventInterface {
-  name: "valueDateTime"
-  value: bigint
-}
-
-export interface ValueNullSABEventInterface {
-  name: "valueNull"
-}
-
-export interface ValueRegExpSABEventInterface {
-  name: "valueRegExp"
-  pattern: string
-  options: string
-}
-
-export interface ValueDBPointerSABEventInterface {
-  name: "valueDBPointer"
-  namespace: string
-  oid: Uint8Array<ArrayBuffer>
-}
-
-export interface ValueJavaScriptSABEventInterface {
-  name: "valueJavaScript"
-  code: string
-}
-
-export interface ValueSymbolSABEventInterface {
-  name: "valueSymbol"
-  value: string
-}
-
-export interface StartCodeWithScopeSABEventInterface {
-  name: "startCodeWithScope"
-  code: string
-}
-
-export interface EndCodeWithScopeSABEventInterface {
-  name: "endCodeWithScope"
-}
-
-export interface ValueInt32SABEventInterface {
-  name: "valueInt32"
-  value: number
-}
-
-export interface ValueTimestampSABEventInterface {
-  name: "valueTimestamp"
-  t: number
-  i: number
-}
-
-export interface ValueInt64SABEventInterface {
-  name: "valueInt64"
-  value: bigint
-}
-
-export interface ValueDecimal128SABEventInterface {
-  name: "valueDecimal128"
-  value: Uint8Array<ArrayBuffer>
-}
-
-export interface ValueMinKeySABEventInterface {
-  name: "valueMinKey"
-}
-
-export interface ValueMaxKeySABEventInterface {
-  name: "valueMaxKey"
-}
-
-export type SABEventInterface =
-  | StartDocumentSABEventInterface
-  | EndDocumentSABEventInterface
-  | StartMapSABEventInterface
-  | EndMapSABEventInterface
-  | StartArraySABEventInterface
-  | EndArraySABEventInterface
-  | KeySABEventInterface
-  | ValueDoubleSABEventInterface
-  | ValueStringSABEventInterface
-  | ValueBinarySABEventInterface
-  | ValueUndefinedSABEventInterface
-  | ValueObjectIdSABEventInterface
-  | ValueBooleanSABEventInterface
-  | ValueDateTimeSABEventInterface
-  | ValueNullSABEventInterface
-  | ValueRegExpSABEventInterface
-  | ValueDBPointerSABEventInterface
-  | ValueJavaScriptSABEventInterface
-  | ValueSymbolSABEventInterface
-  | StartCodeWithScopeSABEventInterface
-  | EndCodeWithScopeSABEventInterface
-  | ValueInt32SABEventInterface
-  | ValueTimestampSABEventInterface
-  | ValueInt64SABEventInterface
-  | ValueDecimal128SABEventInterface
-  | ValueMinKeySABEventInterface
-  | ValueMaxKeySABEventInterface;
+export type * from "./EndArraySABEventInterface.js";
+export type * from "./EndCodeWithScopeSABEventInterface.js";
+export type * from "./EndDocumentSABEventInterface.js";
+export type * from "./EndMapSABEventInterface.js";
+export type * from "./KeySABEventInterface.js";
+export type * from "./SABEventInterface.js";
+export type * from "./StartArraySABEventInterface.js";
+export type * from "./StartCodeWithScopeSABEventInterface.js";
+export type * from "./StartDocumentSABEventInterface.js";
+export type * from "./StartMapSABEventInterface.js";
+export type * from "./ValueBinarySABEventInterface.js";
+export type * from "./ValueBooleanSABEventInterface.js";
+export type * from "./ValueDBPointerSABEventInterface.js";
+export type * from "./ValueDateTimeSABEventInterface.js";
+export type * from "./ValueDecimal128SABEventInterface.js";
+export type * from "./ValueDoubleSABEventInterface.js";
+export type * from "./ValueInt32SABEventInterface.js";
+export type * from "./ValueInt64SABEventInterface.js";
+export type * from "./ValueJavaScriptSABEventInterface.js";
+export type * from "./ValueMaxKeySABEventInterface.js";
+export type * from "./ValueMinKeySABEventInterface.js";
+export type * from "./ValueNullSABEventInterface.js";
+export type * from "./ValueObjectIdSABEventInterface.js";
+export type * from "./ValueRegExpSABEventInterface.js";
+export type * from "./ValueStringSABEventInterface.js";
+export type * from "./ValueSymbolSABEventInterface.js";
+export type * from "./ValueTimestampSABEventInterface.js";
+export type * from "./ValueUndefinedSABEventInterface.js";

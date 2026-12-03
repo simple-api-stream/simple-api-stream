@@ -18,6 +18,11 @@ export const SAJ_VALUE_EVENT_TYPE = "value";
  */
 export class ValueEvent<VT extends ValueType> extends TypeEvent<typeof SAJ_VALUE_EVENT_TYPE, VT> implements ValueSAJEventInterface<VT> {
   value: ValueDictionary[VT];
+  /**
+   * Creates a new `ValueEvent`.
+   * @param type The JSON primitive value type.
+   * @param value The primitive value.
+   */
   constructor(type: VT, value: ValueDictionary[VT]) {
     super(SAJ_VALUE_EVENT_TYPE, type);
     this.value = value;

@@ -46,6 +46,12 @@ export class ResponseStreamError extends Error {
   status: number;
   contentType: string | null;
 
+  /**
+   * Creates a new `ResponseStreamError`.
+   * @param message The error message.
+   * @param info Response metadata containing the HTTP status code and `Content-Type` header.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(
     message: string,
     info: { status: number, contentType: string | null },
@@ -60,6 +66,7 @@ export class ResponseStreamError extends Error {
 
 /**
  * Extracts the lowercased media type (before any `;` parameters) from a `Content-Type` header value.
+ * @param contentType The raw `Content-Type` header value, or `null`.
  */
 export function parseMediaType(contentType: string | null): string | null {
   if (!contentType) return null;
@@ -72,6 +79,7 @@ const CHARSET_REGEX = /;\s*charset\s*=\s*(?:"([^"]+)"|([^\s;]+))/i;
 
 /**
  * Extracts the `charset` parameter from a `Content-Type` header value, if present.
+ * @param contentType The raw `Content-Type` header value, or `null`.
  */
 export function extractCharset(contentType: string | null): string | undefined {
   if (!contentType) return undefined;
@@ -83,6 +91,9 @@ export function extractCharset(contentType: string | null): string | undefined {
 /**
  * Validates a Fetch `Response`, `Request`, or compatible `{ headers, body }` object
  * and returns its binary body as a `ReadableStream<Uint8Array>`.
+ * @param response The response-like object to validate and stream.
+ * @param options Optional validation options.
+ * @param defaultContentTypeMatcher Optional default predicate for validating the parsed media type when `checkContentType` is enabled.
  */
 export function responseToByteStream(
   response: ResponseLike,
@@ -125,6 +136,9 @@ export function responseToByteStream(
 /**
  * Validates a Fetch `Response`, `Request`, or compatible `{ headers, body }` object
  * and decodes its body stream into a `ReadableStream<string>` using `TextDecoderStream`.
+ * @param response The response-like object to validate and decode.
+ * @param options Optional validation and text decoding options.
+ * @param defaultContentTypeMatcher Optional default predicate for validating the parsed media type when `checkContentType` is enabled.
  */
 export function responseToTextStream(
   response: ResponseLike,

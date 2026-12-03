@@ -5,6 +5,10 @@ import { toErrorMessage } from "./utils/index.js";
  * Minimal structural interface for a mutable DOM node that supports `appendChild`.
  */
 export interface DOMMutableNodeLike {
+  /**
+   * Appends a child node to this node.
+   * @param node The child node to append.
+   */
   appendChild(node: DOMMutableNodeLike): unknown
 }
 
@@ -12,6 +16,11 @@ export interface DOMMutableNodeLike {
  * Minimal structural interface for a mutable DOM element that supports `setAttribute`.
  */
 export interface DOMMutableElementLike extends DOMMutableNodeLike {
+  /**
+   * Sets an attribute on this element.
+   * @param name The attribute name.
+   * @param value The attribute value.
+   */
   setAttribute(name: string, value: string): void
 }
 
@@ -19,7 +28,19 @@ export interface DOMMutableElementLike extends DOMMutableNodeLike {
  * Minimal structural interface for a DOM `DOMImplementation` capable of creating XML documents and doctypes.
  */
 export interface DOMDocumentImplementationLike<TDocument extends DOMMutableNodeLike = DOMMutableNodeLike> {
+  /**
+   * Creates a new XML document.
+   * @param namespaceURI The namespace URI of the document element, or `null`.
+   * @param qualifiedName The qualified name of the document element, or `null`.
+   * @param doctype Optional document type node, or `null`.
+   */
   createDocument(namespaceURI: string | null, qualifiedName: string | null, doctype?: DOMMutableNodeLike | null): TDocument
+  /**
+   * Creates a new `DocumentType` node.
+   * @param qualifiedName The qualified name of the root element.
+   * @param publicId The external subset public identifier.
+   * @param systemId The external subset system identifier.
+   */
   createDocumentType?(qualifiedName: string, publicId: string, systemId: string): DOMMutableNodeLike
 }
 
@@ -27,10 +48,31 @@ export interface DOMDocumentImplementationLike<TDocument extends DOMMutableNodeL
  * Minimal structural interface for a DOM `Document` factory (compatible with browser `document`, `jsdom`, `happy-dom`, `linkedom`, and `@xmldom/xmldom`).
  */
 export interface DOMDocumentFactoryLike<TDocument extends DOMMutableNodeLike = DOMMutableNodeLike> {
+  /**
+   * Creates a new element node with the given tag name.
+   * @param tagName The element tag name.
+   */
   createElement(tagName: string): DOMMutableElementLike
+  /**
+   * Creates a new text node.
+   * @param data The text content.
+   */
   createTextNode(data: string): DOMMutableNodeLike
+  /**
+   * Creates a new comment node.
+   * @param data The comment text.
+   */
   createComment?(data: string): DOMMutableNodeLike
+  /**
+   * Creates a new CDATA section node.
+   * @param data The CDATA section content.
+   */
   createCDATASection?(data: string): DOMMutableNodeLike
+  /**
+   * Creates a new processing instruction node.
+   * @param target The processing instruction target name.
+   * @param data The processing instruction data string.
+   */
   createProcessingInstruction?(target: string, data: string): DOMMutableNodeLike
   createDocumentFragment(): DOMMutableNodeLike
   readonly implementation?: DOMDocumentImplementationLike<TDocument> | null
@@ -68,6 +110,12 @@ export class EventToDOMTransformStreamError extends Error implements Status {
   inDocument: boolean;
   openTags: string[];
 
+  /**
+   * Creates a new `EventToDOMTransformStreamError`.
+   * @param message The error message.
+   * @param status Snapshot of the DOM builder state at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToDOMTransformStreamError";
@@ -106,6 +154,10 @@ export class EventToDOMTransformStream<TDocument extends DOMMutableNodeLike = DO
   #stack: { tagName: string, element: DOMMutableElementLike }[] = [];
   #controller!: TransformStreamDefaultController<TDocument>;
 
+  /**
+   * Creates a new `EventToDOMTransformStream`.
+   * @param options Optional DOM construction options.
+   */
   constructor(options?: EventToDOMTransformStreamOptions<TDocument>) {
     let controller_!: TransformStreamDefaultController<TDocument>;
     super({

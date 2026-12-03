@@ -46,6 +46,12 @@ export class EventToObjectTransformStreamError extends Error implements Status {
   headers: string[] | undefined;
   rowIndex: number;
 
+  /**
+   * Creates a new `EventToObjectTransformStreamError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the stream state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToObjectTransformStreamError";
@@ -93,6 +99,10 @@ export class EventToObjectTransformStream<T = Record<string, string>> extends Tr
   #rowIndex = 0;
   #controller!: TransformStreamDefaultController<T>;
 
+  /**
+   * Creates a new `EventToObjectTransformStream`.
+   * @param options Optional configuration for row mapping.
+   */
   constructor(options?: EventToObjectTransformStreamOptions<T>) {
     let controller_!: TransformStreamDefaultController<T>;
     super({

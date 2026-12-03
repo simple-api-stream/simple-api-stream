@@ -28,6 +28,8 @@ function isXMLMediaType(mediaType: string | null): boolean {
 
 /**
  * Validates a Fetch `Response` (checking `Content-Type` by default) and streams reconstructed `XMLDocumentNode` trees (or mapped `T` values).
+ * @param response The response-like object to validate and parse.
+ * @param options Optional response validation, decoding, parser, and object reconstruction options.
  */
 export function parseResponse<T = XMLDocumentNode>(
   response: ResponseLike,

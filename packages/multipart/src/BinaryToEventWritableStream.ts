@@ -14,6 +14,11 @@ export type BinaryToEventWritableStreamOptions = BinaryToEventTransformStreamOpt
  * on a `MultipartHandler` (with automatic `await using` disposal of each `PartBodyEvent`).
  */
 export class BinaryToEventWritableStream extends WritableStream<Uint8Array> {
+  /**
+   * Creates a new `BinaryToEventWritableStream`.
+   * @param handler Callback handlers invoked for emitted multipart events.
+   * @param options Configuration options including the multipart boundary.
+   */
   constructor(handler: MultipartHandler, options: BinaryToEventWritableStreamOptions) {
     const parserStream = new BinaryToEventTransformStream(options);
     const writer = parserStream.writable.getWriter();

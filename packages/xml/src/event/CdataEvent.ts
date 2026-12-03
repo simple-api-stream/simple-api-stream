@@ -11,6 +11,10 @@ export const SAX_CDATA_EVENT_TYPE = "cdata";
  */
 export class CdataEvent extends SAXEvent<typeof SAX_CDATA_EVENT_TYPE> implements CdataSAXEventInterface {
   cdata: string;
+  /**
+   * Creates a new `CdataEvent`.
+   * @param cdata The raw CDATA section text content.
+   */
   constructor(cdata: string) {
     super(SAX_CDATA_EVENT_TYPE);
     this.cdata = cdata;

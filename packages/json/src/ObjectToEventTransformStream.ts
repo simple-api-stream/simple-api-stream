@@ -21,7 +21,9 @@ type Status = {
  * Configuration options for `ObjectToEventTransformStream`.
  */
 export type ObjectToEventTransformStreamOptions = {
+  /** Emit `startDocument` and `endDocument` events around each input value (default: `true`). */
   makeDocument?: boolean
+  /** Policy or custom handler for unsupported values such as `undefined`, `function`, or `symbol` (default: `"ignore"`). */
   unSupported?: UnSupporteds | UnSupportedFunction
 };
 
@@ -29,6 +31,12 @@ export type ObjectToEventTransformStreamOptions = {
  * Error thrown by `ObjectToEventTransformStream` when an unsupported value or serialization error is encountered.
  */
 export class ObjectToEventTransformStreamError extends Error implements Status {
+  /**
+   * Creates a new `ObjectToEventTransformStreamError`.
+   * @param message The error message.
+   * @param status Snapshot of the stream configuration at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "ObjectToEventTransformStreamError";
@@ -65,6 +73,10 @@ export class ObjectToEventTransformStream<T = unknown> extends TransformStream<T
   #controller: TransformStreamDefaultController<SAJEventInterface>;
   #makeDocument: boolean;
   #unSupported: UnSupportedFunction | typeof skip;
+  /**
+   * Creates a new `ObjectToEventTransformStream`.
+   * @param options Optional conversion options.
+   */
   constructor({ makeDocument, unSupported }: ObjectToEventTransformStreamOptions = {}) {
     let controller_!: TransformStreamDefaultController<SAJEventInterface>;
     super({

@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/csv",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Streaming CSV (SAC) parser and serializer built on the Web Streams API",
   "publishConfig": {
     "access": "public"

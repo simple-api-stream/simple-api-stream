@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/cbor",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Streaming CBOR (SACB) parser, serializer, object converters, and optional JSON (SAJ) bridge built on the Web Streams API",
   "publishConfig": {
     "access": "public"

@@ -58,6 +58,11 @@ const INT32_MAX = 2147483647;
  */
 export class ObjectToEventTransformStream<T = Record<string, unknown>>
   extends TransformStream<T, SABEventInterface> {
+  /**
+   * Creates a new `ObjectToEventTransformStream`.
+   *
+   * @param options Optional serialization configuration.
+   */
   constructor(options?: ObjectToEventTransformStreamOptions) {
     const ignoreUndefined = options?.ignoreUndefined ?? true;
 

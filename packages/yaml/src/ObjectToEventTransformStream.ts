@@ -60,6 +60,12 @@ export class ObjectToEventTransformStreamError extends Error implements Status {
   anchors: boolean;
   unSupported: ReturnType<typeof toUnsupported>;
 
+  /**
+   * Creates a new `ObjectToEventTransformStreamError`.
+   * @param message Human-readable error message.
+   * @param status Stream state snapshot at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "ObjectToEventTransformStreamError";
@@ -102,6 +108,10 @@ export class ObjectToEventTransformStream<T = unknown> extends TransformStream<T
   #unSupported: ObjectToEventUnsupportedHandler | typeof skip;
   #controller!: TransformStreamDefaultController<SAYEventInterface>;
 
+  /**
+   * Creates a new `ObjectToEventTransformStream`.
+   * @param options Configuration options for document wrapping, anchors, and unsupported values.
+   */
   constructor(options?: ObjectToEventTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<SAYEventInterface>;
     super({

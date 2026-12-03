@@ -12,6 +12,9 @@ export const SACB_VALUE_INTEGER_TYPE = "integer";
 export class ValueIntegerEvent extends ValueEvent<typeof SACB_VALUE_INTEGER_TYPE> implements ValueIntegerSACBEventInterface {
   value: number | bigint;
 
+  /**
+   * @param value Integer value.
+   */
   constructor(value: number | bigint) {
     super(SACB_VALUE_INTEGER_TYPE);
     this.value = value;

@@ -37,6 +37,9 @@ import type { SAXHandler } from "./interface/SAXHandler.js";
 export class TextToEventWritableStream extends WritableStream<string> {
   #buffer: TextToEventParser;
   /**
+   * Creates a new `TextToEventWritableStream`.
+   * @param handler SAX event handler callbacks.
+   * @param options Optional parser configuration flags.
    * @param options.skipDocument Whether to omit `startDocument` and `endDocument` events.
    * @param options.multiple Whether to allow multiple root elements (defaults to `true`; will change to `false` in a future version).
    */

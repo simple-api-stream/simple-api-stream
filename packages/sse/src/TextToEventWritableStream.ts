@@ -13,6 +13,11 @@ export type TextToEventWritableStreamOptions = TextToEventTransformStreamOptions
  * `WritableStream` that parses incoming SSE text chunks and invokes callbacks on an `SSEHandler`.
  */
 export class TextToEventWritableStream extends WritableStream<string> {
+  /**
+   * Creates a new `TextToEventWritableStream`.
+   * @param handler Callback handlers invoked for emitted SSE events.
+   * @param options Configuration options for SSE parsing behavior.
+   */
   constructor(handler: SSEHandler, options?: TextToEventWritableStreamOptions) {
     const parserStream = new TextToEventTransformStream(options);
     const writer = parserStream.writable.getWriter();

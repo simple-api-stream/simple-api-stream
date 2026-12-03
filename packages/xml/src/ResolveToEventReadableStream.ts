@@ -9,6 +9,12 @@ type Status = object;
  * Error thrown by `ResolveToEventReadableStream` when an invalid operation or argument is provided.
  */
 export class ResolveToEventReadableStreamError extends Error implements Status {
+  /**
+   * Creates a new `ResolveToEventReadableStreamError`.
+   * @param message The error message.
+   * @param _status Snapshot of the stream status at the time of the error.
+   * @param options Standard `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, _status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "ResolveToEventReadableStreamError";
@@ -81,6 +87,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAXEventInterfa
 
   /**
    * Enqueues a `ProcessingInstructionEvent`, `XMLDeclarationEvent`, or `XMLStylesheetDeclarationEvent`.
+   * @param args Constructor arguments for `ProcessingInstructionEvent`, `XMLDeclarationEvent`, or `XMLStylesheetDeclarationEvent`.
    */
   processingInstruction(...args: ConstructorParameters<typeof ProcessingInstructionEvent | typeof XMLDeclarationEvent | typeof XMLStylesheetDeclarationEvent>): void {
     if (typeof args[0] === "string") {
@@ -103,6 +110,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAXEventInterfa
 
   /**
    * Enqueues a `CdataEvent`.
+   * @param args Constructor arguments for `CdataEvent`.
    */
   cdata(...args: ConstructorParameters<typeof CdataEvent>): void {
     this.#controller.enqueue(new CdataEvent(...args));
@@ -110,17 +118,31 @@ export class ResolveToEventReadableStream extends ReadableStream<SAXEventInterfa
 
   /**
    * Enqueues a `CommentEvent`.
+   * @param args Constructor arguments for `CommentEvent`.
    */
   comment(...args: ConstructorParameters<typeof CommentEvent>): void {
     this.#controller.enqueue(new CommentEvent(...args));
   }
 
   /**
-   * Enqueues a `DoctypeSimpleEvent`, `DoctypeSystemEvent`, or `DoctypePublicEvent`.
+   * Enqueues a `DoctypeSimpleEvent`.
+   * @param args Constructor arguments for `DoctypeSimpleEvent`.
    */
   doctype(...args: ConstructorParameters<typeof DoctypeSimpleEvent>): void;
+  /**
+   * Enqueues a `DoctypeSystemEvent`.
+   * @param args Constructor arguments for `DoctypeSystemEvent`.
+   */
   doctype(...args: ConstructorParameters<typeof DoctypeSystemEvent>): void;
+  /**
+   * Enqueues a `DoctypePublicEvent`.
+   * @param args Constructor arguments for `DoctypePublicEvent`.
+   */
   doctype(...args: ConstructorParameters<typeof DoctypePublicEvent>): void;
+  /**
+   * Enqueues a `DoctypeSimpleEvent`, `DoctypeSystemEvent`, or `DoctypePublicEvent`.
+   * @param args Constructor arguments for the doctype event.
+   */
   doctype(...args: ConstructorParameters<typeof DoctypeSimpleEvent | typeof DoctypeSystemEvent | typeof DoctypePublicEvent>): void {
     if (args[1]?.dtdType === "PUBLIC") {
       this.#controller.enqueue(new DoctypePublicEvent(...args as ConstructorParameters<typeof DoctypePublicEvent>));
@@ -135,6 +157,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAXEventInterfa
 
   /**
    * Enqueues an `EndElementEvent`.
+   * @param args Constructor arguments for `EndElementEvent`.
    */
   endElement(...args: ConstructorParameters<typeof EndElementEvent>): void {
     this.#controller.enqueue(new EndElementEvent(...args));
@@ -142,6 +165,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAXEventInterfa
 
   /**
    * Enqueues a `StartElementEvent`.
+   * @param args Constructor arguments for `StartElementEvent`.
    */
   startElement(...args: ConstructorParameters<typeof StartElementEvent>): void {
     this.#controller.enqueue(new StartElementEvent(...args));
@@ -149,6 +173,7 @@ export class ResolveToEventReadableStream extends ReadableStream<SAXEventInterfa
 
   /**
    * Enqueues a `TextEvent`.
+   * @param args Constructor arguments for `TextEvent`.
    */
   text(...args: ConstructorParameters<typeof TextEvent>): void {
     this.#controller.enqueue(new TextEvent(...args));

@@ -13,8 +13,11 @@ type Summarize = typeof summarize[keyof typeof summarize];
  * Configuration options for `EventToTextTransformStream`.
  */
 export type EventToTextTransformStreamOptions = {
+  /** Line break sequence used between emitted TOML lines. Defaults to `"\n"`. */
   lineBreak?: string
+  /** Emit comment events into the serialized TOML output when `true`. Defaults to `false`. */
   comments?: boolean
+  /** Controls output chunk buffering (`"default"`, `"document"`, or a boolean where `true` maps to `"document"`). */
   summarize?: boolean | Summarize
 };
 
@@ -38,6 +41,12 @@ export class EventToTextTransformStreamError extends Error implements Status {
   summarize: Summarize;
   parts: string[];
 
+  /**
+   * Creates a new `EventToTextTransformStreamError`.
+   * @param message Error message describing the failure.
+   * @param status Snapshot of the serializer state at the time of the error.
+   * @param options Optional `ErrorOptions` (such as `cause`).
+   */
   constructor(message: string, status: Status, options?: ErrorOptions) {
     super(message, options);
     this.name = "EventToTextTransformStreamError";
@@ -97,6 +106,10 @@ export class EventToTextTransformStream extends TransformStream<SATEventInterfac
   #parts: string[] = [];
   #controller!: TransformStreamDefaultController<string>;
 
+  /**
+   * Creates a new `EventToTextTransformStream`.
+   * @param options Optional TOML serialization settings.
+   */
   constructor(options?: EventToTextTransformStreamOptions) {
     let controller_!: TransformStreamDefaultController<string>;
     super({

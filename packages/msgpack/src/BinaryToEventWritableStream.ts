@@ -16,6 +16,10 @@ export type BinaryToEventWritableStreamOptions = Omit<BinaryToEventParserOptions
 export class BinaryToEventWritableStream extends WritableStream<Uint8Array> {
   #parser: BinaryToEventParser;
 
+  /**
+   * @param handler Event handler and optional debug lifecycle callbacks.
+   * @param options Configuration options for the writable stream.
+   */
   constructor(
     handler: Partial<SAMPHandler & BinaryToEventParserAdditionalHandler>,
     options: BinaryToEventWritableStreamOptions = {},

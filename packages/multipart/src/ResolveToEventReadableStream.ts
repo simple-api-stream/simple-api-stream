@@ -49,6 +49,10 @@ export class ResolveToEventReadableStream
   #controller: ReadableStreamDefaultController<MultipartEventInterface>;
   #closed = false;
 
+  /**
+   * Creates a new `ResolveToEventReadableStream`.
+   * @param resolver Optional callback invoked with this stream's `MultipartResolver` interface to emit events; the stream closes when it completes.
+   */
   constructor(resolver?: (resolve: MultipartResolver) => void | Promise<void>) {
     let controller_!: ReadableStreamDefaultController<MultipartEventInterface>;
     super({
@@ -90,10 +94,19 @@ export class ResolveToEventReadableStream
     this.#controller.enqueue(new StartPartEvent());
   }
 
+  /**
+   * Enqueues a `PartHeaderEvent`.
+   * @param key Header field name.
+   * @param value Header field value.
+   */
   partHeader(key: string, value: string): void {
     this.#controller.enqueue(new PartHeaderEvent(key, value));
   }
 
+  /**
+   * Enqueues a `PartBodyEvent`.
+   * @param body Part body content as a string, `Uint8Array`, `Blob`, or `ReadableStream`.
+   */
   partBody(body: MultipartBodyInput): void {
     this.#controller.enqueue(new PartBodyEvent(toByteStream(body)));
   }
@@ -105,6 +118,7 @@ export class ResolveToEventReadableStream
   /**
    * Convenience method that emits `StartPart`, `PartHeader` (for each header on `response`),
    * `PartBody` (from `response.body`), and `EndPart`.
+   * @param response Fetch `Response` whose headers and body form the part.
    */
   partResponse(response: Response): void {
     this.startPart();

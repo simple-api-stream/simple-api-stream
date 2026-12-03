@@ -1,5 +1,6 @@
 /**
  * Decodes an IEEE 754 binary16 (half-precision) unsigned 16-bit integer to a JS `number`.
+ * @param bits Unsigned 16-bit IEEE 754 binary16 bit pattern.
  */
 export function decodeFloat16(bits: number): number {
   const sign = (bits & 0x8000) !== 0 ? -1 : 1;
@@ -21,6 +22,7 @@ const f32View = new DataView(f32Buf);
 /**
  * Encodes a JS `number` into an IEEE 754 binary16 (half-precision) unsigned 16-bit integer
  * using round-to-nearest-even.
+ * @param value Numeric value to encode.
  */
 export function encodeFloat16(value: number): number {
   if (Number.isNaN(value)) return 0x7e00;
@@ -65,6 +67,8 @@ export function encodeFloat16(value: number): number {
 
 /**
  * Encodes a CBOR head (major type 0..7 + unsigned integer argument) into a `Uint8Array`.
+ * @param majorType CBOR major type (`0..7`).
+ * @param value Non-negative integer argument to encode in the head.
  */
 export function encodeHead(majorType: number, value: number | bigint): Uint8Array {
   const mt = (majorType & 0x07) << 5;
@@ -126,6 +130,8 @@ export function encodeHead(majorType: number, value: number | bigint): Uint8Arra
 
 /**
  * Encodes a JS `number` as a CBOR float (Major Type 7, AI 25/26/27).
+ * @param value Floating-point value to encode.
+ * @param precision Optional IEEE 754 bit width (`16`, `32`, or `64`; defaults to `64`).
  */
 export function encodeFloat(value: number, precision?: 16 | 32 | 64): Uint8Array {
   if (precision === 16) {
@@ -150,6 +156,7 @@ export function encodeFloat(value: number, precision?: 16 | 32 | 64): Uint8Array
 
 /**
  * Converts a non-negative `bigint` to a minimal big-endian `Uint8Array` (for CBOR Tags 2 and 3).
+ * @param value Non-negative `bigint` value to convert.
  */
 export function bigintToBytes(value: bigint): Uint8Array {
   if (value === 0n) return new Uint8Array(0);
@@ -164,6 +171,7 @@ export function bigintToBytes(value: bigint): Uint8Array {
 
 /**
  * Converts a big-endian `Uint8Array` to a non-negative `bigint` (for CBOR Tags 2 and 3).
+ * @param bytes Big-endian unsigned integer bytes.
  */
 export function bytesToBigint(bytes: Uint8Array): bigint {
   let result = 0n;
@@ -175,6 +183,7 @@ export function bytesToBigint(bytes: Uint8Array): bigint {
 
 /**
  * Concatenates multiple `Uint8Array` chunks into a single `Uint8Array`.
+ * @param chunks Ordered list of byte chunks to concatenate.
  */
 export function concatBytes(chunks: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
   if (chunks.length === 0) return new Uint8Array(0);

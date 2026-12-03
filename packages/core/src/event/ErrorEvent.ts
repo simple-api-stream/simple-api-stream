@@ -11,6 +11,10 @@ export const SA_ERROR_EVENT_TYPE = "error";
  */
 export class ErrorEvent extends SAEvent<typeof SA_ERROR_EVENT_TYPE> implements ErrorSAEventInterface {
   error: unknown;
+  /**
+   * Creates a new `ErrorEvent`.
+   * @param error The error value associated with the event.
+   */
   constructor(error: unknown) {
     super(SA_ERROR_EVENT_TYPE);
     this.error = error;
