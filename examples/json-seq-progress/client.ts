@@ -21,7 +21,7 @@ async function runJob(): Promise<void> {
   cancelBtn.disabled = false;
   bar.value = 0;
   percent.textContent = "0%";
-  status.textContent = "接続中...";
+  status.textContent = "Connecting...";
   log.textContent = "";
 
   try {
@@ -30,7 +30,7 @@ async function runJob(): Promise<void> {
       signal: abortController.signal,
     });
 
-    // Content-Type: application/json-seq を自動判定して 1 オブジェクトずつストリーム返却
+    // Auto-detects Content-Type: application/json-seq and yields each parsed object
     for await (const event of parseResponse<JobEvent>(response)) {
       appendLog(event);
 
@@ -42,16 +42,16 @@ async function runJob(): Promise<void> {
       else if (event.type === "done") {
         bar.value = 100;
         percent.textContent = "100%";
-        status.textContent = `完了！ ${event.processedItems} 件処理 (${event.elapsedMs}ms)`;
+        status.textContent = `Done! Processed ${event.processedItems} items (${event.elapsedMs}ms)`;
       }
     }
   }
   catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
-      status.textContent = "キャンセルしました";
+      status.textContent = "Cancelled";
     }
     else {
-      status.textContent = `エラー: ${err instanceof Error ? err.message : String(err)}`;
+      status.textContent = `Error: ${err instanceof Error ? err.message : String(err)}`;
     }
   }
   finally {

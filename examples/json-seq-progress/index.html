@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -65,22 +65,23 @@
     </style>
   </head>
   <body>
-    <h1>application/json-seq 進捗ストリーミングデモ</h1>
+    <h1>application/json-seq Progress Streaming Demo</h1>
     <p class="subtitle">
-      <code>fetch()</code> 1 リクエストで <code>application/json-seq</code> (RFC 7464) を受信し、
-      <code>@simple-api-stream/json</code> の <code>parseResponse()</code> でリアルタイム表示します。
+      Streams <code>application/json-seq</code> (RFC 7464) progress events over a single
+      <code>fetch()</code> request and renders them in real time with
+      <code>@simple-api-stream/json</code>'s <code>parseResponse()</code>.
     </p>
 
     <div class="controls">
-      <button id="startBtn">ジョブを実行</button>
-      <button id="cancelBtn" disabled>キャンセル</button>
+      <button id="startBtn">Run Job</button>
+      <button id="cancelBtn" disabled>Cancel</button>
     </div>
 
     <div class="progress-row">
       <progress id="bar" max="100" value="0"></progress>
       <span id="percent">0%</span>
     </div>
-    <div id="status">待機中</div>
+    <div id="status">Idle</div>
 
     <pre id="log"></pre>
 

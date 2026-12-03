@@ -9,11 +9,11 @@ import type { JobEvent } from "./types.ts";
 const RS = "\u001E"; // RFC 7464 Record Separator
 
 const STEPS = [
-  "入力データを検証中...",
-  "対象レコードを抽出中...",
-  "集計処理を実行中...",
-  "レポートを生成中...",
-  "ストレージへ保存中...",
+  "Validating input data...",
+  "Extracting target records...",
+  "Running aggregation...",
+  "Generating report...",
+  "Saving to storage...",
 ];
 
 /**
