@@ -1,11 +1,11 @@
 # application/json-seq Progress Example
 
-WebSocket やポーリングを使わず、`fetch()` 1 リクエスト + RFC 7464 (`application/json-seq`) で長時間処理の進捗をリアルタイム通知する最小サンプルです。
+A minimal example showing how to stream long-running API progress updates over a single `fetch()` request using RFC 7464 (`application/json-seq`) and `@simple-api-stream/json` — no WebSockets or polling required.
 
-- **サーバー (`server.ts` + `vite.config.ts`)**: `@simple-api-stream/json`（`ObjectToEventTransformStream` → `EventToTextTransformStream`）で `application/json-seq` をストリーミング送信。クライアント切断時の `AbortController` 中断、`X-Accel-Buffering: no` も実装。
-- **フロントエンド (`index.html` + `client.ts`)**: `@simple-api-stream/json` の `parseResponse<JobEvent>(response)` で `Content-Type: application/json-seq` を自動判定し、`<progress>` バーとログを逐次更新（キャンセルボタン対応）。
+- **Server (`server.ts` + `vite.config.ts`)**: Streams `application/json-seq` records using `ObjectToEventTransformStream` and `EventToTextTransformStream`, with `AbortController` disconnect handling and `X-Accel-Buffering: no`.
+- **Client (`index.html` + `client.ts`)**: Uses `parseResponse<JobEvent>(response)` to auto-detect `Content-Type: application/json-seq` and update the `<progress>` bar and log incrementally (with cancellation support).
 
-## 動かし方
+## Running locally
 
 ```bash
 cd examples/json-seq-progress
@@ -13,8 +13,8 @@ npm install
 npm run dev
 ```
 
-ブラウザで表示された URL（通常は http://localhost:5173）を開いて「ジョブを実行」をクリックしてください。
+Open the URL printed by Vite (typically http://localhost:5173) and click the start button.
 
-## オンラインで試す
+## Try it online
 
-[StackBlitz で開く](https://stackblitz.com/github/simple-api-stream/simple-api-stream/tree/main/examples/json-seq-progress)
+[Open in StackBlitz](https://stackblitz.com/github/simple-api-stream/simple-api-stream/tree/main/examples/json-seq-progress)
