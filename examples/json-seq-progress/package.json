@@ -1,0 +1,20 @@
+{
+  "name": "example-json-seq-progress",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Streaming API progress notifications using RFC 7464 (application/json-seq) and @simple-api-stream/json",
+  "type": "module",
+  "engines": {
+    "node": ">=24.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "vite"
+  },
+  "dependencies": {
+    "@simple-api-stream/json": "^2.1.1"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}

@@ -103,6 +103,7 @@ export default defineConfig({
         ...coverageConfigDefaults.exclude,
         "utils/**/*.ts",
         "packages/*/vite.config.js",
+        "examples/**",
       ],
     },
   },

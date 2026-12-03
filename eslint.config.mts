@@ -54,7 +54,7 @@ export default defineConfig([
     files: [`**/*.json`],
     ignores: [
       `**/tsconfig.json`,
-      `package-lock.json`,
+      `**/package-lock.json`,
       `**/.vscode/*.json`,
     ],
     plugins: { json },
