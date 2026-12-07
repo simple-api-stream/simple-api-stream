@@ -1,0 +1,17 @@
+{
+  "name": "example-tar-streaming",
+  "private": true,
+  "version": "1.0.0",
+  "description": "List TAR and TAR.GZ entries incrementally with @simple-api-stream/tar",
+  "type": "module",
+  "engines": {
+    "node": ">=24.x"
+  },
+  "scripts": {
+    "start": "node index.mts",
+    "create-archive": "node create-archive.mts"
+  },
+  "dependencies": {
+    "@simple-api-stream/tar": "^2.2.0"
+  }
+}
