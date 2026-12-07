@@ -17,8 +17,12 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 | [`TextToEventTransformStream`](./src/TextToEventTransformStream.ts) | `TransformStream` | SSE text (`string` chunks) | [`StreamEvent`](./src/event-interface/SSEEventInterface.ts) objects |
 | [`TextToEventWritableStream`](./src/TextToEventWritableStream.ts) | `WritableStream` | SSE text (`string` chunks) | Calls an [`EventHandler`](./src/interface/index.ts) |
 | [`EventToTextTransformStream`](./src/EventToTextTransformStream.ts) | `TransformStream` | [`StreamEvent`](./src/event-interface/SSEEventInterface.ts) objects | SSE text (`text/event-stream`) |
+| [`EventToObjectTransformStream<T>`](./src/EventToObjectTransformStream.ts) | `TransformStream` | SSE events | [`SSEMessage`](./src/event-interface/SSEMessage.ts) objects or mapped `T` |
+| [`ObjectToEventTransformStream<T>`](./src/ObjectToEventTransformStream.ts) | `TransformStream` | `SSEMessage` objects (or mapped `T`) | SSE events |
 | [`ResolveToEventReadableStream`](./src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./src/interface/index.ts)) | SSE events |
 | [`parseResponse<T>`](./src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`SSEMessage` or mapped `T`) |
+| [`SSEEventToJSONEventTransformStream`](./src/json/SSEEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SSE events | SAJ events (parses JSON `data:` payloads or emits `{ data, event?, id?, retry? }` objects) |
+| [`JSONEventToSSEEventTransformStream`](./src/json/JSONEventToSSEEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SSE events (`mode: "payload"` or `"message"`) |
 
 ## Usage
 

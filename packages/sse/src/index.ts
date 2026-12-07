@@ -13,9 +13,21 @@ export type {
 } from "./interface/index.js";
 
 export {
+  EventToObjectTransformStream,
+  EventToObjectTransformStreamError,
+  type EventToObjectTransformStreamOptions,
+  type SSEMessageMapper,
+} from "./EventToObjectTransformStream.js";
+export {
   EventToTextTransformStream,
   type EventToTextTransformStreamOptions,
 } from "./EventToTextTransformStream.js";
+export {
+  ObjectToEventTransformStream,
+  ObjectToEventTransformStreamError,
+  type ObjectToEventMessageMapper,
+  type ObjectToEventTransformStreamOptions,
+} from "./ObjectToEventTransformStream.js";
 export {
   ResolveToEventReadableStream,
 } from "./ResolveToEventReadableStream.js";
@@ -30,5 +42,4 @@ export {
 export {
   parseResponse,
   type ParseResponseOptions,
-  type SSEMessageMapper,
 } from "./parseResponse.js";

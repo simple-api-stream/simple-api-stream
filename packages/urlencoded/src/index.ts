@@ -34,6 +34,19 @@ export {
   type EventToBinaryTransformStreamOptions,
 } from "./EventToBinaryTransformStream.js";
 export {
+  EventToTextTransformStream,
+  EventToTextTransformStreamError,
+  type EventToTextTransformStreamOptions,
+} from "./EventToTextTransformStream.js";
+export {
+  TextToEventTransformStream,
+  type TextToEventTransformStreamOptions,
+} from "./TextToEventTransformStream.js";
+export {
+  TextToEventWritableStream,
+  type TextToEventWritableStreamOptions,
+} from "./TextToEventWritableStream.js";
+export {
   EventToObjectTransformStream,
   EventToObjectTransformStreamError,
   type DuplicateKeyStrategy,

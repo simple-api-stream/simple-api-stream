@@ -7,9 +7,13 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 **Added**:
 
+- `@simple-api-stream/sse`:
+  - Added `EventToObjectTransformStream` and `ObjectToEventTransformStream` for converting between SSE events and `SSEMessage` objects (with `mapMessage` / `skip` support).
+  - Added `@simple-api-stream/sse/json` subpath exporting `SSEEventToJSONEventTransformStream` (supporting `mode: "payload"` with `skipData` for JSON-over-SSE streams such as LLM APIs, and `mode: "message"` for full `SSEMessage` objects) and `JSONEventToSSEEventTransformStream` (`@simple-api-stream/json` declared as an optional peer dependency).
 - `@simple-api-stream/urlencoded`:
-  - Added new streaming `application/x-www-form-urlencoded` (SAU = Simple API for URL-encoded) package with `BinaryToEventParser` (WHATWG URL Standard compliant byte-level incremental parser supporting chunk-split `%XX` / multi-byte UTF-8, `plusAsSpace`, `strict`, `stripLeadingQuestionMark`, `encoding` / `decoder`, `maxEntries` / `maxKeyBytes` / `maxValueBytes`, and `skipDocument`), `BinaryToEventTransformStream`, `BinaryToEventWritableStream`, `EventToBinaryTransformStream` (`spaceAsPlus`, `omitEmptyEquals`, `summarize`), `ResolveToEventReadableStream`, and `parseResponse` (validating `Content-Type` and extracting `charset`).
+  - Added new streaming `application/x-www-form-urlencoded` (SAU = Simple API for URL-encoded) package with `BinaryToEventParser` (WHATWG URL Standard compliant byte-level incremental parser supporting chunk-split `%XX` / multi-byte UTF-8, `plusAsSpace`, `strict`, `stripLeadingQuestionMark`, `encoding` / `decoder`, `maxEntries` / `maxKeyBytes` / `maxValueBytes`, and `skipDocument`), `BinaryToEventTransformStream`, `BinaryToEventWritableStream`, `EventToBinaryTransformStream` (`spaceAsPlus`, `omitEmptyEquals`, `summarize`), `TextToEventTransformStream`, `TextToEventWritableStream`, `EventToTextTransformStream`, `ResolveToEventReadableStream`, and `parseResponse` (validating `Content-Type` and extracting `charset`).
   - Added type-safe `mode` switching (`"entries"` default `[string, string]` O(1) streaming with optional `mapEntry`, `"urlSearchParams"`, and `"object"` with `duplicates: "auto" | "array" | "last" | "first"`) on `EventToObjectTransformStream`, `ObjectToEventTransformStream`, and `parseResponse`.
+  - Added `@simple-api-stream/urlencoded/json` subpath exporting `UrlEncodedEventToJSONEventTransformStream` (`mode: "object"` or O(1) streaming `"entries"`) and `JSONEventToUrlEncodedEventTransformStream` (`@simple-api-stream/json` declared as an optional peer dependency).
 
 **Deprecated**:
 

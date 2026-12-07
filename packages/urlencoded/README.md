@@ -3,7 +3,7 @@
 Streaming **`application/x-www-form-urlencoded`** (SAU = Simple API for URL-encoded) binary parser, serializer, `[key, value]` / `URLSearchParams` / object converters, imperative builder, and Fetch `Response` / `Request` helper built on the [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Streams_API).
 
 - Zero external runtime dependencies
-- Byte-level incremental parsing compliant with the [WHATWG URL Standard (`application/x-www-form-urlencoded`)](https://url.spec.whatwg.org/#urlencoded-parsing), safely handling chunk-split `%XX` and multi-byte UTF-8 sequences
+- Byte-level incremental parsing (`BinaryToEvent*`) compliant with the [WHATWG URL Standard (`application/x-www-form-urlencoded`)](https://url.spec.whatwg.org/#urlencoded-parsing), plus UTF-8 `TextToEvent*` / `EventToTextTransformStream` wrappers and optional `@simple-api-stream/urlencoded/json` bridge
 - Streams `[key, value]` (`UrlEncodedEntry`) tuples by default with O(1) memory, with type-safe `mode` switching (`"entries"` | `"urlSearchParams"` | `"object"`) on both `EventToObjectTransformStream` and `ObjectToEventTransformStream`
 - Built-in resource limits (`maxEntries`, `maxKeyBytes`, `maxValueBytes`), optional `strict` percent-decoding, custom `encoding` (`charset`), and optional leading `?` stripping
 

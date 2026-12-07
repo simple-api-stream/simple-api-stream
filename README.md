@@ -51,13 +51,13 @@ for await (const obj of objects) {
 | [`@simple-api-stream/toml`](./packages/toml) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/toml)](https://www.npmjs.com/package/@simple-api-stream/toml) | Streaming TOML (SAT) parser, object converters, serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/toml/json`) |
 | [`@simple-api-stream/ini`](./packages/ini) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/ini)](https://www.npmjs.com/package/@simple-api-stream/ini) | Streaming INI (SAI) parser, object converters, serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAT/SAJ bridges (`@simple-api-stream/ini/toml`, `@simple-api-stream/ini/json`) |
 | [`@simple-api-stream/yaml`](./packages/yaml) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/yaml)](https://www.npmjs.com/package/@simple-api-stream/yaml) | Streaming YAML 1.2 (SAY) parser, object converters (with anchors/aliases & merge keys), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/yaml/json`) |
-| [`@simple-api-stream/sse`](./packages/sse) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/sse)](https://www.npmjs.com/package/@simple-api-stream/sse) | Streaming Server-Sent Events (`text/event-stream`) parser, serializer, callback sink, imperative builder, and Fetch `Response` helper (`parseResponse`) |
+| [`@simple-api-stream/sse`](./packages/sse) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/sse)](https://www.npmjs.com/package/@simple-api-stream/sse) | Streaming Server-Sent Events (`text/event-stream`) parser, `SSEMessage` object converters, serializer, callback sink, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/sse/json`) |
 | [`@simple-api-stream/cbor`](./packages/cbor) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/cbor)](https://www.npmjs.com/package/@simple-api-stream/cbor) | Streaming CBOR / CBOR-seq (SACB, RFC 8949 / RFC 8742) binary parser, object converters (with Date/BigInt tags & Map support), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/cbor/json`) |
 | [`@simple-api-stream/msgpack`](./packages/msgpack) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/msgpack)](https://www.npmjs.com/package/@simple-api-stream/msgpack) | Streaming MessagePack (SAMP) binary parser, object converters (with Timestamp ext & Map support), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/msgpack/json`) |
 | [`@simple-api-stream/multipart`](./packages/multipart) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/multipart)](https://www.npmjs.com/package/@simple-api-stream/multipart) | Streaming multipart (RFC 2046 / RFC 7578) binary parser with pull-driven per-part `ReadableStream` bodies, `EventToResponse` / `ResponseToEvent` converters, `await using` (`AsyncDisposable`) support, serializer, imperative builder, and Fetch `Response`/`Request` helper (`parseResponse`) |
 | [`@simple-api-stream/bson`](./packages/bson) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/bson)](https://www.npmjs.com/package/@simple-api-stream/bson) | Streaming BSON 1.1 (SAB) binary parser (with `multiple: true` for `.bson` dumps), object converters (with `BSONObjectId`, `BSONDecimal128`, `BSONBinary`, `BSONTimestamp`, etc.), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional Extended JSON v2 bridge (`@simple-api-stream/bson/json`) |
 | [`@simple-api-stream/protobuf`](./packages/protobuf) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/protobuf)](https://www.npmjs.com/package/@simple-api-stream/protobuf) | Streaming Protocol Buffers wire-format (SAPB) binary parser (with `delimited: true` for varint length-prefixed streams), schema-less wire object converters, serializer, imperative builder, wire helpers (ZigZag, fixed32/64, packed), and Fetch `Response` helper (`parseResponse`) |
-| [`@simple-api-stream/urlencoded`](./packages/urlencoded) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/urlencoded)](https://www.npmjs.com/package/@simple-api-stream/urlencoded) | Streaming `application/x-www-form-urlencoded` (SAU) binary parser (WHATWG URL Standard compliant, with `maxEntries`/`maxKeyBytes`/`maxValueBytes`, `strict`, `encoding`, `stripLeadingQuestionMark`), `[key, value]` entry converters, serializer, imperative builder, and Fetch `Response`/`Request` helper (`parseResponse`) |
+| [`@simple-api-stream/urlencoded`](./packages/urlencoded) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/urlencoded)](https://www.npmjs.com/package/@simple-api-stream/urlencoded) | Streaming `application/x-www-form-urlencoded` (SAU) binary & text parsers (WHATWG URL Standard compliant, with `maxEntries`/`maxKeyBytes`/`maxValueBytes`, `strict`, `encoding`, `stripLeadingQuestionMark`), `[key, value]` / `URLSearchParams` / object converters, serializers, imperative builder, Fetch `Response`/`Request` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/urlencoded/json`) |
 
 All packages are published under the [@simple-api-stream](https://www.npmjs.com/org/simple-api-stream) npm organization.
 
@@ -141,7 +141,11 @@ flowchart LR
   end
   subgraph SSE
     ST["SSE text"] -- TextToEventTransformStream --> SSEEV["SSE events"]
+    SOBJ0["SSEMessage"] -- ObjectToEventTransformStream --> SSEEV
     RSSE["ResolveToEventReadableStream (imperative)"] --> SSEEV
+    SSEEV -- EventToObjectTransformStream --> SOBJ2["SSEMessage / T"]
+    SSEEV -- SSEEventToJSONEventTransformStream --> SAJ
+    SAJ -- JSONEventToSSEEventTransformStream --> SSEEV
     SSEEV -- EventToTextTransformStream --> ST2["SSE text"]
     ST -- TextToEventWritableStream --> HSSE["EventHandler callbacks"]
   end
@@ -193,12 +197,14 @@ flowchart LR
     PB -- BinaryToEventWritableStream --> HPB["EventHandler callbacks"]
   end
   subgraph URLEncoded
-    UE["x-www-form-urlencoded binary"] -- BinaryToEventTransformStream --> SAU["SAU events"]
-    UEOBJ0["[key, value] tuples (URLSearchParams / Map / entries)"] -- ObjectToEventTransformStream --> SAU
+    UE["x-www-form-urlencoded binary / text"] -- BinaryToEventTransformStream / TextToEventTransformStream --> SAU["SAU events"]
+    UEOBJ0["[key, value] tuples / URLSearchParams / Object"] -- ObjectToEventTransformStream --> SAU
     RUE["ResolveToEventReadableStream (imperative)"] --> SAU
-    SAU -- EventToObjectTransformStream --> UEOBJ2["[key, value] tuples / T"]
-    SAU -- EventToBinaryTransformStream --> UE2["x-www-form-urlencoded binary"]
-    UE -- BinaryToEventWritableStream --> HUE["EventHandler callbacks"]
+    SAU -- EventToObjectTransformStream --> UEOBJ2["[key, value] tuples / URLSearchParams / Object"]
+    SAU -- UrlEncodedEventToJSONEventTransformStream --> SAJ
+    SAJ -- JSONEventToUrlEncodedEventTransformStream --> SAU
+    SAU -- EventToBinaryTransformStream / EventToTextTransformStream --> UE2["x-www-form-urlencoded binary / text"]
+    UE -- BinaryToEventWritableStream / TextToEventWritableStream --> HUE["EventHandler callbacks"]
   end
 ```
 
@@ -265,8 +271,12 @@ flowchart LR
 | **`@simple-api-stream/sse`** | [`TextToEventTransformStream`](./packages/sse/src/TextToEventTransformStream.ts) | `TransformStream` | SSE text (`string` chunks) | [`StreamEvent`](./packages/sse/src/event-interface/SSEEventInterface.ts) objects |
 | | [`TextToEventWritableStream`](./packages/sse/src/TextToEventWritableStream.ts) | `WritableStream` | SSE text (`string` chunks) | Calls an [`EventHandler`](./packages/sse/src/interface/index.ts) |
 | | [`EventToTextTransformStream`](./packages/sse/src/EventToTextTransformStream.ts) | `TransformStream` | [`StreamEvent`](./packages/sse/src/event-interface/SSEEventInterface.ts) objects | SSE text (`text/event-stream`) |
+| | [`EventToObjectTransformStream<T>`](./packages/sse/src/EventToObjectTransformStream.ts) | `TransformStream` | SSE events | `SSEMessage` objects or mapped `T` |
+| | [`ObjectToEventTransformStream<T>`](./packages/sse/src/ObjectToEventTransformStream.ts) | `TransformStream` | `SSEMessage` objects (or mapped `T`) | SSE events |
 | | [`ResolveToEventReadableStream`](./packages/sse/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/sse/src/interface/index.ts)) | SSE events |
 | | [`parseResponse<T>`](./packages/sse/src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`SSEMessage` or mapped `T`) |
+| | [`SSEEventToJSONEventTransformStream`](./packages/sse/src/json/SSEEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SSE events | SAJ events (`mode: "payload"` JSON data or `"message"` objects) |
+| | [`JSONEventToSSEEventTransformStream`](./packages/sse/src/json/JSONEventToSSEEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SSE events (`mode: "payload"` or `"message"`) |
 | **`@simple-api-stream/cbor`** | [`BinaryToEventTransformStream`](./packages/cbor/src/BinaryToEventTransformStream.ts) | `TransformStream` | CBOR binary (`Uint8Array` chunks) | [`StreamEvent`](./packages/cbor/src/event-interface/SACBEventInterface.ts) objects |
 | | [`BinaryToEventWritableStream`](./packages/cbor/src/BinaryToEventWritableStream.ts) | `WritableStream` | CBOR binary (`Uint8Array` chunks) | Calls an [`EventHandler`](./packages/cbor/src/interface/SACBHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/cbor/src/EventToObjectTransformStream.ts) | `TransformStream` | SACB events | JavaScript values of type `T` (Tags 0–3, `Map` / plain object) |
@@ -308,13 +318,15 @@ flowchart LR
 | | [`EventToBinaryTransformStream`](./packages/protobuf/src/EventToBinaryTransformStream.ts) | `TransformStream` | SAPB events | Protobuf wire binary (`Uint8Array`, optional `delimited: true`) |
 | | [`ResolveToEventReadableStream`](./packages/protobuf/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/protobuf/src/interface/index.ts)) | SAPB events |
 | | [`parseResponse<T>`](./packages/protobuf/src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`ProtobufMessage`, optional `delimited: true`) |
-| **`@simple-api-stream/urlencoded`** | [`BinaryToEventTransformStream`](./packages/urlencoded/src/BinaryToEventTransformStream.ts) | `TransformStream` | `x-www-form-urlencoded` binary (`Uint8Array` chunks) | [`StreamEvent`](./packages/urlencoded/src/event-interface/index.ts) objects |
-| | [`BinaryToEventWritableStream`](./packages/urlencoded/src/BinaryToEventWritableStream.ts) | `WritableStream` | `x-www-form-urlencoded` binary (`Uint8Array` chunks) | Calls an [`EventHandler`](./packages/urlencoded/src/interface/index.ts) |
+| **`@simple-api-stream/urlencoded`** | [`BinaryToEventTransformStream`](./packages/urlencoded/src/BinaryToEventTransformStream.ts) / [`TextToEventTransformStream`](./packages/urlencoded/src/TextToEventTransformStream.ts) | `TransformStream` | `x-www-form-urlencoded` binary (`Uint8Array`) or text (`string`) | [`StreamEvent`](./packages/urlencoded/src/event-interface/index.ts) objects |
+| | [`BinaryToEventWritableStream`](./packages/urlencoded/src/BinaryToEventWritableStream.ts) / [`TextToEventWritableStream`](./packages/urlencoded/src/TextToEventWritableStream.ts) | `WritableStream` | `x-www-form-urlencoded` binary (`Uint8Array`) or text (`string`) | Calls an [`EventHandler`](./packages/urlencoded/src/interface/index.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/urlencoded/src/EventToObjectTransformStream.ts) | `TransformStream` | SAU events | `[string, string]` tuples (default), `URLSearchParams`, or plain objects (`mode`) |
 | | [`ObjectToEventTransformStream<T>`](./packages/urlencoded/src/ObjectToEventTransformStream.ts) | `TransformStream` | `[key, value]` tuples (default), `URLSearchParams`, or plain objects (`mode`) | SAU events |
-| | [`EventToBinaryTransformStream`](./packages/urlencoded/src/EventToBinaryTransformStream.ts) | `TransformStream` | SAU events | `x-www-form-urlencoded` binary (`Uint8Array`) |
+| | [`EventToBinaryTransformStream`](./packages/urlencoded/src/EventToBinaryTransformStream.ts) / [`EventToTextTransformStream`](./packages/urlencoded/src/EventToTextTransformStream.ts) | `TransformStream` | SAU events | `x-www-form-urlencoded` binary (`Uint8Array`) or text (`string`) |
 | | [`ResolveToEventReadableStream`](./packages/urlencoded/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/urlencoded/src/interface/index.ts)) | SAU events |
 | | [`parseResponse<T>`](./packages/urlencoded/src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`[string, string]` tuples or mapped `T`) |
+| | [`UrlEncodedEventToJSONEventTransformStream`](./packages/urlencoded/src/json/UrlEncodedEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SAU events | SAJ events (`mode: "object"` or O(1) `"entries"` tuple array) |
+| | [`JSONEventToUrlEncodedEventTransformStream`](./packages/urlencoded/src/json/JSONEventToUrlEncodedEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAU events (`mode: "object"` or `"entries"`) |
 
 ---
 

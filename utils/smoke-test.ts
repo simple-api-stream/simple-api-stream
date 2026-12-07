@@ -103,7 +103,9 @@ import * as csvJson from "@simple-api-stream/csv/json";
 import * as iniJson from "@simple-api-stream/ini/json";
 import * as iniToml from "@simple-api-stream/ini/toml";
 import * as msgpackJson from "@simple-api-stream/msgpack/json";
+import * as sseJson from "@simple-api-stream/sse/json";
 import * as tomlJson from "@simple-api-stream/toml/json";
+import * as urlencodedJson from "@simple-api-stream/urlencoded/json";
 import * as xmlJson from "@simple-api-stream/xml/json";
 import * as yamlJson from "@simple-api-stream/yaml/json";
 
@@ -140,8 +142,14 @@ assert.equal(typeof multipart.parseResponse, "function");
 assert.equal(typeof sse.TextToEventTransformStream, "function");
 assert.equal(typeof sse.TextToEventWritableStream, "function");
 assert.equal(typeof sse.EventToTextTransformStream, "function");
+assert.equal(typeof sse.EventToObjectTransformStream, "function");
+assert.equal(typeof sse.ObjectToEventTransformStream, "function");
 assert.equal(typeof sse.ResolveToEventReadableStream, "function");
 assert.equal(typeof sse.parseResponse, "function");
+
+assert.equal(typeof urlencoded.TextToEventTransformStream, "function");
+assert.equal(typeof urlencoded.TextToEventWritableStream, "function");
+assert.equal(typeof urlencoded.EventToTextTransformStream, "function");
 
 assert.equal(typeof bsonJson.BSONEventToJSONEventTransformStream, "function");
 assert.equal(typeof bsonJson.JSONEventToBSONEventTransformStream, "function");
@@ -156,8 +164,12 @@ assert.equal(typeof iniToml.INIEventToTOMLEventTransformStream, "function");
 assert.equal(typeof iniToml.TOMLEventToINIEventTransformStream, "function");
 assert.equal(typeof msgpackJson.MsgPackEventToJSONEventTransformStream, "function");
 assert.equal(typeof msgpackJson.JSONEventToMsgPackEventTransformStream, "function");
+assert.equal(typeof sseJson.SSEEventToJSONEventTransformStream, "function");
+assert.equal(typeof sseJson.JSONEventToSSEEventTransformStream, "function");
 assert.equal(typeof tomlJson.TOMLEventToJSONEventTransformStream, "function");
 assert.equal(typeof tomlJson.JSONEventToTOMLEventTransformStream, "function");
+assert.equal(typeof urlencodedJson.UrlEncodedEventToJSONEventTransformStream, "function");
+assert.equal(typeof urlencodedJson.JSONEventToUrlEncodedEventTransformStream, "function");
 assert.equal(typeof xmlJson.XMLEventToJSONEventTransformStream, "function");
 assert.equal(typeof xmlJson.JSONEventToXMLEventTransformStream, "function");
 assert.equal(typeof yamlJson.YAMLEventToJSONEventTransformStream, "function");
@@ -214,7 +226,9 @@ const specifiers = [
   "@simple-api-stream/ini/json",
   "@simple-api-stream/ini/toml",
   "@simple-api-stream/msgpack/json",
+  "@simple-api-stream/sse/json",
   "@simple-api-stream/toml/json",
+  "@simple-api-stream/urlencoded/json",
   "@simple-api-stream/xml/json",
   "@simple-api-stream/yaml/json",
 ];
@@ -263,7 +277,9 @@ import { CSVEventToJSONEventTransformStream } from "@simple-api-stream/csv/json"
 import { INIEventToJSONEventTransformStream } from "@simple-api-stream/ini/json";
 import { INIEventToTOMLEventTransformStream } from "@simple-api-stream/ini/toml";
 import { MsgPackEventToJSONEventTransformStream } from "@simple-api-stream/msgpack/json";
+import { SSEEventToJSONEventTransformStream } from "@simple-api-stream/sse/json";
 import { TOMLEventToJSONEventTransformStream } from "@simple-api-stream/toml/json";
+import { UrlEncodedEventToJSONEventTransformStream } from "@simple-api-stream/urlencoded/json";
 import { XMLEventToJSONEventTransformStream } from "@simple-api-stream/xml/json";
 import { YAMLEventToJSONEventTransformStream } from "@simple-api-stream/yaml/json";
 
@@ -289,7 +305,9 @@ void [
   INIEventToJSONEventTransformStream,
   INIEventToTOMLEventTransformStream,
   MsgPackEventToJSONEventTransformStream,
+  SSEEventToJSONEventTransformStream,
   TOMLEventToJSONEventTransformStream,
+  UrlEncodedEventToJSONEventTransformStream,
   XMLEventToJSONEventTransformStream,
   YAMLEventToJSONEventTransformStream,
 ];
