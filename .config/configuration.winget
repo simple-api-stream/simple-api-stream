@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+
+properties:
+  configurationVersion: 0.2.0
+
+  resources:
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: git
+      directives:
+        description: Install Git
+      settings:
+        id: Git.Git
+        source: winget
+
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: nodejs
+      directives:
+        description: Install Node.js LTS (>= 24.x)
+      settings:
+        id: OpenJS.NodeJS.LTS
+        source: winget
+
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: vscode
+      directives:
+        description: Install Visual Studio Code
+      settings:
+        id: Microsoft.VisualStudioCode
+        source: winget
+
+    - resource: PSDscResources/Script
+      id: npmCi
+      dependsOn:
+        - nodejs
+      directives:
+        description: Install npm dependencies in repository root
+      settings:
+        GetScript: |
+          $root = (Resolve-Path "${WinGetConfigRoot}\..").Path
+          $installed = Test-Path (Join-Path $root "node_modules")
+          @{ Result = if ($installed) { "Present" } else { "Absent" } }
+        TestScript: |
+          $root = (Resolve-Path "${WinGetConfigRoot}\..").Path
+          return (Test-Path (Join-Path $root "node_modules"))
+        SetScript: |
+          # Refresh PATH so npm is available immediately after a fresh Node.js install
+          $env:Path = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
+          $root = (Resolve-Path "${WinGetConfigRoot}\..").Path
+          Push-Location $root
+          try {
+            npm.cmd ci
+            if ($LASTEXITCODE -ne 0) {
+              throw "npm ci failed with exit code $LASTEXITCODE"
+            }
+          }
+          finally {
+            Pop-Location
+          }
