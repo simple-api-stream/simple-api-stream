@@ -14,7 +14,7 @@
     "test": "vitest run --coverage --coverage.reporter=cobertura --coverage.reporter=text",
     "test:smoke": "node utils/smoke-test.ts",
     "lint": "eslint --flag unstable_native_nodejs_ts_config",
-    "typecheck": "tsc --noEmit && npm run typecheck --workspaces && tsc -p examples/json-seq-progress/tsconfig.json --noEmit",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspaces && tsc -p examples/json-seq-progress/tsconfig.json --noEmit && tsc -p examples/tar-streaming/tsconfig.json --noEmit",
     "build": "node utils/build.ts",
     "clean": "npm run clean --workspaces && node utils/remove.ts -- -f ./TestResults"
   },
