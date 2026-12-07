@@ -5,6 +5,8 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-07
+
 **Added**:
 
 - `@simple-api-stream/sse`:
@@ -185,7 +187,8 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 - Documentation:
   - Architecture overview, feature matrix, usage examples, option tables, event format references, error classes, and subpath export guide in `README.md`.
 
-[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.0.0...v2.0.1

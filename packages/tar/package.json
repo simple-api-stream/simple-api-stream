@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/tar",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Streaming TAR (USTAR / PAX / GNU) binary parser and serializer with pull-driven per-entry ReadableStream bodies, AsyncDisposable support, and optional gzip auto-decompression built on the Web Streams API",
   "publishConfig": {
     "access": "public"
