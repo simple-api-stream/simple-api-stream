@@ -22,6 +22,8 @@ const packages = [
   "multipart",
   "bson",
   "protobuf",
+  "urlencoded",
+  "tar",
 ];
 
 function runNpm(args: string[], cwd: string, cacheDir: string): string {
@@ -94,6 +96,8 @@ import * as msgpack from "@simple-api-stream/msgpack";
 import * as multipart from "@simple-api-stream/multipart";
 import * as bson from "@simple-api-stream/bson";
 import * as protobuf from "@simple-api-stream/protobuf";
+import * as urlencoded from "@simple-api-stream/urlencoded";
+import * as tar from "@simple-api-stream/tar";
 
 import * as bsonJson from "@simple-api-stream/bson/json";
 import * as cborJson from "@simple-api-stream/cbor/json";
@@ -101,7 +105,9 @@ import * as csvJson from "@simple-api-stream/csv/json";
 import * as iniJson from "@simple-api-stream/ini/json";
 import * as iniToml from "@simple-api-stream/ini/toml";
 import * as msgpackJson from "@simple-api-stream/msgpack/json";
+import * as sseJson from "@simple-api-stream/sse/json";
 import * as tomlJson from "@simple-api-stream/toml/json";
+import * as urlencodedJson from "@simple-api-stream/urlencoded/json";
 import * as xmlJson from "@simple-api-stream/xml/json";
 import * as yamlJson from "@simple-api-stream/yaml/json";
 
@@ -119,7 +125,7 @@ for (const [name, mod] of Object.entries({ json, xml, csv, toml, ini, yaml })) {
   assert.equal("streams" in mod, false, name + " must not export streams");
 }
 
-for (const [name, mod] of Object.entries({ cbor, msgpack, bson, protobuf })) {
+for (const [name, mod] of Object.entries({ cbor, msgpack, bson, protobuf, urlencoded, tar })) {
   assert.equal(typeof mod.BinaryToEventTransformStream, "function", name + ".BinaryToEventTransformStream");
   assert.equal(typeof mod.EventToBinaryTransformStream, "function", name + ".EventToBinaryTransformStream");
   assert.equal(typeof mod.EventToObjectTransformStream, "function", name + ".EventToObjectTransformStream");
@@ -138,8 +144,14 @@ assert.equal(typeof multipart.parseResponse, "function");
 assert.equal(typeof sse.TextToEventTransformStream, "function");
 assert.equal(typeof sse.TextToEventWritableStream, "function");
 assert.equal(typeof sse.EventToTextTransformStream, "function");
+assert.equal(typeof sse.EventToObjectTransformStream, "function");
+assert.equal(typeof sse.ObjectToEventTransformStream, "function");
 assert.equal(typeof sse.ResolveToEventReadableStream, "function");
 assert.equal(typeof sse.parseResponse, "function");
+
+assert.equal(typeof urlencoded.TextToEventTransformStream, "function");
+assert.equal(typeof urlencoded.TextToEventWritableStream, "function");
+assert.equal(typeof urlencoded.EventToTextTransformStream, "function");
 
 assert.equal(typeof bsonJson.BSONEventToJSONEventTransformStream, "function");
 assert.equal(typeof bsonJson.JSONEventToBSONEventTransformStream, "function");
@@ -154,8 +166,12 @@ assert.equal(typeof iniToml.INIEventToTOMLEventTransformStream, "function");
 assert.equal(typeof iniToml.TOMLEventToINIEventTransformStream, "function");
 assert.equal(typeof msgpackJson.MsgPackEventToJSONEventTransformStream, "function");
 assert.equal(typeof msgpackJson.JSONEventToMsgPackEventTransformStream, "function");
+assert.equal(typeof sseJson.SSEEventToJSONEventTransformStream, "function");
+assert.equal(typeof sseJson.JSONEventToSSEEventTransformStream, "function");
 assert.equal(typeof tomlJson.TOMLEventToJSONEventTransformStream, "function");
 assert.equal(typeof tomlJson.JSONEventToTOMLEventTransformStream, "function");
+assert.equal(typeof urlencodedJson.UrlEncodedEventToJSONEventTransformStream, "function");
+assert.equal(typeof urlencodedJson.JSONEventToUrlEncodedEventTransformStream, "function");
 assert.equal(typeof xmlJson.XMLEventToJSONEventTransformStream, "function");
 assert.equal(typeof xmlJson.JSONEventToXMLEventTransformStream, "function");
 assert.equal(typeof yamlJson.YAMLEventToJSONEventTransformStream, "function");
@@ -205,13 +221,17 @@ const specifiers = [
   "@simple-api-stream/multipart",
   "@simple-api-stream/bson",
   "@simple-api-stream/protobuf",
+  "@simple-api-stream/urlencoded",
+  "@simple-api-stream/tar",
   "@simple-api-stream/bson/json",
   "@simple-api-stream/cbor/json",
   "@simple-api-stream/csv/json",
   "@simple-api-stream/ini/json",
   "@simple-api-stream/ini/toml",
   "@simple-api-stream/msgpack/json",
+  "@simple-api-stream/sse/json",
   "@simple-api-stream/toml/json",
+  "@simple-api-stream/urlencoded/json",
   "@simple-api-stream/xml/json",
   "@simple-api-stream/yaml/json",
 ];
@@ -253,13 +273,17 @@ import * as msgpack from "@simple-api-stream/msgpack";
 import * as multipart from "@simple-api-stream/multipart";
 import * as bson from "@simple-api-stream/bson";
 import * as protobuf from "@simple-api-stream/protobuf";
+import * as urlencoded from "@simple-api-stream/urlencoded";
+import * as tar from "@simple-api-stream/tar";
 import { BSONEventToJSONEventTransformStream } from "@simple-api-stream/bson/json";
 import { CBOREventToJSONEventTransformStream } from "@simple-api-stream/cbor/json";
 import { CSVEventToJSONEventTransformStream } from "@simple-api-stream/csv/json";
 import { INIEventToJSONEventTransformStream } from "@simple-api-stream/ini/json";
 import { INIEventToTOMLEventTransformStream } from "@simple-api-stream/ini/toml";
 import { MsgPackEventToJSONEventTransformStream } from "@simple-api-stream/msgpack/json";
+import { SSEEventToJSONEventTransformStream } from "@simple-api-stream/sse/json";
 import { TOMLEventToJSONEventTransformStream } from "@simple-api-stream/toml/json";
+import { UrlEncodedEventToJSONEventTransformStream } from "@simple-api-stream/urlencoded/json";
 import { XMLEventToJSONEventTransformStream } from "@simple-api-stream/xml/json";
 import { YAMLEventToJSONEventTransformStream } from "@simple-api-stream/yaml/json";
 
@@ -270,6 +294,8 @@ const cborEv: cbor.StreamEvent = { name: "startMap" };
 const mpEv: msgpack.StreamEvent = { name: "startMap" };
 const bsonEv: bson.StreamEvent = { name: "startMap" };
 const pbEv: protobuf.StreamEvent = { name: "startMessage" };
+const ueEv: urlencoded.StreamEvent = { name: "entry", key: "k", value: "v" };
+const tarEv: tar.StreamEvent = { name: "startDocument", kind: "tar", async [Symbol.asyncDispose]() {} };
 const multipartEv: multipart.StreamEvent = { name: "startPart", async [Symbol.asyncDispose]() {} };
 const xmlEv: xml.StreamEvent = { name: "text", text: "x" };
 const csvEv: csv.StreamEvent = { name: "column", value: "v", index: 0 };
@@ -277,14 +303,16 @@ const tomlEv: toml.StreamEvent = { name: "table", path: ["a"] };
 const iniEv: ini.StreamEvent = { name: "entry", key: "k", value: "v" };
 
 void [
-  jsonEv, yamlEv, sseEv, cborEv, mpEv, bsonEv, pbEv, multipartEv, xmlEv, csvEv, tomlEv, iniEv,
+  jsonEv, yamlEv, sseEv, cborEv, mpEv, bsonEv, pbEv, ueEv, tarEv, multipartEv, xmlEv, csvEv, tomlEv, iniEv,
   BSONEventToJSONEventTransformStream,
   CBOREventToJSONEventTransformStream,
   CSVEventToJSONEventTransformStream,
   INIEventToJSONEventTransformStream,
   INIEventToTOMLEventTransformStream,
   MsgPackEventToJSONEventTransformStream,
+  SSEEventToJSONEventTransformStream,
   TOMLEventToJSONEventTransformStream,
+  UrlEncodedEventToJSONEventTransformStream,
   XMLEventToJSONEventTransformStream,
   YAMLEventToJSONEventTransformStream,
 ];

@@ -1,7 +1,11 @@
-import { EndDocumentEvent as BaseEndDocumentEvent } from "@simple-api-stream/core";
 import type { EndDocumentSATEventInterface } from "../event-interface/index.js";
+import { SATEvent } from "./SATEvent.js";
 
 /**
  * Event class representing the end of a TOML document.
  */
-export class EndDocumentEvent extends BaseEndDocumentEvent implements EndDocumentSATEventInterface {}
+export class EndDocumentEvent extends SATEvent<"endDocument"> implements EndDocumentSATEventInterface {
+  constructor() {
+    super("endDocument");
+  }
+}

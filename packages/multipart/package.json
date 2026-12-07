@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/multipart",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Streaming multipart (RFC 2046 / RFC 7578) parser, serializer, and Fetch Response/Request helpers built on the Web Streams API",
   "publishConfig": {
     "access": "public"

@@ -5,6 +5,25 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-07
+
+**Added**:
+
+- `@simple-api-stream/sse`:
+  - Added `EventToObjectTransformStream` and `ObjectToEventTransformStream` for converting between SSE events and `SSEMessage` objects (with `mapMessage` / `skip` support).
+  - Added `@simple-api-stream/sse/json` subpath exporting `SSEEventToJSONEventTransformStream` (supporting `mode: "payload"` with `skipData` for JSON-over-SSE streams such as LLM APIs, and `mode: "message"` for full `SSEMessage` objects) and `JSONEventToSSEEventTransformStream` (`@simple-api-stream/json` declared as an optional peer dependency).
+- `@simple-api-stream/urlencoded`:
+  - Added new streaming `application/x-www-form-urlencoded` (SAU = Simple API for URL-encoded) package with `BinaryToEventParser` (WHATWG URL Standard compliant byte-level incremental parser supporting chunk-split `%XX` / multi-byte UTF-8, `plusAsSpace`, `strict`, `stripLeadingQuestionMark`, `encoding` / `decoder`, `maxEntries` / `maxKeyBytes` / `maxValueBytes`, and `skipDocument`), `BinaryToEventTransformStream`, `BinaryToEventWritableStream`, `EventToBinaryTransformStream` (`spaceAsPlus`, `omitEmptyEquals`, `summarize`), `TextToEventTransformStream`, `TextToEventWritableStream`, `EventToTextTransformStream`, `ResolveToEventReadableStream`, and `parseResponse` (validating `Content-Type` and extracting `charset`).
+  - Added type-safe `mode` switching (`"entries"` default `[string, string]` O(1) streaming with optional `mapEntry`, `"urlSearchParams"`, and `"object"` with `duplicates: "auto" | "array" | "last" | "first"`) on `EventToObjectTransformStream`, `ObjectToEventTransformStream`, and `parseResponse`.
+  - Added `@simple-api-stream/urlencoded/json` subpath exporting `UrlEncodedEventToJSONEventTransformStream` (`mode: "object"` or O(1) streaming `"entries"`) and `JSONEventToUrlEncodedEventTransformStream` (`@simple-api-stream/json` declared as an optional peer dependency).
+- `@simple-api-stream/tar`:
+  - Added new streaming TAR (POSIX USTAR / PAX / GNU) package with `BinaryToEventTransformStream` (pull-driven per-entry `ReadableStream` bodies, `AsyncDisposable` / `await using` automatic draining of unread entries, PAX `x`/`g` and GNU `L`/`K` extension support, and `maxEntries` / `maxEntrySize` / `maxMetaBytes` limits), `BinaryToEventWritableStream`, `EventToBinaryTransformStream` (512-byte-aligned output with automatic PAX extended header generation), `EventToObjectTransformStream` (type-safe `mode: "entry"` streaming `TarEntry` with `.bytes()`/`.text()`/`.json()` or `mode: "buffered"` `TarBufferedEntry`), `ObjectToEventTransformStream`, `ResolveToEventReadableStream` (`.file()`, `.directory()`, `.symlink()`), `normalizeTarPath` path-traversal guard, and `parseResponse` with automatic `.tar.gz` (`.tgz`) gzip decompression (`gzip: "auto"` via magic bytes `0x1f 0x8b` and Web Standard `DecompressionStream("gzip")`).
+
+**Deprecated**:
+
+- `@simple-api-stream/core`: Deprecated the public event class re-exports (`SAEvent`, `StartDocumentEvent`, `EndDocumentEvent`, `ErrorEvent`, `CommentEvent`, and `SA_*_EVENT_TYPE` constants) in `src/index.ts`; all format packages now implement their own internal event classes against the shared `@simple-api-stream/core` event interfaces.
+- `@simple-api-stream/multipart`: Deprecated the public event class re-exports (`MultipartEvent` and `*EventClass`) in `src/index.ts`.
+
 ## [2.1.1] - 2026-12-03
 
 **Changed**:
@@ -168,7 +187,8 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 - Documentation:
   - Architecture overview, feature matrix, usage examples, option tables, event format references, error classes, and subpath export guide in `README.md`.
 
-[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/simple-api-stream/simple-api-stream/compare/v2.0.0...v2.0.1

@@ -3,21 +3,17 @@ import {
   type ResponseLike,
   type ResponseToTextStreamOptions,
 } from "@simple-api-stream/core";
-import type { SSEEventInterface, SSEMessage } from "./event-interface/index.js";
+import type { SSEMessage } from "./event-interface/index.js";
+import {
+  EventToObjectTransformStream,
+  type SSEMessageMapper,
+} from "./EventToObjectTransformStream.js";
 import {
   TextToEventTransformStream,
   type TextToEventTransformStreamOptions,
 } from "./TextToEventTransformStream.js";
 
-const skip = Symbol.for("parseResponse.skip");
-
-/**
- * Callback that maps a dispatched `SSEMessage` into a custom value of type `T` (or returns `skip` to omit it).
- */
-export type SSEMessageMapper<T> = (
-  message: SSEMessage,
-  context: { skip: typeof skip },
-) => T | typeof skip;
+export type { SSEMessageMapper } from "./EventToObjectTransformStream.js";
 
 /**
  * Configuration options for `parseResponse`.
@@ -42,27 +38,7 @@ export function parseResponse<T = SSEMessage>(
   response: ResponseLike,
   options?: ParseResponseOptions<T>,
 ): ReadableStream<T> {
-  const mapMessage = options?.mapMessage;
-
   return responseToTextStream(response, options, isSSEMediaType)
     .pipeThrough(new TextToEventTransformStream({ skipDocument: true, ...options?.parser }))
-    .pipeThrough(new TransformStream<SSEEventInterface, T>({
-      transform(event, controller) {
-        if (event.name !== "message") return;
-        const msg: SSEMessage = {
-          data: event.data,
-          ...(event.event !== undefined ? { event: event.event } : {}),
-          ...(event.id !== undefined ? { id: event.id } : {}),
-          ...(event.retry !== undefined ? { retry: event.retry } : {}),
-        };
-        if (!mapMessage) {
-          controller.enqueue(msg as T);
-          return;
-        }
-        const mapped = mapMessage(msg, { skip });
-        if (mapped !== skip) {
-          controller.enqueue(mapped);
-        }
-      },
-    }));
+    .pipeThrough(new EventToObjectTransformStream<T>({ mapMessage: options?.mapMessage }));
 }

@@ -25,14 +25,7 @@ export default defineConfig([
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
       parserOptions: {
-        projectService: {
-          allowDefaultProject: [
-            "eslint.config.mts",
-            "vitest.config.ts",
-            "packages/*/vite.config.js",
-          ],
-          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 16,
-        },
+        projectService: true,
       },
     },
     rules: {

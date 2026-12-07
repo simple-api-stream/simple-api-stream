@@ -4,10 +4,14 @@
     "paths": {
       "@simple-api-stream/core": [
         "../core/src/index.ts"
+      ],
+      "@simple-api-stream/json": [
+        "../json/src/index.ts"
       ]
     }
   },
   "include": [
-    "src"
+    "src",
+    "vite.config.ts"
   ]
 }

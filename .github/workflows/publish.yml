@@ -1,4 +1,4 @@
-name: Publish to npm
+name: Publish packages
 
 on:
   release:
@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Run npm stage publish with --dry-run'
+        description: 'Run publish steps with --dry-run'
         type: boolean
         default: false
 
 jobs:
   publish:
-    name: Build, test, and stage packages
+    name: Build, test, and stage packages to npm
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,21 +44,20 @@ jobs:
         env:
           DRY_RUN: ${{ inputs.dry_run || false }}
         run: |
-          packages=(
-            @simple-api-stream/core
-            @simple-api-stream/json
-            @simple-api-stream/xml
-            @simple-api-stream/csv
-            @simple-api-stream/toml
-            @simple-api-stream/ini
-            @simple-api-stream/yaml
-            @simple-api-stream/sse
-            @simple-api-stream/cbor
-            @simple-api-stream/msgpack
-            @simple-api-stream/multipart
-            @simple-api-stream/bson
-            @simple-api-stream/protobuf
-          )
+          mapfile -t packages < <(node -e '
+            const fs = require("node:fs");
+            const priority = ["@simple-api-stream/core", "@simple-api-stream/json"];
+            const pkgs = fs.readdirSync("packages", { withFileTypes: true })
+              .filter(d => d.isDirectory())
+              .map(d => JSON.parse(fs.readFileSync(`packages/${d.name}/package.json`, "utf8")).name)
+              .sort((a, b) => {
+                const ia = priority.indexOf(a);
+                const ib = priority.indexOf(b);
+                if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+                return a.localeCompare(b);
+              });
+            console.log(pkgs.join("\n"));
+          ')
           failed=()
           for pkg in "${packages[@]}"; do
             version=$(node -p "require('./packages/${pkg#*/}/package.json').version")
@@ -86,5 +85,72 @@ jobs:
           done
           if [ "${#failed[@]}" -gt 0 ]; then
             echo "::error::Failed packages: ${failed[*]}"
+            exit 1
+          fi
+
+  publish-github-packages:
+    name: Publish packages to GitHub Packages
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: 'npm'
+          cache-dependency-path: '**/package-lock.json'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@simple-api-stream'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Publish packages to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          mapfile -t packages < <(node -e '
+            const fs = require("node:fs");
+            const priority = ["@simple-api-stream/core", "@simple-api-stream/json"];
+            const pkgs = fs.readdirSync("packages", { withFileTypes: true })
+              .filter(d => d.isDirectory())
+              .map(d => JSON.parse(fs.readFileSync(`packages/${d.name}/package.json`, "utf8")).name)
+              .sort((a, b) => {
+                const ia = priority.indexOf(a);
+                const ib = priority.indexOf(b);
+                if (ia !== -1 || ib !== -1) return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+                return a.localeCompare(b);
+              });
+            console.log(pkgs.join("\n"));
+          ')
+          failed=()
+          for pkg in "${packages[@]}"; do
+            version=$(node -p "require('./packages/${pkg#*/}/package.json').version")
+            if npm view "${pkg}@${version}" version --registry=https://npm.pkg.github.com >/dev/null 2>&1; then
+              echo "Skipping ${pkg}@${version} (already published to GitHub Packages)"
+              continue
+            fi
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "Dry-run publishing ${pkg}@${version} to GitHub Packages..."
+              if ! npm publish -w "$pkg" --registry=https://npm.pkg.github.com --dry-run; then
+                echo "::error::Failed to dry-run publish ${pkg}@${version} to GitHub Packages"
+                failed+=("${pkg}@${version}")
+              fi
+            else
+              echo "Publishing ${pkg}@${version} to GitHub Packages..."
+              if ! npm publish -w "$pkg" --registry=https://npm.pkg.github.com; then
+                echo "::error::Failed to publish ${pkg}@${version} to GitHub Packages"
+                failed+=("${pkg}@${version}")
+              fi
+            fi
+          done
+          if [ "${#failed[@]}" -gt 0 ]; then
+            echo "::error::Failed GitHub Packages publish: ${failed[*]}"
             exit 1
           fi

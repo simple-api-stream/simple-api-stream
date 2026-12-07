@@ -1,6 +1,6 @@
 # simple-api-stream
 
-Streaming utilities for **incremental JSON, XML, CSV, TOML, INI, YAML, SSE, CBOR, MessagePack, Multipart, BSON, and Protobuf wire-format processing** built on the [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Streams_API).
+Streaming utilities for **incremental JSON, XML, CSV, TOML, INI, YAML, SSE, CBOR, MessagePack, Multipart, BSON, Protobuf wire-format, URL-encoded (`application/x-www-form-urlencoded`), and TAR archive processing** built on the [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Streams_API).
 
 Text and binary streams are parsed chunk by chunk into a flat sequence of **events**: SAJ (Simple API for JSON) for JSON, SAX (Simple API for XML) for XML, SAC (Simple API for CSV) for CSV, SAT (Simple API for TOML) for TOML, SAI (Simple API for INI) for INI, SAY (Simple API for YAML) for YAML, SSE events for Server-Sent Events (`text/event-stream`), SACB (Simple API for CBOR) for CBOR / CBOR Sequences, SAMP (Simple API for MessagePack) for MessagePack, multipart events for RFC 2046 / RFC 7578 multipart streams, SAB (Simple API for BSON) for BSON 1.1, and SAPB (Simple API for Protobuf) for Protocol Buffers wire-format streams. You can consume the events directly, rebuild JavaScript objects from them, or turn them back into text/binary. Because every component is a standard `ReadableStream` / `WritableStream` / `TransformStream`, the pieces compose with `pipeThrough()` / `pipeTo()` and respect backpressure.
 
@@ -51,12 +51,14 @@ for await (const obj of objects) {
 | [`@simple-api-stream/toml`](./packages/toml) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/toml)](https://www.npmjs.com/package/@simple-api-stream/toml) | Streaming TOML (SAT) parser, object converters, serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/toml/json`) |
 | [`@simple-api-stream/ini`](./packages/ini) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/ini)](https://www.npmjs.com/package/@simple-api-stream/ini) | Streaming INI (SAI) parser, object converters, serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAT/SAJ bridges (`@simple-api-stream/ini/toml`, `@simple-api-stream/ini/json`) |
 | [`@simple-api-stream/yaml`](./packages/yaml) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/yaml)](https://www.npmjs.com/package/@simple-api-stream/yaml) | Streaming YAML 1.2 (SAY) parser, object converters (with anchors/aliases & merge keys), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/yaml/json`) |
-| [`@simple-api-stream/sse`](./packages/sse) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/sse)](https://www.npmjs.com/package/@simple-api-stream/sse) | Streaming Server-Sent Events (`text/event-stream`) parser, serializer, callback sink, imperative builder, and Fetch `Response` helper (`parseResponse`) |
+| [`@simple-api-stream/sse`](./packages/sse) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/sse)](https://www.npmjs.com/package/@simple-api-stream/sse) | Streaming Server-Sent Events (`text/event-stream`) parser, `SSEMessage` object converters, serializer, callback sink, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/sse/json`) |
 | [`@simple-api-stream/cbor`](./packages/cbor) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/cbor)](https://www.npmjs.com/package/@simple-api-stream/cbor) | Streaming CBOR / CBOR-seq (SACB, RFC 8949 / RFC 8742) binary parser, object converters (with Date/BigInt tags & Map support), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/cbor/json`) |
 | [`@simple-api-stream/msgpack`](./packages/msgpack) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/msgpack)](https://www.npmjs.com/package/@simple-api-stream/msgpack) | Streaming MessagePack (SAMP) binary parser, object converters (with Timestamp ext & Map support), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/msgpack/json`) |
 | [`@simple-api-stream/multipart`](./packages/multipart) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/multipart)](https://www.npmjs.com/package/@simple-api-stream/multipart) | Streaming multipart (RFC 2046 / RFC 7578) binary parser with pull-driven per-part `ReadableStream` bodies, `EventToResponse` / `ResponseToEvent` converters, `await using` (`AsyncDisposable`) support, serializer, imperative builder, and Fetch `Response`/`Request` helper (`parseResponse`) |
 | [`@simple-api-stream/bson`](./packages/bson) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/bson)](https://www.npmjs.com/package/@simple-api-stream/bson) | Streaming BSON 1.1 (SAB) binary parser (with `multiple: true` for `.bson` dumps), object converters (with `BSONObjectId`, `BSONDecimal128`, `BSONBinary`, `BSONTimestamp`, etc.), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional Extended JSON v2 bridge (`@simple-api-stream/bson/json`) |
 | [`@simple-api-stream/protobuf`](./packages/protobuf) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/protobuf)](https://www.npmjs.com/package/@simple-api-stream/protobuf) | Streaming Protocol Buffers wire-format (SAPB) binary parser (with `delimited: true` for varint length-prefixed streams), schema-less wire object converters, serializer, imperative builder, wire helpers (ZigZag, fixed32/64, packed), and Fetch `Response` helper (`parseResponse`) |
+| [`@simple-api-stream/urlencoded`](./packages/urlencoded) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/urlencoded)](https://www.npmjs.com/package/@simple-api-stream/urlencoded) | Streaming `application/x-www-form-urlencoded` (SAU) binary & text parsers (WHATWG URL Standard compliant, with `maxEntries`/`maxKeyBytes`/`maxValueBytes`, `strict`, `encoding`, `stripLeadingQuestionMark`), `[key, value]` / `URLSearchParams` / object converters, serializers, imperative builder, Fetch `Response`/`Request` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/urlencoded/json`) |
+| [`@simple-api-stream/tar`](./packages/tar) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/tar)](https://www.npmjs.com/package/@simple-api-stream/tar) | Streaming TAR (POSIX USTAR / PAX / GNU) binary parser & serializer with pull-driven per-entry `ReadableStream` bodies, `await using` (`AsyncDisposable`) cleanup, `TarEntry` / buffered converters, imperative builder, `normalizeTarPath` path-traversal guard, and Fetch `Response`/`Request` helper (`parseResponse`) with automatic `.tar.gz` (`.tgz`) gzip decompression |
 
 All packages are published under the [@simple-api-stream](https://www.npmjs.com/org/simple-api-stream) npm organization.
 
@@ -140,7 +142,11 @@ flowchart LR
   end
   subgraph SSE
     ST["SSE text"] -- TextToEventTransformStream --> SSEEV["SSE events"]
+    SOBJ0["SSEMessage"] -- ObjectToEventTransformStream --> SSEEV
     RSSE["ResolveToEventReadableStream (imperative)"] --> SSEEV
+    SSEEV -- EventToObjectTransformStream --> SOBJ2["SSEMessage / T"]
+    SSEEV -- SSEEventToJSONEventTransformStream --> SAJ
+    SAJ -- JSONEventToSSEEventTransformStream --> SSEEV
     SSEEV -- EventToTextTransformStream --> ST2["SSE text"]
     ST -- TextToEventWritableStream --> HSSE["EventHandler callbacks"]
   end
@@ -190,6 +196,24 @@ flowchart LR
     SAPB -- EventToObjectTransformStream --> POBJ2["ProtobufMessage"]
     SAPB -- EventToBinaryTransformStream --> PB2["Protobuf wire binary"]
     PB -- BinaryToEventWritableStream --> HPB["EventHandler callbacks"]
+  end
+  subgraph URLEncoded
+    UE["x-www-form-urlencoded binary / text"] -- BinaryToEventTransformStream / TextToEventTransformStream --> SAU["SAU events"]
+    UEOBJ0["[key, value] tuples / URLSearchParams / Object"] -- ObjectToEventTransformStream --> SAU
+    RUE["ResolveToEventReadableStream (imperative)"] --> SAU
+    SAU -- EventToObjectTransformStream --> UEOBJ2["[key, value] tuples / URLSearchParams / Object"]
+    SAU -- UrlEncodedEventToJSONEventTransformStream --> SAJ
+    SAJ -- JSONEventToUrlEncodedEventTransformStream --> SAU
+    SAU -- EventToBinaryTransformStream / EventToTextTransformStream --> UE2["x-www-form-urlencoded binary / text"]
+    UE -- BinaryToEventWritableStream / TextToEventWritableStream --> HUE["EventHandler callbacks"]
+  end
+  subgraph TAR
+    TB["TAR / TAR.GZ binary"] -- BinaryToEventTransformStream --> TAREV["TAR events (Entry + ReadableStream body)"]
+    TOBJ0["TarEntryInput"] -- ObjectToEventTransformStream --> TAREV
+    RTAR["ResolveToEventReadableStream (imperative)"] --> TAREV
+    TAREV -- EventToObjectTransformStream --> TOBJ2["TarEntry / TarBufferedEntry"]
+    TAREV -- EventToBinaryTransformStream --> TB2["TAR binary"]
+    TB -- BinaryToEventWritableStream --> HTAR["EventHandler callbacks"]
   end
 ```
 
@@ -256,8 +280,12 @@ flowchart LR
 | **`@simple-api-stream/sse`** | [`TextToEventTransformStream`](./packages/sse/src/TextToEventTransformStream.ts) | `TransformStream` | SSE text (`string` chunks) | [`StreamEvent`](./packages/sse/src/event-interface/SSEEventInterface.ts) objects |
 | | [`TextToEventWritableStream`](./packages/sse/src/TextToEventWritableStream.ts) | `WritableStream` | SSE text (`string` chunks) | Calls an [`EventHandler`](./packages/sse/src/interface/index.ts) |
 | | [`EventToTextTransformStream`](./packages/sse/src/EventToTextTransformStream.ts) | `TransformStream` | [`StreamEvent`](./packages/sse/src/event-interface/SSEEventInterface.ts) objects | SSE text (`text/event-stream`) |
+| | [`EventToObjectTransformStream<T>`](./packages/sse/src/EventToObjectTransformStream.ts) | `TransformStream` | SSE events | `SSEMessage` objects or mapped `T` |
+| | [`ObjectToEventTransformStream<T>`](./packages/sse/src/ObjectToEventTransformStream.ts) | `TransformStream` | `SSEMessage` objects (or mapped `T`) | SSE events |
 | | [`ResolveToEventReadableStream`](./packages/sse/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/sse/src/interface/index.ts)) | SSE events |
 | | [`parseResponse<T>`](./packages/sse/src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`SSEMessage` or mapped `T`) |
+| | [`SSEEventToJSONEventTransformStream`](./packages/sse/src/json/SSEEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SSE events | SAJ events (`mode: "payload"` JSON data or `"message"` objects) |
+| | [`JSONEventToSSEEventTransformStream`](./packages/sse/src/json/JSONEventToSSEEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SSE events (`mode: "payload"` or `"message"`) |
 | **`@simple-api-stream/cbor`** | [`BinaryToEventTransformStream`](./packages/cbor/src/BinaryToEventTransformStream.ts) | `TransformStream` | CBOR binary (`Uint8Array` chunks) | [`StreamEvent`](./packages/cbor/src/event-interface/SACBEventInterface.ts) objects |
 | | [`BinaryToEventWritableStream`](./packages/cbor/src/BinaryToEventWritableStream.ts) | `WritableStream` | CBOR binary (`Uint8Array` chunks) | Calls an [`EventHandler`](./packages/cbor/src/interface/SACBHandler.ts) |
 | | [`EventToObjectTransformStream<T>`](./packages/cbor/src/EventToObjectTransformStream.ts) | `TransformStream` | SACB events | JavaScript values of type `T` (Tags 0–3, `Map` / plain object) |
@@ -299,6 +327,22 @@ flowchart LR
 | | [`EventToBinaryTransformStream`](./packages/protobuf/src/EventToBinaryTransformStream.ts) | `TransformStream` | SAPB events | Protobuf wire binary (`Uint8Array`, optional `delimited: true`) |
 | | [`ResolveToEventReadableStream`](./packages/protobuf/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/protobuf/src/interface/index.ts)) | SAPB events |
 | | [`parseResponse<T>`](./packages/protobuf/src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`ProtobufMessage`, optional `delimited: true`) |
+| **`@simple-api-stream/urlencoded`** | [`BinaryToEventTransformStream`](./packages/urlencoded/src/BinaryToEventTransformStream.ts) / [`TextToEventTransformStream`](./packages/urlencoded/src/TextToEventTransformStream.ts) | `TransformStream` | `x-www-form-urlencoded` binary (`Uint8Array`) or text (`string`) | [`StreamEvent`](./packages/urlencoded/src/event-interface/index.ts) objects |
+| | [`BinaryToEventWritableStream`](./packages/urlencoded/src/BinaryToEventWritableStream.ts) / [`TextToEventWritableStream`](./packages/urlencoded/src/TextToEventWritableStream.ts) | `WritableStream` | `x-www-form-urlencoded` binary (`Uint8Array`) or text (`string`) | Calls an [`EventHandler`](./packages/urlencoded/src/interface/index.ts) |
+| | [`EventToObjectTransformStream<T>`](./packages/urlencoded/src/EventToObjectTransformStream.ts) | `TransformStream` | SAU events | `[string, string]` tuples (default), `URLSearchParams`, or plain objects (`mode`) |
+| | [`ObjectToEventTransformStream<T>`](./packages/urlencoded/src/ObjectToEventTransformStream.ts) | `TransformStream` | `[key, value]` tuples (default), `URLSearchParams`, or plain objects (`mode`) | SAU events |
+| | [`EventToBinaryTransformStream`](./packages/urlencoded/src/EventToBinaryTransformStream.ts) / [`EventToTextTransformStream`](./packages/urlencoded/src/EventToTextTransformStream.ts) | `TransformStream` | SAU events | `x-www-form-urlencoded` binary (`Uint8Array`) or text (`string`) |
+| | [`ResolveToEventReadableStream`](./packages/urlencoded/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/urlencoded/src/interface/index.ts)) | SAU events |
+| | [`parseResponse<T>`](./packages/urlencoded/src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`[string, string]` tuples or mapped `T`) |
+| | [`UrlEncodedEventToJSONEventTransformStream`](./packages/urlencoded/src/json/UrlEncodedEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SAU events | SAJ events (`mode: "object"` or O(1) `"entries"` tuple array) |
+| | [`JSONEventToUrlEncodedEventTransformStream`](./packages/urlencoded/src/json/JSONEventToUrlEncodedEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAU events (`mode: "object"` or `"entries"`) |
+| **`@simple-api-stream/tar`** | [`BinaryToEventTransformStream`](./packages/tar/src/BinaryToEventTransformStream.ts) | `TransformStream` | TAR binary (`Uint8Array` chunks) | [`StreamEvent`](./packages/tar/src/event-interface/index.ts) (`Entry` with pull-driven `ReadableStream` body, `AsyncDisposable`) |
+| | [`BinaryToEventWritableStream`](./packages/tar/src/BinaryToEventWritableStream.ts) | `WritableStream` | TAR binary (`Uint8Array` chunks) | Calls an [`EventHandler`](./packages/tar/src/interface/index.ts) (auto-disposes unread bodies) |
+| | [`EventToObjectTransformStream<T>`](./packages/tar/src/EventToObjectTransformStream.ts) | `TransformStream` | TAR events | Streaming `TarEntry` (`.bytes()`/`.text()`/`.json()`, `AsyncDisposable`) or `TarBufferedEntry` (`mode: "buffered"`) |
+| | [`ObjectToEventTransformStream`](./packages/tar/src/ObjectToEventTransformStream.ts) | `TransformStream` | `TarEntryInput` (`string`, `Uint8Array`, or `ReadableStream` with `size`) | TAR events |
+| | [`EventToBinaryTransformStream`](./packages/tar/src/EventToBinaryTransformStream.ts) | `TransformStream` | TAR events | 512-byte-aligned TAR binary (`Uint8Array`, auto PAX headers) |
+| | [`ResolveToEventReadableStream`](./packages/tar/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/tar/src/interface/index.ts): `.file()`, `.directory()`, `.symlink()`) | TAR events |
+| | [`parseResponse<T>`](./packages/tar/src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`TarEntry` / `TarBufferedEntry`, auto-decompresses `.tar.gz` / `.tgz`) |
 
 ---
 
@@ -340,6 +384,12 @@ npm install @simple-api-stream/bson
 
 # Install Protobuf wire-format streaming utilities
 npm install @simple-api-stream/protobuf
+
+# Install URL-encoded (application/x-www-form-urlencoded) streaming utilities
+npm install @simple-api-stream/urlencoded
+
+# Install TAR / TAR.GZ streaming utilities
+npm install @simple-api-stream/tar
 ```
 
 > `@simple-api-stream/core` is listed under `dependencies` of each format package and is installed automatically — you only need to install `@simple-api-stream/core` directly if you are building a custom format parser or importing the shared base event classes directly.
@@ -1151,7 +1201,7 @@ On Windows, you can also bootstrap Git, Node.js LTS (`>= 24`), Visual Studio Cod
 winget configure -f .\.config\configuration.winget
 ```
 
-- Packages live under `packages/core`, `packages/json`, `packages/xml`, `packages/csv`, `packages/toml`, `packages/ini`, `packages/yaml`, and `packages/sse`; tests are colocated as `*.test.ts`.
+- Packages live under `packages/*` (`core`, `json`, `xml`, `csv`, `toml`, `ini`, `yaml`, `sse`, `cbor`, `msgpack`, `multipart`, `bson`, `protobuf`, `urlencoded`, `tar`); unit tests are colocated as `*.test.ts`.
 - Relative imports use explicit `.js` extensions (`moduleResolution: "NodeNext"`).
 
 ## 🔗 See Also
@@ -1164,6 +1214,13 @@ winget configure -f .\.config\configuration.winget
 - **INI**: [INI file (Wikipedia)](https://en.wikipedia.org/wiki/INI_file)
 - **YAML**: [YAML 1.2.2 Specification](https://yaml.org/spec/1.2.2/), [YAML 1.2 Core Schema](https://yaml.org/spec/1.2.2/#103-core-schema), [RFC 9512 (`application/yaml`)](https://datatracker.ietf.org/doc/html/rfc9512)
 - **SSE**: [WHATWG HTML Living Standard — Server-Sent Events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
+- **CBOR**: [RFC 8949 (CBOR)](https://datatracker.ietf.org/doc/html/rfc8949), [RFC 8742 (CBOR Sequences)](https://datatracker.ietf.org/doc/html/rfc8742)
+- **MessagePack**: [MessagePack Specification](https://github.com/msgpack/msgpack/blob/master/spec.md)
+- **Multipart**: [RFC 2046 (MIME Media Types — Multipart)](https://datatracker.ietf.org/doc/html/rfc2046#section-5.1), [RFC 7578 (`multipart/form-data`)](https://datatracker.ietf.org/doc/html/rfc7578)
+- **BSON**: [BSON Specification 1.1](https://bsonspec.org/spec.html), [MongoDB Extended JSON v2](https://www.mongodb.com/docs/manual/reference/mongodb-extended-json/)
+- **Protobuf**: [Protocol Buffers Encoding (Binary Wire Format)](https://protobuf.dev/programming-guides/encoding/)
+- **URL-encoded**: [WHATWG URL Standard — `application/x-www-form-urlencoded`](https://url.spec.whatwg.org/#application/x-www-form-urlencoded)
+- **TAR**: [POSIX.1-2001 `pax` Archive Format](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/pax.html), [GNU Tar Archive Format](https://www.gnu.org/software/tar/manual/html_node/Standard.html), [WHATWG Compression Streams Standard](https://compression.spec.whatwg.org/)
 
 ## 📄 License
 

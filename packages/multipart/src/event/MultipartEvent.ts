@@ -1,4 +1,3 @@
-import { SAEvent } from "@simple-api-stream/core";
 import type {
   MultipartEventInterface,
   MultipartResponseEventInterface,
@@ -9,6 +8,15 @@ type MultipartEventName = MultipartEventInterface["name"] | MultipartResponseEve
 /**
  * Base class for multipart event objects with default no-op `AsyncDisposable` support.
  */
-export class MultipartEvent<T extends MultipartEventName> extends SAEvent<T> implements AsyncDisposable {
+export class MultipartEvent<T extends MultipartEventName> implements AsyncDisposable {
+  name: T;
+  /**
+   * Creates a new `MultipartEvent`.
+   * @param name Event name discriminant.
+   */
+  constructor(name: T) {
+    this.name = name;
+  }
+
   async [Symbol.asyncDispose](): Promise<void> {}
 }

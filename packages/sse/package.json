@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/sse",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Streaming Server-Sent Events (SSE / text/event-stream) parser and serializer built on the Web Streams API",
   "publishConfig": {
     "access": "public"
@@ -19,10 +19,22 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./json": {
+      "types": "./dist/json/index.d.ts",
+      "default": "./dist/json/index.js"
     }
   },
   "dependencies": {
     "@simple-api-stream/core": "^2.1.0"
+  },
+  "peerDependencies": {
+    "@simple-api-stream/json": "^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@simple-api-stream/json": {
+      "optional": true
+    }
   },
   "scripts": {
     "build": "vite build && tsc --build tsconfig.build.json --force",
