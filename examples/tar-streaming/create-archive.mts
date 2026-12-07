@@ -42,5 +42,5 @@ const tarBytes = new ResolveToEventReadableStream((resolver) => {
   .pipeThrough(new EventToBinaryTransformStream())
   .pipeThrough(new CompressionStream("gzip"));
 
-await pipeline(Readable.fromWeb(tarBytes), createWriteStream(outputPath));
+await pipeline(Readable.from(tarBytes), createWriteStream(outputPath));
 console.log(`Created ${outputPath} (8 MiB generated entry, gzip-compressed).`);
