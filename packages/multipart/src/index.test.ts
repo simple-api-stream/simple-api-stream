@@ -2,17 +2,19 @@ import { describe, expect, it } from "vitest";
 import { ResponseStreamError } from "@simple-api-stream/core";
 import * as json from "@simple-api-stream/json";
 import {
+  EndDocumentEvent as EndDocumentEventClass,
+  PartBodyEvent as PartBodyEventClass,
+  PartResponseEvent as PartResponseEventClass,
+  StartDocumentEvent as StartDocumentEventClass,
+} from "./event/index.js";
+import {
   BinaryToEventTransformStream,
   BinaryToEventWritableStream,
-  EndDocumentEventClass,
   EventToBinaryTransformStream,
   EventToResponseTransformStream,
   MULTIPART_DOCUMENT_KIND,
-  PartBodyEventClass,
-  PartResponseEventClass,
   ResolveToEventReadableStream,
   ResponseToEventTransformStream,
-  StartDocumentEventClass,
   extractBoundary,
   parseContentDisposition,
   parseResponse,

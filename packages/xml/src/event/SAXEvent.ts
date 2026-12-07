@@ -1,6 +1,13 @@
-import { SAEvent } from "@simple-api-stream/core";
-
 /**
  * Base class for SAX (Simple API for XML) events.
  */
-export const SAXEvent = SAEvent;
+export class SAXEvent<T extends string> {
+  name: T;
+  /**
+   * Creates a new `SAXEvent`.
+   * @param name Event name discriminant.
+   */
+  constructor(name: T) {
+    this.name = name;
+  }
+}

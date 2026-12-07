@@ -11,6 +11,11 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
   - Added new streaming `application/x-www-form-urlencoded` (SAU = Simple API for URL-encoded) package with `BinaryToEventParser` (WHATWG URL Standard compliant byte-level incremental parser supporting chunk-split `%XX` / multi-byte UTF-8, `plusAsSpace`, `strict`, `stripLeadingQuestionMark`, `encoding` / `decoder`, `maxEntries` / `maxKeyBytes` / `maxValueBytes`, and `skipDocument`), `BinaryToEventTransformStream`, `BinaryToEventWritableStream`, `EventToBinaryTransformStream` (`spaceAsPlus`, `omitEmptyEquals`, `summarize`), `ResolveToEventReadableStream`, and `parseResponse` (validating `Content-Type` and extracting `charset`).
   - Added type-safe `mode` switching (`"entries"` default `[string, string]` O(1) streaming with optional `mapEntry`, `"urlSearchParams"`, and `"object"` with `duplicates: "auto" | "array" | "last" | "first"`) on `EventToObjectTransformStream`, `ObjectToEventTransformStream`, and `parseResponse`.
 
+**Deprecated**:
+
+- `@simple-api-stream/core`: Deprecated the public event class re-exports (`SAEvent`, `StartDocumentEvent`, `EndDocumentEvent`, `ErrorEvent`, `CommentEvent`, and `SA_*_EVENT_TYPE` constants) in `src/index.ts`; all format packages now implement their own internal event classes against the shared `@simple-api-stream/core` event interfaces.
+- `@simple-api-stream/multipart`: Deprecated the public event class re-exports (`MultipartEvent` and `*EventClass`) in `src/index.ts`.
+
 ## [2.1.1] - 2026-12-03
 
 **Changed**:

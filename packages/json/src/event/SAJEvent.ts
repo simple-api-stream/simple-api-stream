@@ -1,6 +1,13 @@
-import { SAEvent } from "@simple-api-stream/core";
-
 /**
  * Base class for SAJ (Simple API for JSON) events.
  */
-export const SAJEvent = SAEvent;
+export class SAJEvent<T extends string> {
+  name: T;
+  /**
+   * Creates a new `SAJEvent`.
+   * @param name Event name discriminant.
+   */
+  constructor(name: T) {
+    this.name = name;
+  }
+}

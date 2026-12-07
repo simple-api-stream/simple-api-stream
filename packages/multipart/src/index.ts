@@ -11,14 +11,22 @@ export type {
 } from "./event-interface/index.js";
 
 export {
+  /** @deprecated Internal event class; will be removed from public exports in a future major release. Use `EndDocumentEvent` / `ResolveToEventReadableStream` instead. */
   EndDocumentEvent as EndDocumentEventClass,
+  /** @deprecated Internal event class; will be removed from public exports in a future major release. Use `EndPartEvent` / `ResolveToEventReadableStream` instead. */
   EndPartEvent as EndPartEventClass,
   MULTIPART_DOCUMENT_KIND,
+  /** @deprecated Internal event base class; will be removed from public exports in a future major release. */
   MultipartEvent,
+  /** @deprecated Internal event class; will be removed from public exports in a future major release. Use `PartBodyEvent` / `ResolveToEventReadableStream` instead. */
   PartBodyEvent as PartBodyEventClass,
+  /** @deprecated Internal event class; will be removed from public exports in a future major release. Use `PartHeaderEvent` / `ResolveToEventReadableStream` instead. */
   PartHeaderEvent as PartHeaderEventClass,
+  /** @deprecated Internal event class; will be removed from public exports in a future major release. Use `PartResponseEvent` instead. */
   PartResponseEvent as PartResponseEventClass,
+  /** @deprecated Internal event class; will be removed from public exports in a future major release. Use `StartDocumentEvent` / `ResolveToEventReadableStream` instead. */
   StartDocumentEvent as StartDocumentEventClass,
+  /** @deprecated Internal event class; will be removed from public exports in a future major release. Use `StartPartEvent` / `ResolveToEventReadableStream` instead. */
   StartPartEvent as StartPartEventClass,
 } from "./event/index.js";
 
