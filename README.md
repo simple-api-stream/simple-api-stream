@@ -1170,7 +1170,7 @@ On Windows, you can also bootstrap Git, Node.js LTS (`>= 24`), Visual Studio Cod
 winget configure -f .\.config\configuration.winget
 ```
 
-- Packages live under `packages/core`, `packages/json`, `packages/xml`, `packages/csv`, `packages/toml`, `packages/ini`, `packages/yaml`, and `packages/sse`; tests are colocated as `*.test.ts`.
+- Packages live under `packages/*` (`core`, `json`, `xml`, `csv`, `toml`, `ini`, `yaml`, `sse`, `cbor`, `msgpack`, `multipart`, `bson`, `protobuf`, `urlencoded`); unit tests are colocated as `*.test.ts`.
 - Relative imports use explicit `.js` extensions (`moduleResolution: "NodeNext"`).
 
 ## 🔗 See Also
@@ -1183,6 +1183,11 @@ winget configure -f .\.config\configuration.winget
 - **INI**: [INI file (Wikipedia)](https://en.wikipedia.org/wiki/INI_file)
 - **YAML**: [YAML 1.2.2 Specification](https://yaml.org/spec/1.2.2/), [YAML 1.2 Core Schema](https://yaml.org/spec/1.2.2/#103-core-schema), [RFC 9512 (`application/yaml`)](https://datatracker.ietf.org/doc/html/rfc9512)
 - **SSE**: [WHATWG HTML Living Standard — Server-Sent Events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
+- **CBOR**: [RFC 8949 (CBOR)](https://datatracker.ietf.org/doc/html/rfc8949), [RFC 8742 (CBOR Sequences)](https://datatracker.ietf.org/doc/html/rfc8742)
+- **MessagePack**: [MessagePack Specification](https://github.com/msgpack/msgpack/blob/master/spec.md)
+- **Multipart**: [RFC 2046 (MIME Media Types — Multipart)](https://datatracker.ietf.org/doc/html/rfc2046#section-5.1), [RFC 7578 (`multipart/form-data`)](https://datatracker.ietf.org/doc/html/rfc7578)
+- **BSON**: [BSON Specification 1.1](https://bsonspec.org/spec.html), [MongoDB Extended JSON v2](https://www.mongodb.com/docs/manual/reference/mongodb-extended-json/)
+- **Protobuf**: [Protocol Buffers Encoding (Binary Wire Format)](https://protobuf.dev/programming-guides/encoding/)
 - **URL-encoded**: [WHATWG URL Standard — `application/x-www-form-urlencoded`](https://url.spec.whatwg.org/#application/x-www-form-urlencoded)
 
 ## 📄 License

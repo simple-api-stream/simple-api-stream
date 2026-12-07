@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
@@ -5,6 +7,10 @@ import json from "@eslint/json";
 import markdown from "@eslint/markdown";
 import { defineConfig, globalIgnores } from "eslint/config";
 import stylistic from "@stylistic/eslint-plugin";
+
+const workspacePackageCount = readdirSync(resolve(import.meta.dirname, "packages"), { withFileTypes: true })
+  .filter(entry => entry.isDirectory())
+  .length;
 
 export default defineConfig([
   globalIgnores([
@@ -31,7 +37,7 @@ export default defineConfig([
             "vitest.config.ts",
             "packages/*/vite.config.js",
           ],
-          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 20,
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: workspacePackageCount + 4,
         },
       },
     },

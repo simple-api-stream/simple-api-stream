@@ -44,3 +44,25 @@ jobs:
         uses: davelosert/vitest-coverage-report-action@v2
         with:
           threshold-icons: "{0: '🔴', 80: '🟠', 90: '🟡', 100: '🟢'}"
+
+  docs-lint:
+    name: Lint documentation
+    permissions:
+      contents: read
+    if: |
+      github.event.pull_request.draft == false
+      && startsWith(github.head_ref, 'doc')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: 'npm'
+          cache-dependency-path: '**/package-lock.json'
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint Markdown
+        run: npx eslint --flag unstable_native_nodejs_ts_config "**/*.md"

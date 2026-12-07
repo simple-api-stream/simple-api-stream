@@ -45,17 +45,15 @@ Guidelines and conventions for AI coding agents (and contributors) working in th
 
 ## 4. Checklist for Adding a New Package
 
-When adding `packages/<name>`, update all of the following:
+Workspace build order (`utils/build.ts`), Vitest `resolve.alias` (`vitest.config.ts`), and ESLint default-project limits (`eslint.config.mts`) are discovered automatically from `packages/*/package.json`. When adding `packages/<name>`, update:
 
 1. `packages/<name>/`: `package.json`, `tsconfig.json`, `tsconfig.build.json`, `vite.config.js`, `LICENSE`, `README.md`, and `src/**` (including colocated `*.test.ts`).
-2. Root `package.json`: append `&& npm run build -w @simple-api-stream/<name>` to `"build"` (after `@simple-api-stream/core`) and update `"description"`.
+2. Root `package.json`: update `"description"` if appropriate.
 3. Root `tsconfig.json`: add `{ "path": "./packages/<name>/tsconfig.build.json" }` to `"references"`.
-4. `vitest.config.ts`: add `@simple-api-stream/<name>` (and any subpath exports) to `resolve.alias`.
-5. `eslint.config.mts`: ensure `maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING` is at least `(<number of packages> + 2)`.
-6. `utils/smoke-test.ts`: register `<name>` in `packages` and add ESM, CJS `require()`, and `.d.ts` typecheck coverage.
-7. `.github/workflows/publish.yml`: add `@simple-api-stream/<name>` to the `packages` array.
-8. `README.md` & `CHANGELOG.md`: document the new package in root `README.md` and under `## [Unreleased]` in `CHANGELOG.md`.
-9. Run `npm install` to link the new workspace and update `package-lock.json`.
+4. `utils/smoke-test.ts`: register `<name>` in `packages` and add ESM, CJS `require()`, and `.d.ts` typecheck coverage.
+5. `.github/workflows/publish.yml`: add `@simple-api-stream/<name>` to the `packages` array.
+6. `README.md` & `CHANGELOG.md`: document the new package in root `README.md` and under `## [Unreleased]` in `CHANGELOG.md`.
+7. Run `npm install` to link the new workspace and update `package-lock.json`.
 
 ## 5. Verification Commands
 
