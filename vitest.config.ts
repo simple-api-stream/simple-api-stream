@@ -92,6 +92,10 @@ export default defineConfig({
         find: "@simple-api-stream/protobuf",
         replacement: resolve(import.meta.dirname, "packages/protobuf/src/index.ts"),
       },
+      {
+        find: "@simple-api-stream/urlencoded",
+        replacement: resolve(import.meta.dirname, "packages/urlencoded/src/index.ts"),
+      },
     ],
   },
   test: {

@@ -42,6 +42,9 @@
     },
     {
       "path": "./packages/protobuf/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/urlencoded/tsconfig.build.json"
     }
   ]
 }

@@ -1,0 +1,60 @@
+{
+  "name": "@simple-api-stream/urlencoded",
+  "version": "2.1.1",
+  "description": "Streaming application/x-www-form-urlencoded (SAU) parser, serializer, object converters, and Fetch Response/Request helper built on the Web Streams API",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@simple-api-stream/core": "^2.1.0"
+  },
+  "scripts": {
+    "build": "vite build && tsc --build tsconfig.build.json --force",
+    "typecheck": "tsc --noEmit",
+    "clean": "node ../../utils/remove.ts -- -f ./dist -f ./tsconfig.build.tsbuildinfo",
+    "prepack": "node -e \"require('node:fs').cpSync('../../CHANGELOG.md', 'CHANGELOG.md')\"",
+    "postpack": "node ../../utils/remove.ts -- -f ./CHANGELOG.md"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simple-api-stream/simple-api-stream.git",
+    "directory": "packages/urlencoded"
+  },
+  "keywords": [
+    "urlencoded",
+    "x-www-form-urlencoded",
+    "form",
+    "querystring",
+    "URLSearchParams",
+    "SAU",
+    "stream",
+    "web streams",
+    "TransformStream",
+    "parser"
+  ],
+  "author": "juners",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.x"
+  },
+  "bugs": {
+    "url": "https://github.com/simple-api-stream/simple-api-stream/issues"
+  },
+  "homepage": "https://github.com/simple-api-stream/simple-api-stream#readme"
+}

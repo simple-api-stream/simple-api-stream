@@ -22,6 +22,7 @@ const packages = [
   "multipart",
   "bson",
   "protobuf",
+  "urlencoded",
 ];
 
 function runNpm(args: string[], cwd: string, cacheDir: string): string {
@@ -94,6 +95,7 @@ import * as msgpack from "@simple-api-stream/msgpack";
 import * as multipart from "@simple-api-stream/multipart";
 import * as bson from "@simple-api-stream/bson";
 import * as protobuf from "@simple-api-stream/protobuf";
+import * as urlencoded from "@simple-api-stream/urlencoded";
 
 import * as bsonJson from "@simple-api-stream/bson/json";
 import * as cborJson from "@simple-api-stream/cbor/json";
@@ -119,7 +121,7 @@ for (const [name, mod] of Object.entries({ json, xml, csv, toml, ini, yaml })) {
   assert.equal("streams" in mod, false, name + " must not export streams");
 }
 
-for (const [name, mod] of Object.entries({ cbor, msgpack, bson, protobuf })) {
+for (const [name, mod] of Object.entries({ cbor, msgpack, bson, protobuf, urlencoded })) {
   assert.equal(typeof mod.BinaryToEventTransformStream, "function", name + ".BinaryToEventTransformStream");
   assert.equal(typeof mod.EventToBinaryTransformStream, "function", name + ".EventToBinaryTransformStream");
   assert.equal(typeof mod.EventToObjectTransformStream, "function", name + ".EventToObjectTransformStream");
@@ -205,6 +207,7 @@ const specifiers = [
   "@simple-api-stream/multipart",
   "@simple-api-stream/bson",
   "@simple-api-stream/protobuf",
+  "@simple-api-stream/urlencoded",
   "@simple-api-stream/bson/json",
   "@simple-api-stream/cbor/json",
   "@simple-api-stream/csv/json",
@@ -253,6 +256,7 @@ import * as msgpack from "@simple-api-stream/msgpack";
 import * as multipart from "@simple-api-stream/multipart";
 import * as bson from "@simple-api-stream/bson";
 import * as protobuf from "@simple-api-stream/protobuf";
+import * as urlencoded from "@simple-api-stream/urlencoded";
 import { BSONEventToJSONEventTransformStream } from "@simple-api-stream/bson/json";
 import { CBOREventToJSONEventTransformStream } from "@simple-api-stream/cbor/json";
 import { CSVEventToJSONEventTransformStream } from "@simple-api-stream/csv/json";
@@ -270,6 +274,7 @@ const cborEv: cbor.StreamEvent = { name: "startMap" };
 const mpEv: msgpack.StreamEvent = { name: "startMap" };
 const bsonEv: bson.StreamEvent = { name: "startMap" };
 const pbEv: protobuf.StreamEvent = { name: "startMessage" };
+const ueEv: urlencoded.StreamEvent = { name: "entry", key: "k", value: "v" };
 const multipartEv: multipart.StreamEvent = { name: "startPart", async [Symbol.asyncDispose]() {} };
 const xmlEv: xml.StreamEvent = { name: "text", text: "x" };
 const csvEv: csv.StreamEvent = { name: "column", value: "v", index: 0 };
@@ -277,7 +282,7 @@ const tomlEv: toml.StreamEvent = { name: "table", path: ["a"] };
 const iniEv: ini.StreamEvent = { name: "entry", key: "k", value: "v" };
 
 void [
-  jsonEv, yamlEv, sseEv, cborEv, mpEv, bsonEv, pbEv, multipartEv, xmlEv, csvEv, tomlEv, iniEv,
+  jsonEv, yamlEv, sseEv, cborEv, mpEv, bsonEv, pbEv, ueEv, multipartEv, xmlEv, csvEv, tomlEv, iniEv,
   BSONEventToJSONEventTransformStream,
   CBOREventToJSONEventTransformStream,
   CSVEventToJSONEventTransformStream,
