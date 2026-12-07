@@ -1,4 +1,5 @@
 import type { SAUEventInterface } from "./event-interface/index.js";
+import { encodeUrlEncodedEntryBytes } from "./encodeEntry.js";
 
 /**
  * Error thrown by `EventToBinaryTransformStream` when an invalid SAU event sequence is encountered.
@@ -36,47 +37,6 @@ export type EventToBinaryTransformStreamOptions = {
    */
   summarize?: boolean
 };
-
-const textEncoder = new TextEncoder();
-const HEX_UPPER = textEncoder.encode("0123456789ABCDEF");
-
-function isUnencodedByte(b: number): boolean {
-  return (
-    b === 0x2a
-    || b === 0x2d
-    || b === 0x2e
-    || (b >= 0x30 && b <= 0x39)
-    || (b >= 0x41 && b <= 0x5a)
-    || b === 0x5f
-    || (b >= 0x61 && b <= 0x7a)
-  );
-}
-
-function encodeComponent(text: string, spaceAsPlus: boolean): Uint8Array {
-  const utf8 = textEncoder.encode(text);
-  let outLen = 0;
-  for (let i = 0; i < utf8.byteLength; i++) {
-    const b = utf8[i];
-    outLen += (isUnencodedByte(b) || (spaceAsPlus && b === 0x20)) ? 1 : 3;
-  }
-  const out = new Uint8Array(outLen);
-  let pos = 0;
-  for (let i = 0; i < utf8.byteLength; i++) {
-    const b = utf8[i];
-    if (isUnencodedByte(b)) {
-      out[pos++] = b;
-    }
-    else if (spaceAsPlus && b === 0x20) {
-      out[pos++] = 0x2b;
-    }
-    else {
-      out[pos++] = 0x25;
-      out[pos++] = HEX_UPPER[b >> 4];
-      out[pos++] = HEX_UPPER[b & 0x0f];
-    }
-  }
-  return out;
-}
 
 function concatBytes(chunks: Uint8Array[]): Uint8Array {
   let total = 0;
@@ -144,22 +104,7 @@ export class EventToBinaryTransformStream extends TransformStream<SAUEventInterf
             flushBuffer(controller);
             return;
           case "entry": {
-            const keyBytes = encodeComponent(event.key, spaceAsPlus);
-            const includeEquals = !(event.value === "" && (omitEmptyEquals || event.hasValue === false));
-            const valueBytes = includeEquals ? encodeComponent(event.value, spaceAsPlus) : null;
-            const prefixLen = entryIndex > 0 ? 1 : 0;
-            const totalLen = prefixLen + keyBytes.byteLength + (valueBytes ? 1 + valueBytes.byteLength : 0);
-            const out = new Uint8Array(totalLen);
-            let offset = 0;
-            if (prefixLen === 1) {
-              out[offset++] = 0x26;
-            }
-            out.set(keyBytes, offset);
-            offset += keyBytes.byteLength;
-            if (valueBytes) {
-              out[offset++] = 0x3d;
-              out.set(valueBytes, offset);
-            }
+            const out = encodeUrlEncodedEntryBytes(event, entryIndex, spaceAsPlus, omitEmptyEquals);
             entryIndex += 1;
             emit(out, controller);
           }

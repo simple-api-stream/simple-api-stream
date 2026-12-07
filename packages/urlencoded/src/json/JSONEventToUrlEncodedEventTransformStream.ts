@@ -29,6 +29,8 @@ export type JSONEventToUrlEncodedEventTransformStreamOptions = {
   unSupported?: "ignore" | "error" | ObjectToEventUnsupportedHandler
 };
 
+function noop(): void {}
+
 /**
  * A `TransformStream` that converts SAJ (Simple API for JSON) events into SAU (Simple API for URL-encoded) events.
  */
@@ -75,7 +77,7 @@ export class JSONEventToUrlEncodedEventTransformStream extends TransformStream<S
                 controller_.enqueue(step.value);
               }
             })();
-            entryPump.catch(() => {});
+            entryPump.catch(noop);
             for (const item of value) {
               await entryWriter.write(item as UrlEncodedEntryInput);
             }
@@ -84,11 +86,11 @@ export class JSONEventToUrlEncodedEventTransformStream extends TransformStream<S
           }
         }
         catch (err: unknown) {
-          await reader.cancel(err).catch(() => {});
+          await reader.cancel(err).catch(noop);
           throw err;
         }
       })();
-      pump.catch(() => {});
+      pump.catch(noop);
 
       super({
         start(controller) {
@@ -123,7 +125,7 @@ export class JSONEventToUrlEncodedEventTransformStream extends TransformStream<S
         controller_.enqueue(value);
       }
     })();
-    pump.catch(() => {});
+    pump.catch(noop);
 
     super({
       start(controller) {

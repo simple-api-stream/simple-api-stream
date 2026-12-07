@@ -125,10 +125,7 @@ export class SSEEventToJSONEventTransformStream extends TransformStream<SSEEvent
             onValue: enqueue,
             onComment: enqueue,
             onError: (err: unknown) => {
-              throw new SSEEventToJSONEventTransformStreamError(
-                err instanceof Error ? err.message : String(err),
-                { cause: err },
-              );
+              throw new SSEEventToJSONEventTransformStreamError("Invalid JSON in SSE data payload", { cause: err });
             },
           },
         });

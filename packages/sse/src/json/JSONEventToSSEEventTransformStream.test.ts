@@ -66,4 +66,22 @@ describe("JSONEventToSSEEventTransformStream", () => {
       { name: "endMap" },
     ]);
   });
+
+  it("propagates errors in both payload and message modes", async () => {
+    await expect(
+      Array.fromAsync(
+        streamFrom([{ name: "endMap" as const }]).pipeThrough(
+          new JSONEventToSSEEventTransformStream(),
+        ),
+      ),
+    ).rejects.toThrow();
+
+    await expect(
+      Array.fromAsync(
+        streamFrom([{ invalid: 1 }])
+          .pipeThrough(new JSONObjectToEventTransformStream())
+          .pipeThrough(new JSONEventToSSEEventTransformStream({ mode: "message" })),
+      ),
+    ).rejects.toThrow(/data/);
+  });
 });

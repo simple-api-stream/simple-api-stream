@@ -1,8 +1,6 @@
 import type { SAUEventInterface } from "./event-interface/index.js";
-import {
-  EventToBinaryTransformStream,
-  type EventToBinaryTransformStreamOptions,
-} from "./EventToBinaryTransformStream.js";
+import { encodeUrlEncodedEntryBytes } from "./encodeEntry.js";
+import type { EventToBinaryTransformStreamOptions } from "./EventToBinaryTransformStream.js";
 
 /**
  * Configuration options for `EventToTextTransformStream`.
@@ -37,46 +35,59 @@ export class EventToTextTransformStream extends TransformStream<SAUEventInterfac
    * @param options Optional serializer configuration (`spaceAsPlus`, `omitEmptyEquals`, `summarize`).
    */
   constructor(options?: EventToTextTransformStreamOptions) {
-    const binary = new EventToBinaryTransformStream(options);
-    const writer = binary.writable.getWriter();
-    const reader = binary.readable.getReader();
+    const spaceAsPlus = options?.spaceAsPlus ?? true;
+    const omitEmptyEquals = options?.omitEmptyEquals ?? false;
+    const summarize = options?.summarize ?? false;
+    let inDocument = false;
+    let entryIndex = 0;
+    const buffer: string[] = [];
 
-    let controller_!: TransformStreamDefaultController<string>;
-    const pump = (async () => {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        controller_.enqueue(asciiDecoder.decode(value));
+    const emit = (text: string, controller: TransformStreamDefaultController<string>): void => {
+      if (summarize) {
+        buffer.push(text);
       }
-    })();
-    pump.catch(() => {});
+      else {
+        controller.enqueue(text);
+      }
+    };
+
+    const flushBuffer = (controller: TransformStreamDefaultController<string>): void => {
+      if (summarize && buffer.length > 0) {
+        controller.enqueue(buffer.join(""));
+        buffer.length = 0;
+      }
+    };
 
     super({
-      start(controller) {
-        controller_ = controller;
+      transform(event, controller) {
+        switch (event.name) {
+          case "startDocument":
+            if (inDocument) {
+              throw new EventToTextTransformStreamError("Unexpected startDocument while already in document");
+            }
+            inDocument = true;
+            entryIndex = 0;
+            return;
+          case "endDocument":
+            if (!inDocument) {
+              throw new EventToTextTransformStreamError("Unexpected endDocument outside document");
+            }
+            inDocument = false;
+            entryIndex = 0;
+            flushBuffer(controller);
+            return;
+          case "entry": {
+            const bytes = encodeUrlEncodedEntryBytes(event, entryIndex, spaceAsPlus, omitEmptyEquals);
+            entryIndex += 1;
+            emit(asciiDecoder.decode(bytes), controller);
+          }
+        }
       },
-      async transform(chunk) {
-        try {
-          await writer.write(chunk);
+      flush(controller) {
+        if (inDocument) {
+          throw new EventToTextTransformStreamError("Unexpected end of stream before endDocument");
         }
-        catch (err: unknown) {
-          throw new EventToTextTransformStreamError(
-            err instanceof Error ? err.message : String(err),
-            { cause: err },
-          );
-        }
-      },
-      async flush() {
-        try {
-          await writer.close();
-          await pump;
-        }
-        catch (err: unknown) {
-          throw new EventToTextTransformStreamError(
-            err instanceof Error ? err.message : String(err),
-            { cause: err },
-          );
-        }
+        flushBuffer(controller);
       },
     });
   }

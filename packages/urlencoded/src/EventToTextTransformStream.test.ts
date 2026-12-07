@@ -38,6 +38,15 @@ describe("EventToTextTransformStream (urlencoded)", () => {
   it("wraps invalid event sequence errors in EventToTextTransformStreamError", async () => {
     await expect(
       Array.fromAsync(
+        streamFrom<SAUEventInterface>([
+          { name: "startDocument", kind: "urlencoded" },
+          { name: "startDocument", kind: "urlencoded" },
+        ]).pipeThrough(new EventToTextTransformStream()),
+      ),
+    ).rejects.toBeInstanceOf(EventToTextTransformStreamError);
+
+    await expect(
+      Array.fromAsync(
         streamFrom<SAUEventInterface>([{ name: "endDocument" }]).pipeThrough(
           new EventToTextTransformStream(),
         ),

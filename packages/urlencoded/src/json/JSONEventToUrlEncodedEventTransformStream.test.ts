@@ -42,5 +42,13 @@ describe("JSONEventToUrlEncodedEventTransformStream", () => {
           .pipeThrough(new JSONEventToUrlEncodedEventTransformStream({ mode: "entries" })),
       ),
     ).rejects.toBeInstanceOf(ObjectToEventTransformStreamError);
+
+    await expect(
+      Array.fromAsync(
+        streamFrom([[1, 2]])
+          .pipeThrough(new JSONObjectToEventTransformStream())
+          .pipeThrough(new JSONEventToUrlEncodedEventTransformStream()),
+      ),
+    ).rejects.toBeInstanceOf(ObjectToEventTransformStreamError);
   });
 });

@@ -60,5 +60,21 @@ describe("UrlEncodedEventToJSONEventTransformStream", () => {
       { name: "endArray" },
       { name: "endArray" },
     ]);
+
+    // Standalone endDocument in entries mode is ignored cleanly, and object mode propagates invalid sequences
+    const strayEnd = await Array.fromAsync(
+      streamFrom([{ name: "endDocument" as const }]).pipeThrough(
+        new UrlEncodedEventToJSONEventTransformStream({ mode: "entries" }),
+      ),
+    );
+    expect(strayEnd).toEqual([]);
+
+    await expect(
+      Array.fromAsync(
+        streamFrom([{ name: "endDocument" as const }]).pipeThrough(
+          new UrlEncodedEventToJSONEventTransformStream(),
+        ),
+      ),
+    ).rejects.toThrow();
   });
 });

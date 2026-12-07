@@ -68,7 +68,6 @@ export class UrlEncodedEventToJSONEventTransformStream extends TransformStream<S
       };
 
       const closeArray = (controller: TransformStreamDefaultController<SAJEventInterface>): void => {
-        if (!arrayStarted) return;
         arrayStarted = false;
         controller.enqueue({ name: "endArray" });
         if (makeDocument) controller.enqueue({ name: "endDocument" });
@@ -83,7 +82,9 @@ export class UrlEncodedEventToJSONEventTransformStream extends TransformStream<S
               return;
             case "endDocument":
               inDocument = false;
-              closeArray(controller);
+              if (arrayStarted) {
+                closeArray(controller);
+              }
               return;
             case "entry":
               openArray(controller);
