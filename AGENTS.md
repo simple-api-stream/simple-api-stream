@@ -45,7 +45,7 @@ Guidelines and conventions for AI coding agents (and contributors) working in th
   - Place unit tests next to each implementation file (`Foo.ts` ↔ `Foo.test.ts`) to match the file-nesting rules in `simple-api-stream.code-workspace`.
   - Split tests per module/stream rather than putting everything into a single `index.test.ts` (keep `index.test.ts` for cross-stream round-trip/integration tests).
   - Avoid calling `ReadableStream.from(...)` directly in `.test.ts` files without a helper—it is not in the default TypeScript DOM lib and fails `tsc --noEmit`.
-- **100% line coverage**: CI enforces `--coverage.thresholds.lines=100` across the repository. Avoid dead code and cover all error/edge branches.
+- **100% line coverage**: CI enforces `--coverage.thresholds.lines=100` across measured package source files (`vitest.config.ts` excludes `utils/**/*.ts`, `packages/*/vite.config.ts`, and `examples/**`). Avoid dead code and cover all error/edge branches.
 
 ## 4. Checklist for Adding a New Package
 
