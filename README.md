@@ -1,6 +1,6 @@
 # simple-api-stream
 
-Streaming utilities for **incremental JSON, XML, CSV, TOML, INI, YAML, SSE, CBOR, MessagePack, Multipart, BSON, Protobuf wire-format, and URL-encoded (`application/x-www-form-urlencoded`) processing** built on the [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Streams_API).
+Streaming utilities for **incremental JSON, XML, CSV, TOML, INI, YAML, SSE, CBOR, MessagePack, Multipart, BSON, Protobuf wire-format, URL-encoded (`application/x-www-form-urlencoded`), and TAR archive processing** built on the [Web Streams API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Streams_API).
 
 Text and binary streams are parsed chunk by chunk into a flat sequence of **events**: SAJ (Simple API for JSON) for JSON, SAX (Simple API for XML) for XML, SAC (Simple API for CSV) for CSV, SAT (Simple API for TOML) for TOML, SAI (Simple API for INI) for INI, SAY (Simple API for YAML) for YAML, SSE events for Server-Sent Events (`text/event-stream`), SACB (Simple API for CBOR) for CBOR / CBOR Sequences, SAMP (Simple API for MessagePack) for MessagePack, multipart events for RFC 2046 / RFC 7578 multipart streams, SAB (Simple API for BSON) for BSON 1.1, and SAPB (Simple API for Protobuf) for Protocol Buffers wire-format streams. You can consume the events directly, rebuild JavaScript objects from them, or turn them back into text/binary. Because every component is a standard `ReadableStream` / `WritableStream` / `TransformStream`, the pieces compose with `pipeThrough()` / `pipeTo()` and respect backpressure.
 
@@ -58,6 +58,7 @@ for await (const obj of objects) {
 | [`@simple-api-stream/bson`](./packages/bson) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/bson)](https://www.npmjs.com/package/@simple-api-stream/bson) | Streaming BSON 1.1 (SAB) binary parser (with `multiple: true` for `.bson` dumps), object converters (with `BSONObjectId`, `BSONDecimal128`, `BSONBinary`, `BSONTimestamp`, etc.), serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional Extended JSON v2 bridge (`@simple-api-stream/bson/json`) |
 | [`@simple-api-stream/protobuf`](./packages/protobuf) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/protobuf)](https://www.npmjs.com/package/@simple-api-stream/protobuf) | Streaming Protocol Buffers wire-format (SAPB) binary parser (with `delimited: true` for varint length-prefixed streams), schema-less wire object converters, serializer, imperative builder, wire helpers (ZigZag, fixed32/64, packed), and Fetch `Response` helper (`parseResponse`) |
 | [`@simple-api-stream/urlencoded`](./packages/urlencoded) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/urlencoded)](https://www.npmjs.com/package/@simple-api-stream/urlencoded) | Streaming `application/x-www-form-urlencoded` (SAU) binary & text parsers (WHATWG URL Standard compliant, with `maxEntries`/`maxKeyBytes`/`maxValueBytes`, `strict`, `encoding`, `stripLeadingQuestionMark`), `[key, value]` / `URLSearchParams` / object converters, serializers, imperative builder, Fetch `Response`/`Request` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/urlencoded/json`) |
+| [`@simple-api-stream/tar`](./packages/tar) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/tar)](https://www.npmjs.com/package/@simple-api-stream/tar) | Streaming TAR (POSIX USTAR / PAX / GNU) binary parser & serializer with pull-driven per-entry `ReadableStream` bodies, `await using` (`AsyncDisposable`) cleanup, `TarEntry` / buffered converters, imperative builder, `normalizeTarPath` path-traversal guard, and Fetch `Response`/`Request` helper (`parseResponse`) with automatic `.tar.gz` (`.tgz`) gzip decompression |
 
 All packages are published under the [@simple-api-stream](https://www.npmjs.com/org/simple-api-stream) npm organization.
 
@@ -206,6 +207,14 @@ flowchart LR
     SAU -- EventToBinaryTransformStream / EventToTextTransformStream --> UE2["x-www-form-urlencoded binary / text"]
     UE -- BinaryToEventWritableStream / TextToEventWritableStream --> HUE["EventHandler callbacks"]
   end
+  subgraph TAR
+    TB["TAR / TAR.GZ binary"] -- BinaryToEventTransformStream --> TAREV["TAR events (Entry + ReadableStream body)"]
+    TOBJ0["TarEntryInput"] -- ObjectToEventTransformStream --> TAREV
+    RTAR["ResolveToEventReadableStream (imperative)"] --> TAREV
+    TAREV -- EventToObjectTransformStream --> TOBJ2["TarEntry / TarBufferedEntry"]
+    TAREV -- EventToBinaryTransformStream --> TB2["TAR binary"]
+    TB -- BinaryToEventWritableStream --> HTAR["EventHandler callbacks"]
+  end
 ```
 
 ## ✨ Features
@@ -327,6 +336,13 @@ flowchart LR
 | | [`parseResponse<T>`](./packages/urlencoded/src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`[string, string]` tuples or mapped `T`) |
 | | [`UrlEncodedEventToJSONEventTransformStream`](./packages/urlencoded/src/json/UrlEncodedEventToJSONEventTransformStream.ts) (`./json`) | `TransformStream` | SAU events | SAJ events (`mode: "object"` or O(1) `"entries"` tuple array) |
 | | [`JSONEventToUrlEncodedEventTransformStream`](./packages/urlencoded/src/json/JSONEventToUrlEncodedEventTransformStream.ts) (`./json`) | `TransformStream` | SAJ events | SAU events (`mode: "object"` or `"entries"`) |
+| **`@simple-api-stream/tar`** | [`BinaryToEventTransformStream`](./packages/tar/src/BinaryToEventTransformStream.ts) | `TransformStream` | TAR binary (`Uint8Array` chunks) | [`StreamEvent`](./packages/tar/src/event-interface/index.ts) (`Entry` with pull-driven `ReadableStream` body, `AsyncDisposable`) |
+| | [`BinaryToEventWritableStream`](./packages/tar/src/BinaryToEventWritableStream.ts) | `WritableStream` | TAR binary (`Uint8Array` chunks) | Calls an [`EventHandler`](./packages/tar/src/interface/index.ts) (auto-disposes unread bodies) |
+| | [`EventToObjectTransformStream<T>`](./packages/tar/src/EventToObjectTransformStream.ts) | `TransformStream` | TAR events | Streaming `TarEntry` (`.bytes()`/`.text()`/`.json()`, `AsyncDisposable`) or `TarBufferedEntry` (`mode: "buffered"`) |
+| | [`ObjectToEventTransformStream`](./packages/tar/src/ObjectToEventTransformStream.ts) | `TransformStream` | `TarEntryInput` (`string`, `Uint8Array`, or `ReadableStream` with `size`) | TAR events |
+| | [`EventToBinaryTransformStream`](./packages/tar/src/EventToBinaryTransformStream.ts) | `TransformStream` | TAR events | 512-byte-aligned TAR binary (`Uint8Array`, auto PAX headers) |
+| | [`ResolveToEventReadableStream`](./packages/tar/src/ResolveToEventReadableStream.ts) | `ReadableStream` | Method calls ([`EventResolver`](./packages/tar/src/interface/index.ts): `.file()`, `.directory()`, `.symlink()`) | TAR events |
+| | [`parseResponse<T>`](./packages/tar/src/parseResponse.ts) | Helper function | Fetch `Response` / `Request` (`ResponseLike`) | `ReadableStream<T>` (`TarEntry` / `TarBufferedEntry`, auto-decompresses `.tar.gz` / `.tgz`) |
 
 ---
 
@@ -371,6 +387,9 @@ npm install @simple-api-stream/protobuf
 
 # Install URL-encoded (application/x-www-form-urlencoded) streaming utilities
 npm install @simple-api-stream/urlencoded
+
+# Install TAR / TAR.GZ streaming utilities
+npm install @simple-api-stream/tar
 ```
 
 > `@simple-api-stream/core` is listed under `dependencies` of each format package and is installed automatically — you only need to install `@simple-api-stream/core` directly if you are building a custom format parser or importing the shared base event classes directly.
@@ -1182,7 +1201,7 @@ On Windows, you can also bootstrap Git, Node.js LTS (`>= 24`), Visual Studio Cod
 winget configure -f .\.config\configuration.winget
 ```
 
-- Packages live under `packages/*` (`core`, `json`, `xml`, `csv`, `toml`, `ini`, `yaml`, `sse`, `cbor`, `msgpack`, `multipart`, `bson`, `protobuf`, `urlencoded`); unit tests are colocated as `*.test.ts`.
+- Packages live under `packages/*` (`core`, `json`, `xml`, `csv`, `toml`, `ini`, `yaml`, `sse`, `cbor`, `msgpack`, `multipart`, `bson`, `protobuf`, `urlencoded`, `tar`); unit tests are colocated as `*.test.ts`.
 - Relative imports use explicit `.js` extensions (`moduleResolution: "NodeNext"`).
 
 ## 🔗 See Also
@@ -1201,6 +1220,7 @@ winget configure -f .\.config\configuration.winget
 - **BSON**: [BSON Specification 1.1](https://bsonspec.org/spec.html), [MongoDB Extended JSON v2](https://www.mongodb.com/docs/manual/reference/mongodb-extended-json/)
 - **Protobuf**: [Protocol Buffers Encoding (Binary Wire Format)](https://protobuf.dev/programming-guides/encoding/)
 - **URL-encoded**: [WHATWG URL Standard — `application/x-www-form-urlencoded`](https://url.spec.whatwg.org/#application/x-www-form-urlencoded)
+- **TAR**: [POSIX.1-2001 `pax` Archive Format](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/pax.html), [GNU Tar Archive Format](https://www.gnu.org/software/tar/manual/html_node/Standard.html), [WHATWG Compression Streams Standard](https://compression.spec.whatwg.org/)
 
 ## 📄 License
 

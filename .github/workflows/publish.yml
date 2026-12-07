@@ -59,6 +59,7 @@ jobs:
             @simple-api-stream/bson
             @simple-api-stream/protobuf
             @simple-api-stream/urlencoded
+            @simple-api-stream/tar
           )
           failed=()
           for pkg in "${packages[@]}"; do

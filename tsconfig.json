@@ -45,6 +45,9 @@
     },
     {
       "path": "./packages/urlencoded/tsconfig.build.json"
+    },
+    {
+      "path": "./packages/tar/tsconfig.build.json"
     }
   ]
 }
