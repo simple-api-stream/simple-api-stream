@@ -33,11 +33,9 @@ export default defineConfig([
       parserOptions: {
         projectService: {
           allowDefaultProject: [
-            "eslint.config.mts",
-            "vitest.config.ts",
             "packages/*/vite.config.js",
           ],
-          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: workspacePackageCount + 4,
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: workspacePackageCount,
         },
       },
     },

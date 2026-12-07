@@ -49,7 +49,7 @@ Guidelines and conventions for AI coding agents (and contributors) working in th
 
 ## 4. Checklist for Adding a New Package
 
-Workspace build order (`utils/build.ts`) and Vitest `resolve.alias` (`vitest.config.ts`) are discovered automatically from `packages/*/package.json`. ESLint's `maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING` (`eslint.config.mts`) scales automatically with the subdirectory count under `packages/` (plus a `+ 4` buffer for root config files in `allowDefaultProject`; increase that buffer only if adding new root files to `allowDefaultProject`). When adding `packages/<name>`, update:
+Workspace build order (`utils/build.ts`) and Vitest `resolve.alias` (`vitest.config.ts`) are discovered automatically from `packages/*/package.json`. ESLint's `maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING` (`eslint.config.mts`) scales automatically with the subdirectory count under `packages/` (matching `packages/*/vite.config.js`). When adding `packages/<name>`, update:
 
 1. `packages/<name>/`: `package.json`, `tsconfig.json`, `tsconfig.build.json`, `vite.config.js`, `LICENSE`, `README.md`, and `src/**` (including colocated `*.test.ts`).
 2. Root `package.json`: update `"description"` if appropriate.
