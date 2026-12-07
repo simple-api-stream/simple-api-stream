@@ -1145,6 +1145,12 @@ npm test           # Vitest with coverage across all packages
 npm run build      # Build all @simple-api-stream/* packages (ESM + .d.ts)
 ```
 
+On Windows, you can also bootstrap Git, Node.js LTS (`>= 24`), Visual Studio Code, and `npm ci` using [WinGet Configuration](./.config/configuration.winget):
+
+```powershell
+winget configure -f .\.config\configuration.winget
+```
+
 - Packages live under `packages/core`, `packages/json`, `packages/xml`, `packages/csv`, `packages/toml`, `packages/ini`, `packages/yaml`, and `packages/sse`; tests are colocated as `*.test.ts`.
 - Relative imports use explicit `.js` extensions (`moduleResolution: "NodeNext"`).
 
