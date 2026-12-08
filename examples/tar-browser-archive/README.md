@@ -14,7 +14,8 @@ A browser-only example showing how to stage, edit, and extract individual files 
    - A lightweight `TransformStream` byte counter drives the `<progress>` bar and byte readout (`XX% (loaded / total)`) across seeding, importing, extracting, and exporting.
 3. **Export without RAM buffering (`client.ts` + `sw/sw.ts`)**:
    - **Save As… (`showSaveFilePicker()`)**: Pipes the `.tar.gz` stream directly into `FileSystemWritableFileStream` (Chrome / Edge in a top-level browser tab — embedded webviews such as IDE preview panes may block file editing).
-   - **Download via Service Worker**: Transfers the `ReadableStream` to the TypeScript Service Worker (`sw/sw.ts`, built to `/sw.js` at the root by Vite) via `postMessage(..., [stream, port2])` and serves it from a `fetch` handler as an attachment download (Chrome / Edge / Firefox / Safari 27+; falls back to a `Blob` download if transferable streams are unavailable).
+   - **Download via Service Worker**: Transfers the `ReadableStream` to the TypeScript Service Worker (`sw/sw.ts`, built to `/sw.js` at the root by Vite) via `postMessage(..., [stream, port2])` and serves it from a `fetch` handler as an attachment download (Chrome / Edge / Firefox / Safari 27+; falls back to the OPFS staging download below if transferable streams are unavailable).
+   - **Download via OPFS Staging (no Service Worker)**: Streams the `.tar.gz` output into a disk-backed OPFS staging file (`stageExportFile`), then downloads it through `URL.createObjectURL(file)` + `<a download>`. The `File` returned by `getFile()` is a lazy on-disk reference, so the browser streams it from disk without buffering the archive in RAM. Works in every OPFS-capable browser — including environments where Service Workers are unavailable (e.g. StackBlitz WebContainers) — at the cost of a two-phase export (stage fully, then download) and temporary double disk usage. Because the download lazily reads the staging file, it is **not** deleted right after the download starts; `cleanupExportStaging()` removes leftovers on the next page load instead.
 
 ## Running locally
 
@@ -24,7 +25,7 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite (typically `http://localhost:5173`) in a standard browser tab, click **Seed Sample Files**, and then click either export button.
+Open the URL printed by Vite (typically `http://localhost:5173`) in a standard browser tab, click **Seed Sample Files**, and then click any of the export buttons.
 
 ## Try it online
 
