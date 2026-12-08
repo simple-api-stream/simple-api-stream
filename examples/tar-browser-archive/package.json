@@ -1,0 +1,21 @@
+{
+  "name": "example-tar-browser-archive",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Stage files in OPFS and stream them into a .tar.gz archive via showSaveFilePicker() or a Service Worker using @simple-api-stream/tar",
+  "type": "module",
+  "engines": {
+    "node": ">=24.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@simple-api-stream/tar": "^2.2.0"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}
