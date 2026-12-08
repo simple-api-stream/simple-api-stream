@@ -1,6 +1,8 @@
 import {
   EventToBinaryTransformStream,
   ObjectToEventTransformStream,
+  normalizeTarPath,
+  parseResponse,
   type TarEntryInput,
 } from "@simple-api-stream/tar";
 
@@ -14,12 +16,40 @@ export type WorkspaceEntry = {
   lastModified: number
 };
 
+export type ExtractArchiveResult = {
+  filesExtracted: number
+  directoriesCreated: number
+  skippedEntries: number
+  totalBytes: number
+};
+
+export type ByteProgress = {
+  loaded: number
+  total: number
+  path?: string
+};
+
+function createByteCounterTransform(
+  onDelta: (deltaBytes: number) => void,
+): TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>> {
+  return new TransformStream({
+    transform(chunk, controller) {
+      onDelta(chunk.byteLength);
+      controller.enqueue(chunk);
+    },
+  });
+}
+
 type WalkedEntry =
   | { path: string, kind: "directory" }
   | { path: string, kind: "file", handle: FileSystemFileHandle };
 
 type DirectoryEntriesIterable = FileSystemDirectoryHandle & {
   entries(): AsyncIterableIterator<[string, FileSystemHandle]>
+};
+
+type MovableFileHandle = FileSystemFileHandle & {
+  move?: (destination: FileSystemDirectoryHandle, newName: string) => Promise<void>
 };
 
 /**
@@ -63,6 +93,20 @@ export async function clearWorkspace(): Promise<FileSystemDirectoryHandle> {
     }
   }
   return root.getDirectoryHandle(WORKSPACE_DIR_NAME, { create: true });
+}
+
+async function ensureDirectory(
+  workspaceDir: FileSystemDirectoryHandle,
+  relativePath: string,
+): Promise<FileSystemDirectoryHandle> {
+  const segments = normalizeRelativePath(relativePath);
+  let currentDir = workspaceDir;
+
+  for (const segment of segments) {
+    currentDir = await currentDir.getDirectoryHandle(segment, { create: true });
+  }
+
+  return currentDir;
 }
 
 async function getOrCreateFileHandle(
@@ -115,6 +159,7 @@ export async function writeGeneratedBinaryFile(
   workspaceDir: FileSystemDirectoryHandle,
   relativePath: string,
   totalBytes: number,
+  onProgress?: (progress: ByteProgress) => void,
 ): Promise<void> {
   const handle = await getOrCreateFileHandle(workspaceDir, relativePath);
   const writable = await handle.createWritable();
@@ -133,6 +178,7 @@ export async function writeGeneratedBinaryFile(
         chunk[i] = (offset + i) % 251;
       }
       offset += size;
+      onProgress?.({ loaded: offset, total: totalBytes, path: relativePath });
       controller.enqueue(chunk);
     },
   });
@@ -146,15 +192,99 @@ export async function writeGeneratedBinaryFile(
  * @param workspaceDir Root OPFS staging directory.
  * @param relativePath Relative path inside the archive.
  * @param file Local `File` to copy.
+ * @param onChunk Optional callback invoked with each chunk's byte length as it streams.
  */
 export async function copyLocalFileToWorkspace(
   workspaceDir: FileSystemDirectoryHandle,
   relativePath: string,
   file: File,
+  onChunk?: (deltaBytes: number) => void,
 ): Promise<void> {
   const handle = await getOrCreateFileHandle(workspaceDir, relativePath);
   const writable = await handle.createWritable();
-  await file.stream().pipeTo(writable);
+  const stream = onChunk
+    ? file.stream().pipeThrough(createByteCounterTransform(onChunk))
+    : file.stream();
+  await stream.pipeTo(writable);
+}
+
+/**
+ * Extracts a `.tar` or `.tar.gz` archive directly into the OPFS workspace using
+ * `@simple-api-stream/tar`'s `parseResponse()` (auto-detecting gzip via magic bytes)
+ * and `normalizeTarPath()` to guard against path traversal.
+ *
+ * @param workspaceDir Root OPFS staging directory.
+ * @param archiveFile Local `.tar`, `.tar.gz`, or `.tgz` file to unpack.
+ * @param onProgress Optional callback invoked with compressed bytes read vs. `archiveFile.size`.
+ */
+export async function extractTarArchiveToWorkspace(
+  workspaceDir: FileSystemDirectoryHandle,
+  archiveFile: File,
+  onProgress?: (progress: ByteProgress) => void,
+): Promise<ExtractArchiveResult> {
+  let filesExtracted = 0;
+  let directoriesCreated = 0;
+  let skippedEntries = 0;
+  let totalBytes = 0;
+  let readBytes = 0;
+  let currentPath: string | undefined;
+
+  const countedBody = archiveFile.stream().pipeThrough(
+    createByteCounterTransform((delta) => {
+      readBytes += delta;
+      onProgress?.({ loaded: readBytes, total: archiveFile.size, path: currentPath });
+    }),
+  );
+
+  const entries = parseResponse(
+    {
+      headers: new Headers({ "content-type": "application/octet-stream" }),
+      body: countedBody,
+    },
+    { gzip: "auto" },
+  );
+
+  for await (const entry of entries) {
+    try {
+      const safePath = normalizeTarPath(entry.header.name);
+      if (safePath.length === 0) {
+        skippedEntries++;
+        continue;
+      }
+
+      currentPath = safePath;
+      onProgress?.({ loaded: readBytes, total: archiveFile.size, path: safePath });
+
+      if (entry.header.type === "directory") {
+        await ensureDirectory(workspaceDir, safePath);
+        directoriesCreated++;
+        continue;
+      }
+
+      if (entry.header.type === "file") {
+        const handle = await getOrCreateFileHandle(workspaceDir, safePath);
+        const writable = await handle.createWritable();
+        await entry.body.pipeTo(writable);
+        filesExtracted++;
+        totalBytes += entry.header.size;
+        continue;
+      }
+
+      skippedEntries++;
+    }
+    finally {
+      await entry[Symbol.asyncDispose]();
+    }
+  }
+
+  onProgress?.({ loaded: archiveFile.size, total: archiveFile.size, path: currentPath });
+
+  return {
+    filesExtracted,
+    directoriesCreated,
+    skippedEntries,
+    totalBytes,
+  };
 }
 
 async function walkDirectory(
@@ -184,6 +314,111 @@ async function walkDirectory(
   }
 
   return results;
+}
+
+async function getParentDirectoryHandle(
+  workspaceDir: FileSystemDirectoryHandle,
+  segments: string[],
+  create: boolean,
+): Promise<{ parentDir: FileSystemDirectoryHandle, name: string }> {
+  const parentSegments = segments.slice(0, -1);
+  const name = segments[segments.length - 1];
+  let parentDir = workspaceDir;
+
+  for (const segment of parentSegments) {
+    parentDir = await parentDir.getDirectoryHandle(segment, { create });
+  }
+
+  return { parentDir, name };
+}
+
+async function copyDirectoryContents(
+  sourceDir: FileSystemDirectoryHandle,
+  destDir: FileSystemDirectoryHandle,
+): Promise<void> {
+  const iterableDir = sourceDir as DirectoryEntriesIterable;
+  for await (const [name, handle] of iterableDir.entries()) {
+    if (handle.kind === "directory") {
+      const nextDest = await destDir.getDirectoryHandle(name, { create: true });
+      await copyDirectoryContents(handle, nextDest);
+    }
+    else {
+      const file = await handle.getFile();
+      const destFile = await destDir.getFileHandle(name, { create: true });
+      const writable = await destFile.createWritable();
+      await file.stream().pipeTo(writable);
+    }
+  }
+}
+
+/**
+ * Deletes a file or directory (recursively) from the OPFS workspace.
+ *
+ * @param workspaceDir Root OPFS staging directory.
+ * @param relativePath Relative path of the file or directory to delete.
+ */
+export async function deleteWorkspaceEntry(
+  workspaceDir: FileSystemDirectoryHandle,
+  relativePath: string,
+): Promise<void> {
+  const segments = normalizeRelativePath(relativePath);
+  const { parentDir, name } = await getParentDirectoryHandle(workspaceDir, segments, false);
+  await parentDir.removeEntry(name, { recursive: true });
+}
+
+/**
+ * Renames or moves a file or directory within the OPFS workspace.
+ *
+ * Uses `FileSystemFileHandle.move()` when available for files, falling back to
+ * streaming copy + recursive remove for cross-browser and directory support.
+ *
+ * @param workspaceDir Root OPFS staging directory.
+ * @param oldRelativePath Current relative path.
+ * @param newRelativePath Target relative path.
+ * @param kind Whether the entry is a `"file"` or `"directory"`.
+ */
+export async function renameWorkspaceEntry(
+  workspaceDir: FileSystemDirectoryHandle,
+  oldRelativePath: string,
+  newRelativePath: string,
+  kind: "file" | "directory",
+): Promise<string> {
+  const oldSegments = normalizeRelativePath(oldRelativePath);
+  const newSegments = normalizeRelativePath(newRelativePath);
+  const oldPath = oldSegments.join("/");
+  const newPath = newSegments.join("/");
+
+  if (oldPath === newPath) {
+    return kind === "directory" ? `${newPath}/` : newPath;
+  }
+
+  if (kind === "directory" && newPath.startsWith(`${oldPath}/`)) {
+    throw new Error(`Cannot move directory "${oldPath}/" into itself ("${newPath}/").`);
+  }
+
+  const { parentDir: oldParent, name: oldName } = await getParentDirectoryHandle(workspaceDir, oldSegments, false);
+  const { parentDir: newParent, name: newName } = await getParentDirectoryHandle(workspaceDir, newSegments, true);
+
+  if (kind === "file") {
+    const sourceHandle = await oldParent.getFileHandle(oldName) as MovableFileHandle;
+    if (typeof sourceHandle.move === "function") {
+      await sourceHandle.move(newParent, newName);
+    }
+    else {
+      const file = await sourceHandle.getFile();
+      const destHandle = await newParent.getFileHandle(newName, { create: true });
+      const writable = await destHandle.createWritable();
+      await file.stream().pipeTo(writable);
+      await oldParent.removeEntry(oldName);
+    }
+    return newPath;
+  }
+
+  const sourceDir = await oldParent.getDirectoryHandle(oldName);
+  const destDir = await newParent.getDirectoryHandle(newName, { create: true });
+  await copyDirectoryContents(sourceDir, destDir);
+  await oldParent.removeEntry(oldName, { recursive: true });
+  return `${newPath}/`;
 }
 
 /**
@@ -227,28 +462,38 @@ export async function listWorkspaceEntries(
  * keeping memory usage constant even for large multi-file archives.
  *
  * @param workspaceDir Root OPFS staging directory to pack.
- * @param onEntry Optional callback invoked as each entry begins streaming.
+ * @param onProgress Optional callback invoked with uncompressed bytes read vs. total bytes.
  */
 export async function createTarGzStreamFromWorkspace(
   workspaceDir: FileSystemDirectoryHandle,
-  onEntry?: (path: string, index: number, total: number) => void,
+  onProgress?: (progress: ByteProgress) => void,
 ): Promise<ReadableStream<Uint8Array<ArrayBuffer>>> {
   const walked = await walkDirectory(workspaceDir);
   if (walked.length === 0) {
     throw new Error("The OPFS workspace is empty. Add or seed files before exporting.");
   }
 
+  let totalBytes = 0;
+  for (const item of walked) {
+    if (item.kind === "file") {
+      const file = await item.handle.getFile();
+      totalBytes += file.size;
+    }
+  }
+
   let index = 0;
+  let processedBytes = 0;
 
   const entryStream = new ReadableStream<TarEntryInput>({
     async pull(controller) {
       const next = walked[index++];
       if (!next) {
+        onProgress?.({ loaded: totalBytes, total: totalBytes });
         controller.close();
         return;
       }
 
-      onEntry?.(next.path, index, walked.length);
+      onProgress?.({ loaded: processedBytes, total: totalBytes, path: next.path });
 
       if (next.kind === "directory") {
         controller.enqueue({
@@ -260,10 +505,17 @@ export async function createTarGzStreamFromWorkspace(
       }
 
       const file = await next.handle.getFile();
+      const body = file.stream().pipeThrough(
+        createByteCounterTransform((delta) => {
+          processedBytes += delta;
+          onProgress?.({ loaded: processedBytes, total: totalBytes, path: next.path });
+        }),
+      );
+
       controller.enqueue({
         name: next.path,
         type: "file",
-        body: file.stream(),
+        body,
         size: file.size,
         mtime: new Date(file.lastModified),
       });

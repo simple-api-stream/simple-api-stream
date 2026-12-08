@@ -6,6 +6,7 @@ A browser-only example showing how to stage individual files in the Origin Priva
 
 1. **Stage files in OPFS (`opfs.ts`)**:
    - Individual files (sample text/JSON, a 4 MiB generated binary file, custom notes, or imported local files) are written into a dedicated OPFS workspace directory.
+   - You can also **extract an existing `.tar` or `.tar.gz` archive directly into OPFS** (`extractTarArchiveToWorkspace`), using `parseResponse(..., { gzip: "auto" })` + `normalizeTarPath()` + streaming `entry.body.pipeTo(writable)` — so you can round-trip an exported archive right back into the workspace.
    - Because TAR headers require each entry's exact byte size up front, staging in OPFS gives every file a known `file.size`, `file.lastModified`, and lazy `file.stream()`.
 2. **Stream OPFS → `.tar.gz` (`createTarGzStreamFromWorkspace`)**:
    - A pull-driven `ReadableStream<TarEntryInput>` opens each OPFS file only when downstream pulls, piping through `ObjectToEventTransformStream` → `EventToBinaryTransformStream` → `CompressionStream("gzip")`.

@@ -90,6 +90,16 @@
       td.num {
         text-align: right;
       }
+      th.actions,
+      td.actions {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .row-btn {
+        padding: 0.2rem 0.5rem;
+        font-size: 0.8rem;
+        margin-left: 0.25rem;
+      }
       .mono {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       }
@@ -106,6 +116,22 @@
       #status {
         margin: 0.75rem 0 0.5rem;
         font-weight: 600;
+      }
+      .progress-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0.5rem 0 0.75rem;
+      }
+      progress {
+        flex: 1;
+        height: 1.1rem;
+      }
+      #progressLabel {
+        font-size: 0.84rem;
+        white-space: nowrap;
+        min-width: 11rem;
+        text-align: right;
       }
       pre {
         padding: 0.75rem 1rem;
@@ -137,6 +163,10 @@
         Import Local Files
         <input id="localFiles" type="file" multiple />
       </label>
+      <label class="file-label">
+        Extract <code>.tar</code> / <code>.tar.gz</code>
+        <input id="extractArchive" type="file" accept=".tar,.tar.gz,.tgz,application/x-tar,application/gzip" />
+      </label>
       <button id="clearBtn" type="button">Clear OPFS Workspace</button>
     </div>
 
@@ -165,6 +195,7 @@
           <th>Archive Path</th>
           <th>Kind</th>
           <th class="num">Size</th>
+          <th class="actions">Actions</th>
         </tr>
       </thead>
       <tbody id="fileTableBody"></tbody>
@@ -182,6 +213,10 @@
     </div>
 
     <div id="status">Initializing...</div>
+    <div class="progress-row">
+      <progress id="progressBar" max="100" value="0"></progress>
+      <span id="progressLabel" class="mono">0%</span>
+    </div>
     <pre id="log"></pre>
 
     <script type="module" src="/client.ts"></script>

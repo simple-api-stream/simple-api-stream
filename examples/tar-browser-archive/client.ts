@@ -2,10 +2,14 @@ import {
   clearWorkspace,
   copyLocalFileToWorkspace,
   createTarGzStreamFromWorkspace,
+  deleteWorkspaceEntry,
+  extractTarArchiveToWorkspace,
   getWorkspaceDir,
   listWorkspaceEntries,
+  renameWorkspaceEntry,
   writeGeneratedBinaryFile,
   writeTextFile,
+  type ByteProgress,
   type WorkspaceEntry,
 } from "./opfs.ts";
 
@@ -29,12 +33,15 @@ const addForm = document.getElementById("addForm") as HTMLFormElement;
 const filePathInput = document.getElementById("filePath") as HTMLInputElement;
 const fileContentInput = document.getElementById("fileContent") as HTMLTextAreaElement;
 const localFilesInput = document.getElementById("localFiles") as HTMLInputElement;
+const extractArchiveInput = document.getElementById("extractArchive") as HTMLInputElement;
 const savePickerBtn = document.getElementById("savePickerBtn") as HTMLButtonElement;
 const swDownloadBtn = document.getElementById("swDownloadBtn") as HTMLButtonElement;
 const capabilitiesEl = document.getElementById("capabilities") as HTMLDivElement;
 const fileTableBody = document.getElementById("fileTableBody") as HTMLTableSectionElement;
 const summaryEl = document.getElementById("summary") as HTMLDivElement;
 const statusEl = document.getElementById("status") as HTMLDivElement;
+const progressBar = document.getElementById("progressBar") as HTMLProgressElement;
+const progressLabel = document.getElementById("progressLabel") as HTMLSpanElement;
 const logEl = document.getElementById("log") as HTMLPreElement;
 
 const savePickerWindow = window as WindowWithSavePicker;
@@ -67,14 +74,39 @@ function setStatus(message: string): void {
   statusEl.textContent = message;
 }
 
+function resetProgress(): void {
+  progressBar.max = 100;
+  progressBar.value = 0;
+  progressLabel.textContent = "0%";
+}
+
+function updateProgress(verb: string, progress: ByteProgress): void {
+  const clampedLoaded = Math.min(progress.loaded, progress.total);
+  const ratio = progress.total > 0 ? clampedLoaded / progress.total : 1;
+  const percent = Math.round(ratio * 100);
+
+  progressBar.max = progress.total > 0 ? progress.total : 1;
+  progressBar.value = progress.total > 0 ? clampedLoaded : 1;
+  progressLabel.textContent = `${percent}% (${formatBytes(clampedLoaded)} / ${formatBytes(progress.total)})`;
+
+  if (progress.path) {
+    setStatus(`${verb}: ${progress.path}`);
+  }
+}
+
 function updateControls(): void {
-  const hasFiles = currentEntries.some(entry => entry.kind === "file");
+  const hasEntries = currentEntries.length > 0;
 
   seedBtn.disabled = busy || !hasOpfs;
-  clearBtn.disabled = busy || !hasOpfs || currentEntries.length === 0;
+  clearBtn.disabled = busy || !hasOpfs || !hasEntries;
   localFilesInput.disabled = busy || !hasOpfs;
-  savePickerBtn.disabled = busy || !hasOpfs || !hasSavePicker || !hasFiles;
-  swDownloadBtn.disabled = busy || !hasOpfs || !swReady || !hasFiles;
+  extractArchiveInput.disabled = busy || !hasOpfs;
+  savePickerBtn.disabled = busy || !hasOpfs || !hasSavePicker || !hasEntries;
+  swDownloadBtn.disabled = busy || !hasOpfs || !swReady || !hasEntries;
+
+  for (const button of fileTableBody.querySelectorAll<HTMLButtonElement>("button")) {
+    button.disabled = busy || !hasOpfs;
+  }
 }
 
 function updateCapabilities(): void {
@@ -93,7 +125,7 @@ function renderEntries(entries: WorkspaceEntry[]): void {
   if (entries.length === 0) {
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 3;
+    cell.colSpan = 4;
     cell.textContent = "Workspace is empty. Click \"Seed Sample Files\" or add files above.";
     cell.className = "empty-cell";
     row.appendChild(cell);
@@ -104,6 +136,7 @@ function renderEntries(entries: WorkspaceEntry[]): void {
   }
 
   let fileCount = 0;
+  let dirCount = 0;
   let totalBytes = 0;
 
   for (const entry of entries) {
@@ -120,16 +153,61 @@ function renderEntries(entries: WorkspaceEntry[]): void {
     sizeCell.className = "num";
     sizeCell.textContent = entry.kind === "directory" ? "—" : formatBytes(entry.size);
 
-    row.append(pathCell, kindCell, sizeCell);
+    const actionsCell = document.createElement("td");
+    actionsCell.className = "actions";
+
+    const renameBtn = document.createElement("button");
+    renameBtn.type = "button";
+    renameBtn.className = "row-btn";
+    renameBtn.textContent = "Rename";
+    renameBtn.addEventListener("click", () => {
+      const currentPath = entry.path.replace(/\/+$/, "");
+      const nextPath = window.prompt(`New relative path for "${entry.path}":`, currentPath);
+      if (nextPath === null || nextPath.trim().length === 0 || nextPath.trim() === currentPath) {
+        return;
+      }
+
+      void runAction(`Renaming ${entry.path}...`, async () => {
+        if (!workspaceDir) {
+          return;
+        }
+        const renamedPath = await renameWorkspaceEntry(workspaceDir, currentPath, nextPath, entry.kind);
+        await refreshWorkspace();
+        setStatus(`Renamed "${entry.path}" -> "${renamedPath}"`);
+        appendLog(`Renamed "${entry.path}" -> "${renamedPath}".`);
+      });
+    });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "row-btn";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", () => {
+      void runAction(`Deleting ${entry.path}...`, async () => {
+        if (!workspaceDir) {
+          return;
+        }
+        await deleteWorkspaceEntry(workspaceDir, entry.path);
+        await refreshWorkspace();
+        setStatus(`Deleted "${entry.path}"`);
+        appendLog(`Deleted "${entry.path}" from OPFS.`);
+      });
+    });
+
+    actionsCell.append(renameBtn, deleteBtn);
+    row.append(pathCell, kindCell, sizeCell, actionsCell);
     fileTableBody.appendChild(row);
 
     if (entry.kind === "file") {
       fileCount++;
       totalBytes += entry.size;
     }
+    else {
+      dirCount++;
+    }
   }
 
-  summaryEl.textContent = `${fileCount} file(s) staged (${formatBytes(totalBytes)} uncompressed)`;
+  summaryEl.textContent = `${fileCount} file(s), ${dirCount} dir(s) staged (${formatBytes(totalBytes)} uncompressed)`;
   updateControls();
 }
 
@@ -215,8 +293,8 @@ async function exportWithSavePicker(): Promise<void> {
   const writable = await fileHandle.createWritable();
   const startedAt = performance.now();
 
-  const tarGzStream = await createTarGzStreamFromWorkspace(workspaceDir, (path, index, total) => {
-    setStatus(`Packing (${index}/${total}): ${path}`);
+  const tarGzStream = await createTarGzStreamFromWorkspace(workspaceDir, (progress) => {
+    updateProgress("Packing", progress);
   });
 
   await tarGzStream.pipeTo(writable);
@@ -236,8 +314,8 @@ async function exportViaServiceWorker(): Promise<void> {
     throw new Error("Service Worker is not controlling this page yet. Reload once and try again.");
   }
 
-  const tarGzStream = await createTarGzStreamFromWorkspace(workspaceDir, (path, index, total) => {
-    setStatus(`Streaming (${index}/${total}): ${path}`);
+  const tarGzStream = await createTarGzStreamFromWorkspace(workspaceDir, (progress) => {
+    updateProgress("Streaming", progress);
   });
 
   const id = crypto.randomUUID();
@@ -306,7 +384,9 @@ seedBtn.addEventListener("click", () => {
       "reports/manifest.json",
       `${JSON.stringify({ createdAt: new Date().toISOString(), generatedBytes }, null, 2)}\n`,
     );
-    await writeGeneratedBinaryFile(workspaceDir, "reports/generated-4mb.bin", generatedBytes);
+    await writeGeneratedBinaryFile(workspaceDir, "reports/generated-4mb.bin", generatedBytes, (progress) => {
+      updateProgress("Seeding", progress);
+    });
 
     await refreshWorkspace();
     setStatus("Sample files staged in OPFS");
@@ -356,14 +436,51 @@ localFilesInput.addEventListener("change", () => {
       return;
     }
 
+    const totalImportBytes = files.reduce((sum, file) => sum + file.size, 0);
+    let importedBytes = 0;
+    resetProgress();
+
     for (const file of files) {
       const targetPath = file.webkitRelativePath || `uploads/${file.name}`;
-      await copyLocalFileToWorkspace(workspaceDir, targetPath, file);
+      await copyLocalFileToWorkspace(workspaceDir, targetPath, file, (delta) => {
+        importedBytes += delta;
+        updateProgress("Importing", { loaded: importedBytes, total: totalImportBytes, path: targetPath });
+      });
       appendLog(`Imported "${targetPath}" (${formatBytes(file.size)}) into OPFS.`);
     }
 
     await refreshWorkspace();
     setStatus(`Imported ${files.length} file(s) into OPFS`);
+  });
+});
+
+extractArchiveInput.addEventListener("change", () => {
+  const archiveFile = extractArchiveInput.files?.[0];
+  extractArchiveInput.value = "";
+  if (!archiveFile) {
+    return;
+  }
+
+  void runAction(`Extracting ${archiveFile.name} into OPFS...`, async () => {
+    if (!workspaceDir) {
+      return;
+    }
+
+    const startedAt = performance.now();
+    resetProgress();
+    const result = await extractTarArchiveToWorkspace(workspaceDir, archiveFile, (progress) => {
+      updateProgress("Extracting", progress);
+    });
+
+    await refreshWorkspace();
+    const elapsedMs = Math.round(performance.now() - startedAt);
+    const skippedNote = result.skippedEntries > 0 ? `, ${result.skippedEntries} skipped` : "";
+    setStatus(
+      `Extracted ${result.filesExtracted} file(s) (${formatBytes(result.totalBytes)}) from ${archiveFile.name} in ${elapsedMs} ms`,
+    );
+    appendLog(
+      `Extracted "${archiveFile.name}" into OPFS: ${result.filesExtracted} file(s), ${result.directoriesCreated} dir(s)${skippedNote} (${formatBytes(result.totalBytes)}, ${elapsedMs} ms).`,
+    );
   });
 });
 
