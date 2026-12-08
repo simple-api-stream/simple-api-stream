@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "paths": {
+      "@simple-api-stream/tar": [
+        "../../packages/tar/src/index.ts",
+        "./node_modules/@simple-api-stream/tar"
+      ],
+      "@simple-api-stream/core": [
+        "../../packages/core/src/index.ts",
+        "./node_modules/@simple-api-stream/core"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": [
+    "client.ts",
+    "opfs.ts",
+    "vite.config.ts"
+  ]
+}
