@@ -150,8 +150,8 @@
       Stage individual files in the browser's Origin Private File System (OPFS), then pack and
       gzip-compress them on the fly with <code>@simple-api-stream/tar</code> +
       <code>CompressionStream("gzip")</code> and export via
-      <code>showSaveFilePicker()</code> or a Service Worker (Transferable
-      <code>ReadableStream</code>).
+      <code>showSaveFilePicker()</code>, a Service Worker (Transferable
+      <code>ReadableStream</code>), or a disk-backed OPFS staging download.
     </p>
 
     <div id="capabilities" class="capabilities">Detecting browser capabilities...</div>
@@ -209,6 +209,9 @@
       </button>
       <button id="swDownloadBtn" type="button" disabled>
         Download via Service Worker (Transferable Stream)
+      </button>
+      <button id="opfsDownloadBtn" type="button" disabled>
+        Download via OPFS Staging (no Service Worker)
       </button>
     </div>
 

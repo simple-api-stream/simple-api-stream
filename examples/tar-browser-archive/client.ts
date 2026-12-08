@@ -1,4 +1,5 @@
 import {
+  cleanupExportStaging,
   clearWorkspace,
   copyLocalFileToWorkspace,
   createTarGzStreamFromWorkspace,
@@ -7,6 +8,7 @@ import {
   getWorkspaceDir,
   listWorkspaceEntries,
   renameWorkspaceEntry,
+  stageExportFile,
   writeGeneratedBinaryFile,
   writeTextFile,
   type ByteProgress,
@@ -36,6 +38,7 @@ const localFilesInput = document.getElementById("localFiles") as HTMLInputElemen
 const extractArchiveInput = document.getElementById("extractArchive") as HTMLInputElement;
 const savePickerBtn = document.getElementById("savePickerBtn") as HTMLButtonElement;
 const swDownloadBtn = document.getElementById("swDownloadBtn") as HTMLButtonElement;
+const opfsDownloadBtn = document.getElementById("opfsDownloadBtn") as HTMLButtonElement;
 const capabilitiesEl = document.getElementById("capabilities") as HTMLDivElement;
 const fileTableBody = document.getElementById("fileTableBody") as HTMLTableSectionElement;
 const summaryEl = document.getElementById("summary") as HTMLDivElement;
@@ -51,6 +54,7 @@ const hasServiceWorker = "serviceWorker" in navigator;
 
 let workspaceDir: FileSystemDirectoryHandle | null = null;
 let swReady = false;
+let swStatus = hasServiceWorker ? "initializing..." : "unsupported";
 let busy = false;
 let currentEntries: WorkspaceEntry[] = [];
 
@@ -103,6 +107,7 @@ function updateControls(): void {
   extractArchiveInput.disabled = busy || !hasOpfs;
   savePickerBtn.disabled = busy || !hasOpfs || !hasSavePicker || !hasEntries;
   swDownloadBtn.disabled = busy || !hasOpfs || !swReady || !hasEntries;
+  opfsDownloadBtn.disabled = busy || !hasOpfs || !hasEntries;
 
   for (const button of fileTableBody.querySelectorAll<HTMLButtonElement>("button")) {
     button.disabled = busy || !hasOpfs;
@@ -113,7 +118,7 @@ function updateCapabilities(): void {
   const items = [
     `OPFS: ${hasOpfs ? "supported" : "unsupported"}`,
     `showSaveFilePicker(): ${hasSavePicker ? "supported" : "unsupported"}`,
-    `Service Worker: ${swReady ? "active" : hasServiceWorker ? "initializing..." : "unsupported"}`,
+    `Service Worker: ${swStatus}`,
   ];
   capabilitiesEl.textContent = items.join("  |  ");
 }
@@ -249,8 +254,18 @@ async function registerServiceWorker(): Promise<void> {
     return;
   }
 
+  const swUrl = import.meta.env.DEV ? "/sw/sw.ts" : "/sw.js";
+  const expectedScriptUrl = new URL(swUrl, window.location.origin).href;
+  const existingController = navigator.serviceWorker.controller;
+  if (existingController && existingController.scriptURL !== expectedScriptUrl) {
+    swStatus = "skipped (other controller)";
+    appendLog("Skipping Service Worker registration because another controller is already active (e.g. WebContainers).");
+    updateCapabilities();
+    updateControls();
+    return;
+  }
+
   try {
-    const swUrl = import.meta.env.DEV ? "/sw/sw.ts" : "/sw.js";
     await navigator.serviceWorker.register(swUrl, { scope: "/", type: "module" });
     await navigator.serviceWorker.ready;
 
@@ -261,12 +276,14 @@ async function registerServiceWorker(): Promise<void> {
     }
 
     swReady = navigator.serviceWorker.controller !== null;
+    swStatus = swReady ? "active" : "unavailable";
     updateCapabilities();
     updateControls();
     appendLog("Service Worker active and ready for streaming downloads.");
   }
   catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    swStatus = "unavailable";
     appendLog(`Service Worker registration failed: ${message}`);
     updateCapabilities();
     updateControls();
@@ -302,6 +319,48 @@ async function exportWithSavePicker(): Promise<void> {
   const elapsedMs = Math.round(performance.now() - startedAt);
   setStatus(`Saved ${fileHandle.name} via showSaveFilePicker() in ${elapsedMs} ms`);
   appendLog(`Saved "${fileHandle.name}" directly via showSaveFilePicker() (${elapsedMs} ms).`);
+}
+
+/**
+ * Starts a browser download for an already-generated `.tar.gz` stream by
+ * staging it as a disk-backed OPFS file and navigating an object URL for the
+ * resulting `File` reference, keeping memory usage constant.
+ *
+ * The staging file must stay on disk while the browser lazily reads it during
+ * the download, so it is cleaned up on the next page load (see
+ * `cleanupExportStaging`), not immediately after the download starts.
+ *
+ * @param tarGzStream Compressed archive byte stream to download.
+ */
+async function downloadViaOpfsStaging(tarGzStream: ReadableStream<Uint8Array<ArrayBuffer>>): Promise<void> {
+  const startedAt = performance.now();
+  const stagedFile = await stageExportFile(tarGzStream, ARCHIVE_FILENAME);
+
+  const url = URL.createObjectURL(stagedFile);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = ARCHIVE_FILENAME;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+
+  const elapsedMs = Math.round(performance.now() - startedAt);
+  setStatus(`Started download of ${ARCHIVE_FILENAME} via OPFS staging (${formatBytes(stagedFile.size)}, staged in ${elapsedMs} ms)`);
+  appendLog(
+    `Staged "${ARCHIVE_FILENAME}" (${formatBytes(stagedFile.size)}) as a disk-backed OPFS file and started the download; `
+    + "the staging file is removed on the next page load.",
+  );
+}
+
+async function exportViaOpfsStaging(): Promise<void> {
+  if (!workspaceDir) {
+    return;
+  }
+
+  const tarGzStream = await createTarGzStreamFromWorkspace(workspaceDir, (progress) => {
+    updateProgress("Staging", progress);
+  });
+
+  await downloadViaOpfsStaging(tarGzStream);
 }
 
 async function exportViaServiceWorker(): Promise<void> {
@@ -343,15 +402,8 @@ async function exportViaServiceWorker(): Promise<void> {
   catch (err) {
     port1.close();
     if (err instanceof DOMException && err.name === "DataCloneError") {
-      appendLog("Transferable ReadableStream is not supported in this browser; falling back to Blob download.");
-      const blob = await new Response(tarGzStream).blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = ARCHIVE_FILENAME;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      setStatus(`Downloaded ${ARCHIVE_FILENAME} via Blob fallback (${formatBytes(blob.size)})`);
+      appendLog("Transferable ReadableStream is not supported in this browser; falling back to an OPFS-staged download.");
+      await downloadViaOpfsStaging(tarGzStream);
       return;
     }
     throw err;
@@ -492,6 +544,10 @@ swDownloadBtn.addEventListener("click", () => {
   void runAction("Preparing Service Worker download...", exportViaServiceWorker);
 });
 
+opfsDownloadBtn.addEventListener("click", () => {
+  void runAction("Staging archive in OPFS...", exportViaOpfsStaging);
+});
+
 async function init(): Promise<void> {
   updateCapabilities();
   updateControls();
@@ -502,6 +558,9 @@ async function init(): Promise<void> {
   }
 
   workspaceDir = await getWorkspaceDir();
+  if (await cleanupExportStaging()) {
+    appendLog("Removed leftover export staging files from a previous session.");
+  }
   await refreshWorkspace();
   setStatus("Ready");
   appendLog("OPFS workspace initialized.");
