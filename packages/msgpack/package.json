@@ -49,6 +49,7 @@
     "directory": "packages/msgpack"
   },
   "keywords": [
+    "simple-api-stream",
     "MessagePack",
     "msgpack",
     "SAMP",

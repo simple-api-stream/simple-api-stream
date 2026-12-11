@@ -49,6 +49,7 @@
     "directory": "packages/cbor"
   },
   "keywords": [
+    "simple-api-stream",
     "CBOR",
     "SACB",
     "cbor-seq",

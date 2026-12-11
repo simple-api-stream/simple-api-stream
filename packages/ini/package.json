@@ -57,6 +57,7 @@
     "directory": "packages/ini"
   },
   "keywords": [
+    "simple-api-stream",
     "INI",
     "SAI",
     "stream",

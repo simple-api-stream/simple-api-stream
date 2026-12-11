@@ -49,6 +49,7 @@
     "directory": "packages/xml"
   },
   "keywords": [
+    "simple-api-stream",
     "XML",
     "SAX",
     "stream",

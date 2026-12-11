@@ -7,6 +7,14 @@ Streaming **Protocol Buffers (Protobuf) wire-format** (SAPB = Simple API for Pro
 - Native support for **varint length-delimited message streams** (`delimited: true`)
 - Built-in ZigZag, signed varint, fixed32/fixed64 (int/uint/float/double), and packed repeated field helpers
 
+## Installation
+
+```bash
+npm install @simple-api-stream/protobuf
+```
+
+Requires Node.js **>= 24** or any runtime supporting Web Streams and async iteration of `ReadableStream`.
+
 ## Quick Start
 
 ```ts

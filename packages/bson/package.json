@@ -49,6 +49,7 @@
     "directory": "packages/bson"
   },
   "keywords": [
+    "simple-api-stream",
     "BSON",
     "SAB",
     "MongoDB",

@@ -10,6 +10,14 @@ Streaming multipart (`multipart/form-data`, `multipart/mixed`, `multipart/bytera
   - **Type 2 (`EventToResponseTransformStream` / `ResponseToEventTransformStream`)**: `StartDocument` → `PartResponse` (`Response`, `Headers`, `fieldName`, `filename`, `contentType`) → `EndDocument` (and `ResponseToEventTransformStream` also accepts plain Fetch `Response` streams)
 - Direct composition with other `@simple-api-stream/*` packages (pass `part.response` straight into `json.parseResponse(part.response)`, `csv.parseResponse(part.response)`, or nested `multipart.parseResponse(part.response)`)
 
+## Installation
+
+```bash
+npm install @simple-api-stream/multipart
+```
+
+Requires Node.js **>= 24** or any runtime supporting Web Streams and async iteration of `ReadableStream`. The `await using` cleanup APIs additionally require `AsyncDisposable` (`Symbol.asyncDispose`) support.
+
 ## Quick Start
 
 ```ts

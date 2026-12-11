@@ -37,6 +37,7 @@
     "directory": "packages/multipart"
   },
   "keywords": [
+    "simple-api-stream",
     "multipart",
     "form-data",
     "multipart/form-data",

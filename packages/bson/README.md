@@ -7,6 +7,14 @@ Streaming **BSON 1.1** (SAB = Simple API for BSON) parser, serializer, object co
 - Full BSON 1.1 type support (`Double`, `String`, `Document`, `Array`, `Binary`, `ObjectId`, `Boolean`, `DateTime`, `Null`, `RegExp`, `JavaScript`, `CodeWithScope`, `Int32`, `Timestamp`, `Int64`, `Decimal128`, `MinKey`, `MaxKey`, plus legacy `Undefined`, `DBPointer`, `Symbol`)
 - Optional `@simple-api-stream/bson/json` subpath for streaming BSON ↔ MongoDB Extended JSON v2 (`relaxed` / `canonical`)
 
+## Installation
+
+```bash
+npm install @simple-api-stream/bson
+```
+
+Requires Node.js **>= 24** or any runtime supporting Web Streams and async iteration of `ReadableStream`.
+
 ## Quick Start
 
 ```ts

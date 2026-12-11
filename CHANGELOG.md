@@ -5,6 +5,11 @@ Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and uses [Se
 
 ## [Unreleased]
 
+**Changed**:
+
+- Added the `simple-api-stream` keyword to all `@simple-api-stream/*` packages for npm discoverability.
+- Documentation audit: corrected the `@simple-api-stream/core` README and root README to mark the legacy event classes (`SAEvent`, `StartDocumentEvent`, `EndDocumentEvent`, `ErrorEvent`, `CommentEvent`) and the `SA_*_EVENT_TYPE` constants as deprecated since v2.2.0, completed the core exports lists (`responseToByteStream`, `ResponseLike`, `ResponseToByteStreamOptions`), linked the `examples/` demos from the root README, and added Installation sections to the `bson`, `multipart`, `protobuf`, `tar`, and `urlencoded` package READMEs.
+
 ## [2.2.0] - 2026-12-07
 
 **Added**:
