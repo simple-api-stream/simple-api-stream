@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/msgpack",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Streaming MessagePack (SAMP) parser, serializer, object converters, and optional JSON (SAJ) bridge built on the Web Streams API",
   "publishConfig": {
     "access": "public"
