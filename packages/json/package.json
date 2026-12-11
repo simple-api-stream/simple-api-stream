@@ -1,6 +1,6 @@
 {
   "name": "@simple-api-stream/json",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Streaming JSON (SAJ) parser and serializer built on the Web Streams API",
   "publishConfig": {
     "access": "public"
