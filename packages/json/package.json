@@ -37,6 +37,7 @@
     "directory": "packages/json"
   },
   "keywords": [
+    "simple-api-stream",
     "JSON",
     "SAJ",
     "stream",

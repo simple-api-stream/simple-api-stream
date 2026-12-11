@@ -1,6 +1,6 @@
 # @simple-api-stream/core
 
-Core event classes, parser interfaces, and Fetch `Response` helpers for the `simple-api-stream` package family.
+Shared event interfaces, a parser interface, and Fetch `Response` / `Request` helpers for the `simple-api-stream` package family.
 
 ## Installation
 
@@ -14,10 +14,10 @@ Requires Node.js **>= 24** or any runtime supporting Web Streams and async itera
 
 ### `@simple-api-stream/core`
 
-- Event classes: `SAEvent`, `StartDocumentEvent`, `EndDocumentEvent`, `ErrorEvent`, `CommentEvent`
 - Event interfaces (types): `StartDocumentSAEventInterface`, `EndDocumentSAEventInterface`, `ErrorSAEventInterface`, `CommentSAEventInterface`
 - Parser interface (type): `SimpleApiParser<T>`
-- Fetch `Response` helpers: `responseToTextStream`, `ResponseStreamError`, `parseMediaType`, `extractCharset`, and types `ResponseToTextStreamOptions`, `ContentTypeMatcher`
+- Fetch `Response` / `Request` helpers: `responseToByteStream`, `responseToTextStream`, `ResponseStreamError`, `parseMediaType`, `extractCharset`, and types `ResponseLike`, `ResponseToByteStreamOptions`, `ResponseToTextStreamOptions`, `ContentTypeMatcher`
+- Deprecated event classes and event type constants: `SAEvent`, `StartDocumentEvent`, `EndDocumentEvent`, `ErrorEvent`, `CommentEvent`, `SA_START_DOCUMENT_EVENT_TYPE`, `SA_END_DOCUMENT_EVENT_TYPE`, `SA_ERROR_EVENT_TYPE`, `SA_COMMENT_EVENT_TYPE` — these internal event classes and constants are deprecated since v2.2.0 and will be removed from the public exports in a future major release. For the event classes, use the corresponding `*SAEventInterface` types (`StartDocumentSAEventInterface`, `EndDocumentSAEventInterface`, `ErrorSAEventInterface`, `CommentSAEventInterface`) instead.
 
 For full documentation and usage examples, see the [root README](../../README.md).
 

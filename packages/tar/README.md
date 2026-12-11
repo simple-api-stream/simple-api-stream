@@ -8,6 +8,14 @@ Streaming **TAR (POSIX USTAR / PAX / GNU)** binary parser and serializer with pu
 - Composes seamlessly with Web Standard `DecompressionStream("gzip")` / `CompressionStream("gzip")` (and `parseResponse` auto-detects gzip magic bytes `0x1f 0x8b` by default!)
 - Built-in path traversal guard helper (`normalizeTarPath`)
 
+## Installation
+
+```bash
+npm install @simple-api-stream/tar
+```
+
+Requires Node.js **>= 24** or any runtime supporting Web Streams and async iteration of `ReadableStream`. The `await using` cleanup APIs additionally require `AsyncDisposable` (`Symbol.asyncDispose`) support.
+
 ## Quick Start
 
 ```ts

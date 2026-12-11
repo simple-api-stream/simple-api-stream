@@ -49,6 +49,7 @@
     "directory": "packages/yaml"
   },
   "keywords": [
+    "simple-api-stream",
     "YAML",
     "SAY",
     "stream",

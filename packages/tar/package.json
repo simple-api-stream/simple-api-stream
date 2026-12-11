@@ -37,6 +37,7 @@
     "directory": "packages/tar"
   },
   "keywords": [
+    "simple-api-stream",
     "tar",
     "tgz",
     "tar.gz",

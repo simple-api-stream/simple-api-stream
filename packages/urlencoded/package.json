@@ -49,6 +49,7 @@
     "directory": "packages/urlencoded"
   },
   "keywords": [
+    "simple-api-stream",
     "urlencoded",
     "x-www-form-urlencoded",
     "form",

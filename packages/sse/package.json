@@ -49,6 +49,7 @@
     "directory": "packages/sse"
   },
   "keywords": [
+    "simple-api-stream",
     "SSE",
     "Server-Sent Events",
     "event-stream",

@@ -49,6 +49,7 @@
     "directory": "packages/csv"
   },
   "keywords": [
+    "simple-api-stream",
     "CSV",
     "SAC",
     "stream",

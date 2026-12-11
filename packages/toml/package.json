@@ -49,6 +49,7 @@
     "directory": "packages/toml"
   },
   "keywords": [
+    "simple-api-stream",
     "TOML",
     "SAT",
     "stream",

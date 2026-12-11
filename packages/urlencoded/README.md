@@ -7,6 +7,14 @@ Streaming **`application/x-www-form-urlencoded`** (SAU = Simple API for URL-enco
 - Streams `[key, value]` (`UrlEncodedEntry`) tuples by default with O(1) memory, with type-safe `mode` switching (`"entries"` | `"urlSearchParams"` | `"object"`) on both `EventToObjectTransformStream` and `ObjectToEventTransformStream`
 - Built-in resource limits (`maxEntries`, `maxKeyBytes`, `maxValueBytes`), optional `strict` percent-decoding, custom `encoding` (`charset`), and optional leading `?` stripping
 
+## Installation
+
+```bash
+npm install @simple-api-stream/urlencoded
+```
+
+Requires Node.js **>= 24** or any runtime supporting Web Streams and async iteration of `ReadableStream`.
+
 ## Quick Start
 
 ```ts

@@ -37,6 +37,7 @@
     "directory": "packages/protobuf"
   },
   "keywords": [
+    "simple-api-stream",
     "protobuf",
     "protocol-buffers",
     "wire-format",

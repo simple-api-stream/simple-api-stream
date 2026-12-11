@@ -44,7 +44,7 @@ for await (const obj of objects) {
 
 | Package | npm | Description |
 |---------|-----|-------------|
-| [`@simple-api-stream/core`](./packages/core) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/core)](https://www.npmjs.com/package/@simple-api-stream/core) | Core event classes (`SAEvent`, `StartDocumentEvent`, `EndDocumentEvent`, `ErrorEvent`, `CommentEvent`), parser interfaces (`SimpleApiParser`), and Fetch `Response` / `Request` helpers (`ResponseLike`, `responseToTextStream`, `responseToByteStream`, `ResponseStreamError`) |
+| [`@simple-api-stream/core`](./packages/core) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/core)](https://www.npmjs.com/package/@simple-api-stream/core) | Shared event interfaces (`StartDocumentSAEventInterface`, `EndDocumentSAEventInterface`, `ErrorSAEventInterface`, `CommentSAEventInterface`), a parser interface (`SimpleApiParser`), and Fetch `Response` / `Request` helpers (`ResponseLike`, `responseToByteStream`, `responseToTextStream`, `ResponseStreamError`); the legacy event classes (`SAEvent`, `StartDocumentEvent`, `EndDocumentEvent`, `ErrorEvent`, `CommentEvent`) are deprecated since v2.2.0 |
 | [`@simple-api-stream/json`](./packages/json) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/json)](https://www.npmjs.com/package/@simple-api-stream/json) | Streaming JSON (SAJ) parser, object materializer, serializer, imperative builder, and Fetch `Response` helper (`parseResponse`) |
 | [`@simple-api-stream/xml`](./packages/xml) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/xml)](https://www.npmjs.com/package/@simple-api-stream/xml) | Streaming XML (SAX) parser, AST/DOM converters, serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/xml/json`) |
 | [`@simple-api-stream/csv`](./packages/csv) | [![npm](https://img.shields.io/npm/v/@simple-api-stream/csv)](https://www.npmjs.com/package/@simple-api-stream/csv) | Streaming CSV (SAC) parser, row object converters, serializer, imperative builder, Fetch `Response` helper (`parseResponse`), and optional SAJ bridge (`@simple-api-stream/csv/json`) |
@@ -1106,22 +1106,25 @@ catch (e) {
 ```ts
 // Core contracts
 import {
-  SAEvent,
-  StartDocumentEvent,
-  EndDocumentEvent,
-  ErrorEvent,
-  CommentEvent,
+  responseToByteStream,
   responseToTextStream,
   ResponseStreamError,
   parseMediaType,
   extractCharset,
   type SimpleApiParser,
+  type ResponseLike,
   type ContentTypeMatcher,
+  type ResponseToByteStreamOptions,
   type ResponseToTextStreamOptions,
   type StartDocumentSAEventInterface,
   type EndDocumentSAEventInterface,
   type ErrorSAEventInterface,
   type CommentSAEventInterface,
+  // Deprecated since v2.2.0 (internal event classes and event type
+  // constants; for the classes, use the *SAEventInterface types above):
+  // SAEvent, StartDocumentEvent, EndDocumentEvent, ErrorEvent, CommentEvent,
+  // SA_START_DOCUMENT_EVENT_TYPE, SA_END_DOCUMENT_EVENT_TYPE,
+  // SA_ERROR_EVENT_TYPE, SA_COMMENT_EVENT_TYPE
 } from "@simple-api-stream/core";
 
 // Text format packages (@simple-api-stream/{json,xml,csv,toml,ini,yaml})
@@ -1182,6 +1185,16 @@ import { YAMLEventToJSONEventTransformStream, JSONEventToYAMLEventTransformStrea
 import { CBOREventToJSONEventTransformStream, JSONEventToCBOREventTransformStream } from "@simple-api-stream/cbor/json";
 import { MsgPackEventToJSONEventTransformStream, JSONEventToMsgPackEventTransformStream } from "@simple-api-stream/msgpack/json";
 ```
+
+---
+
+## 🧪 Examples
+
+Runnable examples live under [`examples/`](./examples):
+
+- [`examples/json-seq-progress`](./examples/json-seq-progress) — Stream long-running API progress updates over a single `fetch()` request using `application/json-seq` (RFC 7464) and `@simple-api-stream/json`, with a Vite server/client demo (also available on StackBlitz).
+- [`examples/tar-streaming`](./examples/tar-streaming) — List entries in a `.tar`, `.tar.gz`, or `.tgz` archive from Node.js without buffering the whole archive or any entry body in memory, using `@simple-api-stream/tar`.
+- [`examples/tar-browser-archive`](./examples/tar-browser-archive) — Browser-only demo that stages, edits, and extracts files in the Origin Private File System (OPFS) and streams them directly into a `.tar.gz` archive using `@simple-api-stream/tar` and `CompressionStream("gzip")` (also available on StackBlitz).
 
 ---
 
