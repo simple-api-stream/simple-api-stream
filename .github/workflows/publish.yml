@@ -17,6 +17,9 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      # For registering artifact metadata storage records (linked
+      # artifacts) after staging each package below.
+      artifact-metadata: write
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -43,6 +46,7 @@ jobs:
       - name: Stage packages to npm
         env:
           DRY_RUN: ${{ inputs.dry_run || false }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           mapfile -t packages < <(node -e '
             const fs = require("node:fs");
@@ -58,6 +62,8 @@ jobs:
               });
             console.log(pkgs.join("\n"));
           ')
+          pack_dir="$RUNNER_TEMP/npm-tarballs"
+          mkdir -p "$pack_dir"
           failed=()
           for pkg in "${packages[@]}"; do
             version=$(node -p "require('./packages/${pkg#*/}/package.json').version")
@@ -65,15 +71,73 @@ jobs:
               echo "Skipping ${pkg}@${version} (already published)"
               continue
             fi
+            # Pack first and stage the tarball itself, so the SHA-256 digest
+            # registered as an artifact metadata storage record below is
+            # exactly the staged bytes (npm stage publish -w would pack
+            # internally, leaving the digest unknown). The pack output's
+            # last line is the tarball file name; lifecycle scripts may
+            # print before it.
+            if ! tarball=$(npm pack -w "$pkg" --pack-destination "$pack_dir" --silent | tail -n 1); then
+              echo "::error::Failed to pack ${pkg}@${version}"
+              failed+=("${pkg}@${version}")
+              continue
+            fi
+            tarball_path="$pack_dir/$tarball"
+            case "$tarball" in
+              */*|"")
+                echo "::error::Unexpected npm pack output for ${pkg}@${version}: $tarball"
+                failed+=("${pkg}@${version}")
+                continue
+                ;;
+              *.tgz) ;;
+              *)
+                echo "::error::Unexpected npm pack output for ${pkg}@${version}: $tarball"
+                failed+=("${pkg}@${version}")
+                continue
+                ;;
+            esac
+            if [ ! -f "$tarball_path" ]; then
+              echo "::error::Packed tarball not found for ${pkg}@${version}: $tarball"
+              failed+=("${pkg}@${version}")
+              continue
+            fi
             if [ "$DRY_RUN" = "true" ]; then
               echo "Dry-run staging ${pkg}@${version}..."
-              if ! npm stage publish -w "$pkg" --provenance --dry-run; then
+              if ! npm stage publish "$tarball_path" --provenance --access public --dry-run; then
                 echo "::error::Failed to dry-run stage ${pkg}@${version}"
                 failed+=("${pkg}@${version}")
               fi
             else
               echo "Staging ${pkg}@${version}..."
-              if ! npm stage publish -w "$pkg" --provenance; then
+                # --access public is explicit because every package here
+                # is public (publishConfig.access) and the tarball form
+                # should not silently fall back to restricted for a
+                # scoped name.
+                if npm stage publish "$tarball_path" --provenance --access public; then
+                  # Register a GitHub artifact metadata storage record
+                  # (linked artifacts) for the staged tarball, right after
+                  # staging and before the maintainer approves it on npm;
+                  # Approve only promotes the same immutable bytes. A
+                  # registration failure (including computing the digest)
+                  # only warns: the metadata is ancillary, and staging
+                  # above is the release-critical path.
+                  if ! digest="sha256:$(sha256sum "$tarball_path" | awk '{print $1}')"; then
+                    echo "::warning::Failed to compute digest for ${pkg}@${version}; skipping storage-record registration"
+                  else
+                    echo "Registering storage record for ${pkg}@${version} ($digest)"
+                    if ! gh api --method POST "orgs/${{ github.repository_owner }}/artifacts/metadata/storage-record" \
+                      -f name="$pkg" \
+                      -f digest="$digest" \
+                      -f registry_url="https://www.npmjs.com/" \
+                      -f version="$version" \
+                      -f artifact_url="https://www.npmjs.com/package/${pkg}/v/${version}" \
+                      -f repository="$pkg" \
+                      -f status="active" \
+                      -f github_repository="${{ github.event.repository.name }}"; then
+                      echo "::warning::Failed to register storage record for ${pkg}@${version}"
+                    fi
+                  fi
+                else
                 if ! npm view "${pkg}" name >/dev/null 2>&1; then
                   echo "::error::Failed to stage ${pkg}@${version}. ${pkg} does not exist on npm yet; run an initial publish and configure Trusted Publisher on npmjs.com first."
                 else
