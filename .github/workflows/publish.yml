@@ -131,6 +131,7 @@ jobs:
                       -f registry_url="https://www.npmjs.com/" \
                       -f version="$version" \
                       -f artifact_url="https://www.npmjs.com/package/${pkg}/v/${version}" \
+                      -f repository="$pkg" \
                       -f status="active" \
                       -f github_repository="${{ github.event.repository.name }}"; then
                       echo "::warning::Failed to register storage record for ${pkg}@${version}"
